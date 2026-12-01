@@ -5,6 +5,7 @@ const { txMocks } = vi.hoisted(() => ({
     count: vi.fn(),
     findFirst: vi.fn(),
     findUnique: vi.fn(),
+    findMany: vi.fn(),
     create: vi.fn(),
   },
 }));
@@ -20,6 +21,7 @@ vi.mock('@/prisma/prisma', () => ({
         faucetClaim: {
           count: txMocks.count,
           findFirst: txMocks.findFirst,
+          findMany: txMocks.findMany,
           create: txMocks.create,
         },
         user: { findUnique: txMocks.findUnique },
@@ -31,6 +33,7 @@ import { checkAndReserveFaucetClaim } from '@/lib/faucet/rateLimit';
 
 beforeEach(() => {
   Object.values(txMocks).forEach((m) => m.mockReset());
+  txMocks.findMany.mockResolvedValue([]);
 });
 
 describe('checkAndReserveFaucetClaim — devnet + coupon', () => {
@@ -90,5 +93,53 @@ describe('checkAndReserveFaucetClaim — devnet + coupon', () => {
 
     expect(result.allowed).toBe(false);
     expect(txMocks.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('checkAndReserveFaucetClaim — daily cap', () => {
+  it('refuses a claim that would pass the daily cap', async () => {
+    txMocks.count.mockResolvedValue(0);
+    txMocks.findUnique.mockResolvedValue({ id: 'user-1' });
+    txMocks.findMany.mockResolvedValue(Array.from({ length: 200 }, () => ({ amount: '0.5' })));
+
+    const result = await checkAndReserveFaucetClaim('user-1', 'evm', '0xAbC', '0.5', '43113');
+
+    expect(result.allowed).toBe(false);
+    expect(result.reason).toMatch(/daily limit/);
+    expect(txMocks.create).not.toHaveBeenCalled();
+  });
+
+  it('caps Fuji at 40 AVAX', async () => {
+    txMocks.count.mockResolvedValue(0);
+    txMocks.findUnique.mockResolvedValue({ id: 'user-1' });
+    txMocks.findMany.mockResolvedValue(Array.from({ length: 80 }, () => ({ amount: '0.5' })));
+
+    const result = await checkAndReserveFaucetClaim('user-1', 'evm', '0xAbC', '0.5', '43113');
+
+    expect(result.allowed).toBe(false);
+  });
+
+  it('caps an L1 at 250 tokens', async () => {
+    txMocks.count.mockResolvedValue(0);
+    txMocks.findUnique.mockResolvedValue({ id: 'user-1' });
+    txMocks.findMany.mockResolvedValue(Array.from({ length: 124 }, () => ({ amount: '2' })));
+    txMocks.create.mockResolvedValue({ id: 'claim-5' });
+
+    expect((await checkAndReserveFaucetClaim('user-1', 'evm', '0xAbC', '2', '173750')).allowed).toBe(true);
+
+    txMocks.findMany.mockResolvedValue(Array.from({ length: 125 }, () => ({ amount: '2' })));
+    expect((await checkAndReserveFaucetClaim('user-1', 'evm', '0xAbC', '2', '173750')).allowed).toBe(false);
+  });
+
+  it('pauses a faucet when its cap env var is 0', async () => {
+    vi.stubEnv('FAUCET_DAILY_CAP_EVM_43113', '0');
+    txMocks.count.mockResolvedValue(0);
+    txMocks.findUnique.mockResolvedValue({ id: 'user-1' });
+
+    const result = await checkAndReserveFaucetClaim('user-1', 'evm', '0xAbC', '0.5', '43113');
+
+    expect(result.allowed).toBe(false);
+    expect(result.reason).toMatch(/daily limit/);
+    vi.unstubAllEnvs();
   });
 });
