@@ -86,8 +86,16 @@ export function PchainTx({ chain, network, txHash }: { chain: string; network: s
   const node = useNodeTxStatus(network, txHash, notFound && !tx, INDEX_WAIT_MS);
   const ctx = useTxContext(network, txHash, tx, notFound);
   // where the wait stands: the node's copy counts as accepted too
-  const stage =
-    node.status === "Committed" || ctx.platformOp.data ? "indexing" : node.status === "Processing" ? "pending" : node.watching && node.status !== "Dropped" ? "looking" : null;
+  const accepted = node.status === "Committed" || !!ctx.platformOp.data;
+  const stage = !node.open || node.status === "Dropped" ? null : accepted ? "indexing" : node.status === "Processing" ? "pending" : "looking";
+  const missing =
+    node.status === "Dropped"
+      ? { label: "Transaction dropped", note: "The P-Chain refused this transaction: it was never accepted." }
+      : accepted
+        ? { label: "Transaction not indexed yet", note: "The P-Chain accepted it, but the explorer's index has not caught up. Reload in a minute." }
+        : node.status === "Processing"
+          ? { label: "Transaction still processing", note: "The node had not decided it after two minutes. Reload to check again." }
+          : { label: "Transaction not found", note: undefined };
   const decoded = useWarpMessage(ctx.isWarpOp ? ctx.platformOp.data : null);
   // mainnet only: Fuji AVAX has no market value
   const avaxUsd = useAvaxUsd(network === "mainnet");
@@ -110,11 +118,7 @@ export function PchainTx({ chain, network, txHash }: { chain: string; network: s
         (stage ? (
           <TxAwaiting hash={txHash} stage={stage} landed="Accepted" copy={WAIT_COPY[stage]} />
         ) : (
-          <NotFound
-            label={node.status === "Dropped" ? "Transaction dropped" : "Transaction not found"}
-            id={txHash}
-            note={node.status === "Dropped" ? "The P-Chain refused this transaction: it was never accepted." : undefined}
-          />
+          <NotFound label={missing.label} id={txHash} note={missing.note} />
         ))}
       {tx && <TxBody tx={tx} ctx={ctx} decoded={decoded} base={base} avaxUsd={avaxUsd} uptimeReq={uptimeReq} flowView={flowView} setFlowView={setFlowView} />}
     </ExplorerShell>

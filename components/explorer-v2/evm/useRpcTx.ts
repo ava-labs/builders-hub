@@ -116,16 +116,19 @@ export function useRpcTx(
   hash: string,
   /** how long to keep asking quickly for a tx the node has not executed yet */
   waitMs = 20_000,
-): { data: TxDetail | null; pending: PendingTx | null; loading: boolean; watching: boolean } {
+): { data: TxDetail | null; pending: PendingTx | null; loading: boolean; watching: boolean; stuck: boolean } {
   const [data, setData] = useState<TxDetail | null>(null);
   const [pending, setPending] = useState<PendingTx | null>(null);
   const [loading, setLoading] = useState(!!rpcUrl);
   const [watching, setWatching] = useState(false);
+  // still in the pool when the watch ran out: the page stops saying it is on its way
+  const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
     setData(null);
     setPending(null);
     setWatching(false);
+    setStuck(false);
     if (!rpcUrl || !/^0x[0-9a-fA-F]{64}$/.test(hash)) {
       setLoading(false);
       return;
@@ -162,6 +165,8 @@ export function useRpcTx(
       } else {
         setLoading(false);
         setWatching(false);
+        setStuck(inPool);
+        setPending(null);
       }
     };
     void attempt();
@@ -172,5 +177,5 @@ export function useRpcTx(
     };
   }, [rpcUrl, hash, waitMs]);
 
-  return { data, pending, loading, watching };
+  return { data, pending, loading, watching, stuck };
 }

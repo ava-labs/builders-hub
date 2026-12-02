@@ -199,7 +199,7 @@ export function EvmTx({ network, txHash }: { network: string; txHash: string }) 
   // C-Chain: the RPC answers the second the tx executes; the indexer copy
   // replaces it when it lands, bringing the internal calls with it.
   const liveRpc = CONTINUOUS_EXECUTION_CHAINS.has(String(c.chainId)) ? readRpc(c.chainId, c.rpcUrl) : undefined;
-  const fromRpc = useRpcTx(liveRpc, txHash);
+  const fromRpc = useRpcTx(liveRpc, txHash, 10_000);
   // every other chain: the chain's own RPC once the indexer says 404
   const fallbackRpc = !liveRpc && indexed.error === "not found" ? readRpc(c.chainId, c.rpcUrl) : undefined;
   const fromFallback = useRpcTx(fallbackRpc, txHash, 0);
@@ -209,6 +209,7 @@ export function EvmTx({ network, txHash }: { network: string; txHash: string }) 
   const loading = !t && !pending && (indexed.loading || fromRpc.loading || fromFallback.loading);
   const error = t || loading || pending ? null : indexed.error ?? (liveRpc ? "not found" : null);
   const watching = fromRpc.watching || fromFallback.watching;
+  const stuck = fromRpc.stuck || fromFallback.stuck;
   const retry = indexed.retry;
 
   const icmFallback = useIcmFallback(txHash, error === "not found" && !t);
@@ -312,9 +313,15 @@ export function EvmTx({ network, txHash }: { network: string; txHash: string }) 
           <IcmInstead network={network} message={icmFallback} />
         ) : (
           <NotFound
-            label="Transaction not found"
+            label={stuck ? "Transaction not mined yet" : "Transaction not found"}
             id={txHash}
-            note={watching ? "Still watching the network: this page fills in if it shows up." : undefined}
+            note={
+              stuck
+                ? "The node still held it unmined after ten minutes. Reload to check again."
+                : watching
+                  ? "Still watching the network: this page fills in if it shows up."
+                  : undefined
+            }
           />
         ))}
       {error && error !== "not found" && !t && <FeedDown onRetry={retry} />}
