@@ -190,6 +190,14 @@ export async function getPlatformTx(network: string, txID: string): Promise<Plat
   return r?.tx?.unsignedTx ?? null;
 }
 
+/** where the node has a tx: accepted, still in its mempool, refused, or never seen */
+export type PlatformTxStatus = "Committed" | "Processing" | "Dropped" | "Unknown";
+
+export async function getTxStatus(network: string, txID: string): Promise<PlatformTxStatus | null> {
+  const r = await rpc<{ status?: PlatformTxStatus }>(network, "platform.getTxStatus", { txID });
+  return r?.status ?? null;
+}
+
 export async function getSubnetInfo(network: string, subnetID: string): Promise<SubnetInfo | null> {
   return rpc<SubnetInfo>(network, "platform.getSubnet", { subnetID });
 }

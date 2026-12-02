@@ -14,6 +14,9 @@ const NETWORKS = new Set(["mainnet", "fuji"]);
 
 const ALLOWED_METHODS = new Set([
   "platform.getTx",
+  // a tx page asks whether a hash the indexer has not reached is on-chain,
+  // still processing, or dropped
+  "platform.getTxStatus",
   "platform.getSubnet",
   "platform.getCurrentValidators",
   // the node page's network-share denominator
@@ -58,7 +61,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ net
       status: upstream.ok ? 200 : upstream.status,
       // decoded txs and conversion state are immutable once seen; validator
       // sets drift slowly: a short shared cache absorbs bursts either way
-      headers: { "Cache-Control": "public, max-age=60, s-maxage=300" },
+      headers: {
+        // a status, a miss or an error changes within seconds: never kept
+        "Cache-Control":
+          body.method === "platform.getTxStatus" || !upstream.ok || json?.error ? "no-store" : "public, max-age=60, s-maxage=300",
+      },
     });
   } catch {
     return NextResponse.json({ error: "upstream RPC unreachable" }, { status: 502 });
