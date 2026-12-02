@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EvmShell } from "@/components/explorer-v2/EvmShell";
-import { Board, CellLabel, DetailSkeleton, HashChip, SectionHeader, SpecLine, SpecSheet, SubjectHeadline, HEAD, ROW, UNIT } from "@/components/explorer-v2/ui";
-import { RailRow } from "@/components/explorer-v2/detail-parts";
+import { Board, CellLabel, HashChip, SectionHeader, SpecLine, SpecSheet, SubjectHeadline, HEAD, ROW, UNIT } from "@/components/explorer-v2/ui";
+import { NotFound, RailRow } from "@/components/explorer-v2/detail-parts";
 import { formatNumber, formatTime, timeAgo, truncate, unitParts } from "@/components/explorer-v2/format";
 import { formatEther, formatFeeAmount, formatNano } from "./format";
 import { FeedDown } from "./bits";
@@ -15,6 +15,8 @@ import { useEvmData, usePrice, usdOfWei } from "./hooks";
 import { PhaseTrack } from "./LiveBoards";
 import { useBlockLifecycle } from "./useBlockLifecycle";
 import { useRpcTx } from "./useRpcTx";
+import { EvmTxAwaiting } from "./TxAwaiting";
+import { IndexingMark } from "@/components/explorer-v2/tx-awaiting";
 import { EvmTrace } from "./EvmTrace";
 import { useTrace } from "./useTrace";
 import { CONTINUOUS_EXECUTION_CHAINS } from "./useHeadStream";
@@ -41,6 +43,10 @@ import { TxFeeBreakdown, useFeeSplit } from "./TxFee";
    which block, where that block stands in Continuous Execution), the
    identifiers in a compact sheet, then the tx's own sections. */
 
+
+// how long the indexer is re-asked for a tx it has not reached: it trails
+// the chain by seconds to a minute
+const INDEX_WAIT_MS = 60_000;
 
 const TX_TYPES: Record<number, string> = {
   0: "Legacy",
@@ -118,16 +124,6 @@ function IcmInstead({ network, message }: { network: string; message: IcmMessage
   );
 }
 
-/* Shared 404 panel for the EVM detail pages (tx / block / address). */
-export function NotFound({ label, id }: { label: string; id?: string }) {
-  return (
-    <Board divide={false} className="px-6 py-16 text-center">
-      <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500">{label}</p>
-      {id && <p className="mt-3 break-all font-mono text-[12px] text-zinc-500 dark:text-zinc-400">{id}</p>}
-    </Board>
-  );
-}
-
 /* Kept for the list pages that still box their status; the detail pages
    state it in the header instead. */
 export function StatusPill({ success }: { success: boolean }) {
@@ -198,7 +194,7 @@ export function EvmTx({ network, txHash }: { network: string; txHash: string }) 
   const c = useChainContext();
   const base = `/explorer/${network}/${c.chainSlug}`;
   const sym = c.nativeToken ?? "AVAX";
-  const indexed = useEvmData<TxDetail>(c.chainId, `tx/${txHash}`, undefined, { retry404Ms: 20_000 });
+  const indexed = useEvmData<TxDetail>(c.chainId, `tx/${txHash}`, undefined, { retry404Ms: INDEX_WAIT_MS });
 
   // C-Chain: the RPC answers the second the tx executes; the indexer copy
   // replaces it when it lands, bringing the internal calls with it.
@@ -208,8 +204,11 @@ export function EvmTx({ network, txHash }: { network: string; txHash: string }) 
   const fallbackRpc = !liveRpc && indexed.error === "not found" ? readRpc(c.chainId, c.rpcUrl) : undefined;
   const fromFallback = useRpcTx(fallbackRpc, txHash, 0);
   const t = indexed.data ?? fromRpc.data ?? fromFallback.data;
-  const loading = !t && (indexed.loading || fromRpc.loading || fromFallback.loading);
-  const error = t || loading ? null : indexed.error ?? (liveRpc ? "not found" : null);
+  // a tx the node holds in its pool: not found would be wrong, it is on its way
+  const pending = t ? null : fromRpc.pending ?? fromFallback.pending;
+  const loading = !t && !pending && (indexed.loading || fromRpc.loading || fromFallback.loading);
+  const error = t || loading || pending ? null : indexed.error ?? (liveRpc ? "not found" : null);
+  const watching = fromRpc.watching || fromFallback.watching;
   const retry = indexed.retry;
 
   const icmFallback = useIcmFallback(txHash, error === "not found" && !t);
@@ -306,19 +305,31 @@ export function EvmTx({ network, txHash }: { network: string; txHash: string }) 
 
   return (
     <EvmShell network={network}>
-      {loading && <DetailSkeleton label="Transaction" />}
+      {(loading || pending) && <EvmTxAwaiting hash={txHash} pending={pending} base={base} symbol={sym} />}
       {/* only a real 404 is "not found"; an indexer outage says so */}
       {error === "not found" && !t &&
         (icmFallback ? (
           <IcmInstead network={network} message={icmFallback} />
         ) : (
-          <NotFound label="Transaction not found" id={txHash} />
+          <NotFound
+            label="Transaction not found"
+            id={txHash}
+            note={watching ? "Still watching the network: this page fills in if it shows up." : undefined}
+          />
         ))}
       {error && error !== "not found" && !t && <FeedDown onRetry={retry} />}
       {t && (
         <div className="flex flex-col gap-10">
           <section className="flex flex-col gap-5">
-            <SectionHeader label="Transaction" action={<StatusWord success={t.success} />} />
+            <SectionHeader
+              label="Transaction"
+              action={
+                <span className="flex shrink-0 items-center gap-4">
+                  {!indexed.data && <IndexingMark ms={INDEX_WAIT_MS} />}
+                  <StatusWord success={t.success} />
+                </span>
+              }
+            />
 
             {/* the subject, and when it happened */}
             <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">

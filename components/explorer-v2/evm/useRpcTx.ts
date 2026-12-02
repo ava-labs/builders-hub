@@ -38,8 +38,21 @@ interface RpcReceipt {
 
 const hex = (v: string | undefined | null): number => (v ? parseInt(v, 16) : 0);
 
-/** the tx with its receipt and block time; null until it is executed */
-async function fetchRpcTx(rpcUrl: string, hash: string, signal: AbortSignal): Promise<TxDetail | null> {
+/** a tx the node holds but has not executed: broadcast, waiting for its block */
+export interface PendingTx {
+  hash: string;
+  from: string;
+  to: string | null;
+  value: string;
+  nonce: number;
+}
+
+/** the executed tx with its receipt and block time, or the pool's copy while it waits */
+async function fetchRpcTx(
+  rpcUrl: string,
+  hash: string,
+  signal: AbortSignal,
+): Promise<{ tx: TxDetail | null; pending: PendingTx | null }> {
   const [tx, receipt] = await rpcBatch<RpcTx | RpcReceipt>(
     rpcUrl,
     [
@@ -50,14 +63,16 @@ async function fetchRpcTx(rpcUrl: string, hash: string, signal: AbortSignal): Pr
   );
   const t = tx as RpcTx | null;
   const r = receipt as RpcReceipt | null;
-  if (!t || !r || !t.blockNumber) return null;
+  if (!t) return { tx: null, pending: null };
+  if (!r || !t.blockNumber)
+    return { tx: null, pending: { hash: t.hash, from: t.from, to: t.to, value: BigInt(t.value).toString(), nonce: hex(t.nonce) } };
   const [block] = await rpcBatch<{ timestamp: string; baseFeePerGas?: string; minPriceExponent?: string }>(
     rpcUrl,
     [{ method: "eth_getBlockByNumber", params: [t.blockNumber, false] }],
     signal,
   );
   const dynamic = t.maxFeePerGas !== undefined && t.maxPriorityFeePerGas !== undefined;
-  return {
+  const detail: TxDetail = {
     hash: t.hash,
     blockNumber: hex(t.blockNumber),
     blockHash: t.blockHash ?? "",
@@ -87,43 +102,67 @@ async function fetchRpcTx(rpcUrl: string, hash: string, signal: AbortSignal): Pr
       floor: block?.minPriceExponent ? priceFloor(BigInt(block.minPriceExponent)) : null,
     },
   };
+  return { tx: detail, pending: null };
 }
+
+// past the first window the hook keeps a slower eye out, so a page that
+// opened before the tx reached the node turns into the tx on its own: a tx
+// in the pool is watched to its block, a hash the node never saw for a while
+const PENDING_MS = 10 * 60_000;
+const WATCH_MS = 5 * 60_000;
 
 export function useRpcTx(
   rpcUrl: string | undefined,
   hash: string,
-  /** how long to keep asking for a tx the node has not executed yet */
+  /** how long to keep asking quickly for a tx the node has not executed yet */
   waitMs = 20_000,
-): { data: TxDetail | null; loading: boolean } {
+): { data: TxDetail | null; pending: PendingTx | null; loading: boolean; watching: boolean } {
   const [data, setData] = useState<TxDetail | null>(null);
+  const [pending, setPending] = useState<PendingTx | null>(null);
   const [loading, setLoading] = useState(!!rpcUrl);
+  const [watching, setWatching] = useState(false);
 
   useEffect(() => {
     setData(null);
+    setPending(null);
+    setWatching(false);
     if (!rpcUrl || !/^0x[0-9a-fA-F]{64}$/.test(hash)) {
       setLoading(false);
       return;
     }
     setLoading(true);
     const controller = new AbortController();
-    const deadline = Date.now() + waitMs;
+    const started = Date.now();
+    let inPool = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const attempt = async () => {
       try {
-        const tx = await fetchRpcTx(rpcUrl, hash, AbortSignal.any([controller.signal, AbortSignal.timeout(8_000)]));
+        const got = await fetchRpcTx(rpcUrl, hash, AbortSignal.any([controller.signal, AbortSignal.timeout(8_000)]));
         if (controller.signal.aborted) return;
-        if (tx) {
-          setData(tx);
+        if (got.tx) {
+          setData(got.tx);
+          setPending(null);
           setLoading(false);
+          setWatching(false);
           return;
         }
+        inPool = !!got.pending;
+        setPending(got.pending);
       } catch {
         /* retry below */
       }
       if (controller.signal.aborted) return;
-      if (Date.now() < deadline) timer = setTimeout(attempt, 1_000);
-      else setLoading(false);
+      const age = Date.now() - started;
+      const fast = age < waitMs;
+      if (!fast) setLoading(false);
+      if (age < (inPool ? PENDING_MS : WATCH_MS)) {
+        setWatching(!fast);
+        timer = setTimeout(attempt, fast ? 1_000 : inPool ? 2_000 : 5_000);
+      } else {
+        setLoading(false);
+        setWatching(false);
+      }
     };
     void attempt();
 
@@ -133,5 +172,5 @@ export function useRpcTx(
     };
   }, [rpcUrl, hash, waitMs]);
 
-  return { data, loading };
+  return { data, pending, loading, watching };
 }

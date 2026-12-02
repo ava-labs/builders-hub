@@ -7,6 +7,8 @@ import {
   getL1Validator,
   getPlatformTx,
   getRewardUtxos,
+  getTxStatus,
+  type PlatformTxStatus,
   type L1ValidatorInfo,
   type PlatformUnsignedTx,
   type RewardUtxo,
@@ -57,6 +59,35 @@ function usePlatformTx(network: string, txHash: string, enabled: boolean) {
 }
 
 /** one async read keyed by its inputs; null until it lands, and again when the key changes */
+/* While the indexer has not reached a hash, the node says where it stands,
+   asked again every two seconds for `ms`: a tx still processing or never
+   seen yet may land any moment. Accepted or dropped settles it. */
+export function useNodeTxStatus(network: string, txHash: string, enabled: boolean, ms: number) {
+  const [status, setStatus] = useState<PlatformTxStatus | null>(null);
+  const [watching, setWatching] = useState(enabled);
+  useEffect(() => {
+    setStatus(null);
+    setWatching(enabled);
+    if (!enabled) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const until = Date.now() + ms;
+    const ask = async () => {
+      const s = await getTxStatus(network, txHash);
+      if (cancelled) return;
+      if (s) setStatus(s);
+      if (s === "Committed" || s === "Dropped" || Date.now() >= until) setWatching(false);
+      else timer = setTimeout(ask, 2_000);
+    };
+    void ask();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [network, txHash, enabled, ms]);
+  return { status, watching };
+}
+
 function useRead<T>(key: string | null, read: () => Promise<T | null>): T | null {
   const [value, setValue] = useState<T | null>(null);
   useEffect(() => {

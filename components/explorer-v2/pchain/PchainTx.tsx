@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ExplorerShell } from "@/components/explorer-v2/ExplorerShell";
-import { Board, DetailSkeleton, HashChip, LiveDot, SectionHeader, SpecLine, SpecSheet, SubjectHeadline, Tabs, TxTypePill, UNIT, feeInk, idInk } from "@/components/explorer-v2/ui";
+import { Board, DetailSkeleton, HashChip, SectionHeader, SpecLine, SpecSheet, SubjectHeadline, Tabs, TxTypePill, UNIT, feeInk, idInk } from "@/components/explorer-v2/ui";
 import { formatAvax, formatNumber, formatTime, formatUsd, timeAgo, truncate } from "@/components/explorer-v2/format";
 import { NotFound, RailRow } from "@/components/explorer-v2/detail-parts";
 import { uptimeRequirementAt, type HeliconNetwork } from "@/constants/helicon";
@@ -13,7 +13,8 @@ import { GenesisViewer } from "./GenesisViewer";
 import { FundFlowDiagram, NoFundMovement, hasFundMovement } from "./FundFlowDiagram";
 import { UtxoColumn } from "./utxo-ledger";
 import { avaxExact, ledgerOf, sumBig, type Ledger } from "./utxo";
-import { humanPeriod, useTxContext, type TxContext } from "./tx-hooks";
+import { humanPeriod, useNodeTxStatus, useTxContext, type TxContext } from "./tx-hooks";
+import { TxAwaiting } from "@/components/explorer-v2/tx-awaiting";
 import { PchainTxStory, day } from "./tx-story";
 import { ConversionSheet, ContinuousSheet, CreationSheet, CrossChainSheet, InitialValidatorSet, L1ValidationSheet, StakingSheet, WarpSheet, useWarpMessage } from "./tx-sections";
 
@@ -58,13 +59,35 @@ function headline(tx: Tx, ledger: Ledger, balance: number | null, ctx: TxContext
   return null;
 }
 
+// a fresh tx is on-chain seconds before the indexer has it: a 404 is asked
+// again for two minutes before the page calls it missing, and the node is
+// asked where the tx stands for as long
+const INDEX_WAIT_MS = 120_000;
+
+const WAIT_COPY = {
+  looking: {
+    title: "Looking for this transaction",
+    body: "Neither the P-Chain node nor the indexer has it yet. A transaction sent a moment ago can take a few seconds to reach them, so this page keeps checking and fills in on its own.",
+  },
+  pending: {
+    title: "Processing on the P-Chain",
+    body: "The node has this transaction and is deciding it. This page fills in on its own once it is accepted and indexed.",
+  },
+  indexing: {
+    title: "Accepted on-chain · indexing",
+    body: "The P-Chain has accepted this transaction; the explorer's index is a few blocks behind it. The page fills in on its own when the index has it.",
+  },
+};
+
 export function PchainTx({ chain, network, txHash }: { chain: string; network: string; txHash: string }) {
   const base = `/explorer/${network}/${chain}`;
-  // a fresh tx is on-chain seconds before the indexer has it: a 404 is
-  // asked again for two minutes before the page calls it missing
-  const { data: tx, loading, error } = usePchainData<Tx>(network, `tx/${txHash}`, undefined, { retry404Ms: 120_000 });
+  const { data: tx, loading, error } = usePchainData<Tx>(network, `tx/${txHash}`, undefined, { retry404Ms: INDEX_WAIT_MS });
   const notFound = error === "not found";
+  const node = useNodeTxStatus(network, txHash, notFound && !tx, INDEX_WAIT_MS);
   const ctx = useTxContext(network, txHash, tx, notFound);
+  // where the wait stands: the node's copy counts as accepted too
+  const stage =
+    node.status === "Committed" || ctx.platformOp.data ? "indexing" : node.status === "Processing" ? "pending" : node.watching && node.status !== "Dropped" ? "looking" : null;
   const decoded = useWarpMessage(ctx.isWarpOp ? ctx.platformOp.data : null);
   // mainnet only: Fuji AVAX has no market value
   const avaxUsd = useAvaxUsd(network === "mainnet");
@@ -83,12 +106,15 @@ export function PchainTx({ chain, network, txHash }: { chain: string; network: s
       {loading && <DetailSkeleton label="Transaction" />}
       {error && !notFound && <NotFound label="Transaction not found" id={txHash} />}
       {notFound &&
-        (ctx.platformOp.data ? (
-          <IndexingWait txHash={txHash} />
-        ) : ctx.platformOp.loading ? (
-          <DetailSkeleton label="Transaction" />
+        !tx &&
+        (stage ? (
+          <TxAwaiting hash={txHash} stage={stage} landed="Accepted" copy={WAIT_COPY[stage]} />
         ) : (
-          <NotFound label="Transaction not found" id={txHash} />
+          <NotFound
+            label={node.status === "Dropped" ? "Transaction dropped" : "Transaction not found"}
+            id={txHash}
+            note={node.status === "Dropped" ? "The P-Chain refused this transaction: it was never accepted." : undefined}
+          />
         ))}
       {tx && <TxBody tx={tx} ctx={ctx} decoded={decoded} base={base} avaxUsd={avaxUsd} uptimeReq={uptimeReq} flowView={flowView} setFlowView={setFlowView} />}
     </ExplorerShell>
@@ -272,22 +298,5 @@ function TxBody({
         )}
       </section>
     </div>
-  );
-}
-
-/* The node has the tx and the index does not yet: the page asks again
-   and swaps in the full view the moment it lands. */
-function IndexingWait({ txHash }: { txHash: string }) {
-  return (
-    <Board divide={false} className="px-6 py-14 text-center">
-      <div className="flex flex-col items-center gap-4">
-        <LiveDot size="h-2 w-2" />
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">Accepted on-chain · indexing</p>
-        <p className="max-w-md text-[13px] text-zinc-500 dark:text-zinc-400">
-          The P-Chain has this transaction; the explorer&apos;s index is a few blocks behind it. The page fills in when the index has it.
-        </p>
-        <HashChip value={txHash} len={66} />
-      </div>
-    </Board>
   );
 }
