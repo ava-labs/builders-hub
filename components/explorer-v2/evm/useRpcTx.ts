@@ -105,6 +105,25 @@ async function fetchRpcTx(
   return { tx: detail, pending: null };
 }
 
+/** the signed tx's encoded size in bytes, read from its raw form. Neither
+ *  the indexer nor eth_getTransactionByHash carries it. Asked once the tx
+ *  is mined (`ready`); a node that refuses the method leaves it unknown. */
+export function useTxSize(rpcUrl: string | undefined, hash: string, ready: boolean): number | null {
+  const [size, setSize] = useState<number | null>(null);
+  useEffect(() => {
+    setSize(null);
+    if (!rpcUrl || !ready || !/^0x[0-9a-fA-F]{64}$/.test(hash)) return;
+    const controller = new AbortController();
+    rpcBatch<string>(rpcUrl, [{ method: "eth_getRawTransactionByHash", params: [hash] }], AbortSignal.any([controller.signal, AbortSignal.timeout(8_000)]))
+      .then(([raw]) => {
+        if (!controller.signal.aborted && typeof raw === "string" && /^0x[0-9a-fA-F]+$/.test(raw)) setSize((raw.length - 2) / 2);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [rpcUrl, hash, ready]);
+  return size;
+}
+
 // past the first window the hook keeps a slower eye out, so a page that
 // opened before the tx reached the node turns into the tx on its own: a tx
 // in the pool is watched to its block, a hash the node never saw for a while
