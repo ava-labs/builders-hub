@@ -7,6 +7,8 @@ import {
   getL1Validator,
   getPlatformTx,
   getRewardUtxos,
+  getTxStatus,
+  type PlatformTxStatus,
   type L1ValidatorInfo,
   type PlatformUnsignedTx,
   type RewardUtxo,
@@ -57,6 +59,46 @@ function usePlatformTx(network: string, txHash: string, enabled: boolean) {
 }
 
 /** one async read keyed by its inputs; null until it lands, and again when the key changes */
+/* While the indexer has not reached a hash, the node says where it stands,
+   asked again every two seconds: a tx still processing or never seen yet
+   may land any moment. Accepted or dropped settles it. `open` closes after
+   `ms`, when the page stops waiting and says where the tx last stood, and
+   sooner for a hash the node still does not know after LOOK_MS: a tx just
+   sent reaches it within a second or two, so that one does not exist. */
+const LOOK_MS = 10_000;
+
+export function useNodeTxStatus(network: string, txHash: string, enabled: boolean, ms: number) {
+  const [status, setStatus] = useState<PlatformTxStatus | null>(null);
+  const [open, setOpen] = useState(enabled);
+  useEffect(() => {
+    setStatus(null);
+    setOpen(enabled);
+    if (!enabled) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
+    const until = started + ms;
+    const close = setTimeout(() => setOpen(false), ms);
+    const ask = async () => {
+      const s = await getTxStatus(network, txHash);
+      if (cancelled) return;
+      if (s) setStatus(s);
+      if (s === "Unknown" && Date.now() - started >= LOOK_MS) {
+        setOpen(false);
+        return;
+      }
+      if (s !== "Committed" && s !== "Dropped" && Date.now() < until) timer = setTimeout(ask, 2_000);
+    };
+    void ask();
+    return () => {
+      cancelled = true;
+      clearTimeout(close);
+      if (timer) clearTimeout(timer);
+    };
+  }, [network, txHash, enabled, ms]);
+  return { status, open };
+}
+
 function useRead<T>(key: string | null, read: () => Promise<T | null>): T | null {
   const [value, setValue] = useState<T | null>(null);
   useEffect(() => {

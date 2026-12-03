@@ -1,16 +1,27 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { readJsonBody } from '@/lib/api/json-body';
 import { withAuth } from '@/lib/protectedRoute';
 import { prisma } from '@/prisma/prisma';
+import { MINI_GRANT_HACKATHON_ID, MINI_GRANT_KEY } from '@/lib/grants/programs';
+import { MemberStatus } from '@/types/project';
 import {
   detectHtmlInjection,
   detectMarkdownInjection,
   detectDangerousUrl,
 } from '@/utils/input-validator';
 
-type StageSubmitValues = Record<
-  string,
-  string | string[] | Array<{ address: string }> | null
->;
+// Values are stored as they arrive. A saved form can hold values of any JSON type.
+const stageValuesSchema = z.record(z.string(), z.json());
+
+type StageSubmitValues = z.infer<typeof stageValuesSchema>;
+
+const stageSubmitBodySchema = z.object({
+  hackathonId: z.string().optional(),
+  projectId: z.string().nullish(),
+  stageIndex: z.number(),
+  values: stageValuesSchema.nullish(),
+});
 
 /** Allows alphanumeric, hyphens and underscores — covers UUID, CUID and nanoid formats. */
 const SAFE_ID_RE = /^[a-zA-Z0-9_\-]{1,128}$/;
@@ -59,24 +70,33 @@ function sanitizeStageValues(values: StageSubmitValues): SanitizeResult {
           }
         }
       }
+      continue;
+    }
+
+    // An object value (a group of fields): each text in it gets the checks of a list item.
+    if (typeof value === 'object' && nestedTexts(value).some((text) => detectHtmlInjection(text) || detectDangerousUrl(text))) {
+      return { ok: false, error: `Field "${key}" contains dangerous HTML, script or URL content.` };
     }
   }
 
   return { ok: true };
 }
 
-type StageSubmitRequestBody = {
-  hackathonId: string;
-  projectId?: string;
-  stageIndex: number;
-  values: StageSubmitValues;
-};
+/** Each string inside a JSON value, at any depth. */
+function nestedTexts(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.values(value).flatMap(nestedTexts);
+}
 
 export const POST = withAuth(async (request: Request, _context, session) => {
   try {
-    const body: StageSubmitRequestBody = await request.json();
+    const body = await readJsonBody(request, stageSubmitBodySchema);
+    if (!body) {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+    }
 
-    const hackathonId: string = body.hackathonId?.trim();
+    const hackathonId: string = body.hackathonId?.trim() ?? '';
     const incomingProjectId: string = body.projectId?.trim() ?? '';
     const values: StageSubmitValues = body.values ?? {};
 
@@ -86,6 +106,11 @@ export const POST = withAuth(async (request: Request, _context, session) => {
 
     if (!SAFE_ID_RE.test(hackathonId)) {
       return NextResponse.json({ error: 'Invalid hackathonId format' }, { status: 400 });
+    }
+
+    // The grant program has its own form and route (/api/grants/team1-mini-grants).
+    if (hackathonId === MINI_GRANT_HACKATHON_ID) {
+      return NextResponse.json({ error: 'This event takes no stage form' }, { status: 400 });
     }
 
     if (incomingProjectId && !SAFE_ID_RE.test(incomingProjectId)) {
@@ -116,7 +141,7 @@ export const POST = withAuth(async (request: Request, _context, session) => {
         where: {
           id: incomingProjectId,
           hackaton_id: hackathonId,
-          members: { some: { user_id: sessionUserId } },
+          members: { some: { user_id: sessionUserId, status: MemberStatus.CONFIRMED } },
         },
         select: { id: true, project_name: true },
       });
@@ -135,7 +160,7 @@ export const POST = withAuth(async (request: Request, _context, session) => {
       resolvedProject = await prisma.project.findFirst({
         where: {
           hackaton_id: hackathonId,
-          members: { some: { user_id: sessionUserId } },
+          members: { some: { user_id: sessionUserId, status: MemberStatus.CONFIRMED } },
         },
         select: { id: true, project_name: true },
         orderBy: { created_at: 'desc' },
@@ -163,9 +188,12 @@ export const POST = withAuth(async (request: Request, _context, session) => {
       // condition that could produce duplicate FormData rows.
       await tx.$queryRaw`SELECT id FROM "Project" WHERE id = ${resolvedProject.id} FOR UPDATE`;
 
+      // A grant application is a form row of its own, with its own reviewers. A stage
+      // form never merges into it and never changes its origin.
       const existingFormData = await tx.formData.findFirst({
         where: {
           project_id: resolvedProject.id,
+          origin: { not: MINI_GRANT_KEY },
         },
         orderBy: {
           timestamp: 'desc',
@@ -358,6 +386,7 @@ export const GET = withAuth(async (request: Request, _context, session) => {
         members: {
           some: {
             user_id: sessionUserId,
+            status: MemberStatus.CONFIRMED,
           },
         },
       },

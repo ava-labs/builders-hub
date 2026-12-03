@@ -5,6 +5,22 @@ const RATE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_CLAIMS_PER_USER = 1;
 const MAX_CLAIMS_PER_DESTINATION = 2;
 
+type FaucetType = 'pchain' | 'evm' | 'devnet';
+
+// Tokens a faucet may send per chain per window. FAUCET_DAILY_CAP_EVM_<chainId> or FAUCET_DAILY_CAP_<TYPE>
+// overrides it; 0 pauses the faucet.
+const DEFAULT_DAILY_CAP: Record<FaucetType, number> = { pchain: 100, evm: 250, devnet: 10000 };
+const DEFAULT_EVM_CHAIN_CAP: Record<string, number> = { '43113': 40 };
+
+function dailyCap(faucetType: FaucetType, chainId: string | null): number {
+  const raw =
+    (faucetType === 'evm' && chainId ? process.env[`FAUCET_DAILY_CAP_EVM_${chainId}`] : undefined) ??
+    process.env[`FAUCET_DAILY_CAP_${faucetType.toUpperCase()}`];
+  const parsed = raw?.trim() ? Number(raw) : NaN;
+  if (Number.isFinite(parsed) && parsed >= 0) return parsed;
+  return (faucetType === 'evm' && chainId && DEFAULT_EVM_CHAIN_CAP[chainId]) || DEFAULT_DAILY_CAP[faucetType];
+}
+
 
 interface RateLimitResult {
   allowed: boolean;
@@ -112,6 +128,24 @@ export async function checkAndReserveFaucetClaim(
       return {
         allowed: false,
         reason: 'We could not verify your account. Please sign out and sign back in, then try again.'
+      };
+    }
+
+    // Read without a global lock, so a burst can overshoot by its own size. That bounds the loss without
+    // queueing every claim behind one lock.
+    const recentClaims = await tx.faucetClaim.findMany({
+      where: {
+        faucet_type: faucetType,
+        chain_id: normalizedChainId,
+        created_at: { gte: windowStart }
+      },
+      select: { amount: true }
+    });
+    const sent = recentClaims.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+    if (sent + Number(amount) > dailyCap(faucetType, normalizedChainId)) {
+      return {
+        allowed: false,
+        reason: 'The faucet has reached its daily limit. Try again in a few hours.'
       };
     }
 

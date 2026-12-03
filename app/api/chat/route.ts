@@ -1,16 +1,20 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
-import { streamText, tool, stepCountIs, convertToModelMessages, type ModelMessage } from 'ai';
+import { streamText, tool, stepCountIs, convertToModelMessages, type ModelMessage, type UIMessage } from 'ai';
 import { z } from 'zod';
+import { readJsonBody } from '@/lib/api/json-body';
 import { captureAIGeneration, captureServerEvent } from '@/lib/posthog-server';
 import { searchCode, formatCodeContext } from '@/lib/code-search';
 import { embedQuery, analyzeQueryIntent } from '@/lib/embeddings';
 import { getAuthSession } from '@/lib/auth/authSession';
 import {
   checkChatRateLimit,
-  getClientIP,
   createRateLimitHeaders,
   formatResetTime,
 } from '@/lib/chat/rateLimit';
+import { clientBucket } from '@/lib/net/clientIp';
+import { consumeQuota } from '@/lib/verification/limits';
+import { MAX_CHAT_MESSAGES, fitsChat, isClientMessage, loadNoUrls } from '@/lib/chat/client-messages';
+import { searchChannelVideos } from '@/lib/chat/channel-videos';
 import { searchTools, formatToolsForContext } from '@/lib/chat/tools-search';
 import { docsTools, githubTools } from '@/lib/mcp/tools';
 import { componentNames, getCatalogDescription } from '@/lib/chat/catalog';
@@ -25,6 +29,22 @@ import l1Chains from '@/constants/l1-chains.json';
 import { parsePageRef, pageBrief, loadPageData, docPageText } from '@/lib/chat/page-context';
 import { siteBaseUrl } from '@/lib/chat/site-url';
 import { CHAT_MODEL, CHAT_SETTINGS, withoutReasoning } from '@/lib/chat/model';
+
+/* The envelope the chat clients send (AI SDK UI messages, plus the options the
+   bubble and the chat page add). Each message is a turn of the reader or of the
+   assistant with no file part (lib/chat/client-messages.ts); the other parts
+   change with the SDK and are read by the SDK itself. */
+const chatBodySchema = z.object({
+  messages: z.array(z.custom<UIMessage>(isClientMessage)).max(MAX_CHAT_MESSAGES),
+  id: z.string().optional(),
+  source: z.string().optional(),
+  page: z
+    .object({
+      path: z.string().optional(),
+      selection: z.string().optional(),
+    })
+    .nullish(),
+});
 
 // Helper to extract text from v6 UIMessage
 function getTextFromMessage(message: any): string {
@@ -224,7 +244,20 @@ function findRelevantSections(query: string, docs: string): string[] {
 }
 
 export async function POST(req: Request) {
-  const { messages, id: visitorId, source, page } = await req.json();
+  const body = await readJsonBody(req, chatBodySchema);
+  if (!body) {
+    return new Response(JSON.stringify({ error: 'Invalid request body' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  const { messages, id: visitorId, source, page } = body;
+  if (!fitsChat(messages)) {
+    return new Response(
+      JSON.stringify({ error: 'Conversation too long', message: 'This conversation is too long. Start a new chat.' }),
+      { status: 413, headers: { 'Content-Type': 'application/json' } },
+    );
+  }
   const isBubble = source === 'bubble';
   // the page the visitor has open: identity for the prompt, data on demand
   const pageRef = parsePageRef(page?.path);
@@ -237,7 +270,7 @@ export async function POST(req: Request) {
   // Check rate limit based on authentication status
   const session = await getAuthSession();
   const isAuthenticated = !!session?.user?.id;
-  const identifier = isAuthenticated ? session.user.id : getClientIP(req);
+  const identifier = isAuthenticated ? session.user.id : clientBucket(req);
 
   const rateLimitResult = checkChatRateLimit(identifier, isAuthenticated);
 
@@ -258,6 +291,19 @@ export async function POST(req: Request) {
           ...createRateLimitHeaders(rateLimitResult),
         },
       }
+    );
+  }
+
+  // The counter above lives in one instance's memory. This one is shared (Redis, with a local fallback), so the
+  // limit holds over all instances.
+  const shared = await consumeQuota(`chat:${isAuthenticated ? 'auth' : 'anon'}:${identifier}`, {
+    limit: rateLimitResult.limit,
+    windowMs: 60 * 60 * 1000,
+  });
+  if (!shared.allowed) {
+    return new Response(
+      JSON.stringify({ error: 'Rate limit exceeded', message: 'Message limit reached. Please try again later.' }),
+      { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(shared.retryAfterSeconds) } },
     );
   }
 
@@ -335,28 +381,22 @@ export async function POST(req: Request) {
   let youtubeContext = '';
   if (lastUserMessageText) {
     try {
-      const baseUrl = siteBaseUrl();
-
-      const youtubeResponse = await fetch(`${baseUrl}/api/youtube/search?q=${encodeURIComponent(lastUserMessageText)}&limit=3`);
-
-      if (youtubeResponse.ok) {
-        const youtubeData = await youtubeResponse.json();
-        if (youtubeData.videos && youtubeData.videos.length > 0) {
-          youtubeContext = '\n\n=== RELEVANT YOUTUBE VIDEOS ===\n\n';
-          youtubeContext += 'IMPORTANT: To show these videos, call render_component("YouTubeEmbed", { videoId: "...", title: "..." }) to embed them inline. Do NOT just paste a YouTube link.\n\n';
-          for (const video of youtubeData.videos) {
-            youtubeContext += `- **${video.title}** → render_component("YouTubeEmbed", { videoId: "${video.videoId}", title: "${video.title.replace(/"/g, '\\"')}" })\n`;
-            youtubeContext += `  Description: ${video.description.slice(0, 200)}...\n\n`;
-          }
-          youtubeContext += '=== END YOUTUBE VIDEOS ===\n';
-          console.log(`Found ${youtubeData.videos.length} relevant YouTube videos`);
-
-          // Track YouTube search results
-          captureServerEvent('ai_chat_youtube_search', {
-            query: lastUserMessageText.slice(0, 200),
-            results_count: youtubeData.videos.length,
-          }, visitorId);
+      const videos = await searchChannelVideos(lastUserMessageText, 3);
+      if (videos.length > 0) {
+        youtubeContext = '\n\n=== RELEVANT YOUTUBE VIDEOS ===\n\n';
+        youtubeContext += 'IMPORTANT: To show these videos, call render_component("YouTubeEmbed", { videoId: "...", title: "..." }) to embed them inline. Do NOT just paste a YouTube link.\n\n';
+        for (const video of videos) {
+          youtubeContext += `- **${video.title}** → render_component("YouTubeEmbed", { videoId: "${video.videoId}", title: "${video.title.replace(/"/g, '\\"')}" })\n`;
+          youtubeContext += `  Description: ${video.description.slice(0, 200)}...\n\n`;
         }
+        youtubeContext += '=== END YOUTUBE VIDEOS ===\n';
+        console.log(`Found ${videos.length} relevant YouTube videos`);
+
+        // Track YouTube search results
+        captureServerEvent('ai_chat_youtube_search', {
+          query: lastUserMessageText.slice(0, 200),
+          results_count: videos.length,
+        }, visitorId);
       }
     } catch (error) {
       console.error('YouTube search error:', error);
@@ -575,6 +615,7 @@ export async function POST(req: Request) {
   result = streamText({
     model: anthropic(CHAT_MODEL),
     ...CHAT_SETTINGS,
+    experimental_download: loadNoUrls,
     messages: [
       {
         role: 'system',

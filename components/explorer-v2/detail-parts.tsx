@@ -43,11 +43,12 @@ export function RailRow({
 }
 
 /** the detail pages' 404 panel */
-export function NotFound({ label, id }: { label: string; id?: string }) {
+export function NotFound({ label, id, note }: { label: string; id?: string; note?: string }) {
   return (
     <Board divide={false} className="px-6 py-16 text-center">
       <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500">{label}</p>
       {id && <p className="mt-3 break-all font-mono text-[12px] text-zinc-500 dark:text-zinc-400">{id}</p>}
+      {note && <p className="mt-5 text-[12px] text-zinc-400 dark:text-zinc-500">{note}</p>}
     </Board>
   );
 }

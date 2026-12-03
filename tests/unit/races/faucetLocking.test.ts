@@ -1,10 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-const { execRaw, count, findFirst, findUnique, create, order } = vi.hoisted(() => ({
+const { execRaw, count, findFirst, findUnique, findMany, create, order } = vi.hoisted(() => ({
   execRaw: vi.fn(),
   count: vi.fn(),
   findFirst: vi.fn(),
   findUnique: vi.fn(),
+  findMany: vi.fn(),
   create: vi.fn(),
   order: [] as string[],
 }));
@@ -17,6 +18,7 @@ vi.mock('@/prisma/prisma', () => ({
         faucetClaim: {
           count: (...a: unknown[]) => { order.push('count'); return count(...a); },
           findFirst,
+          findMany,
           create: (...a: unknown[]) => { order.push('create'); return create(...a); },
         },
         user: { findUnique },
@@ -27,11 +29,12 @@ vi.mock('@/prisma/prisma', () => ({
 import { checkAndReserveFaucetClaim } from '@/lib/faucet/rateLimit';
 
 beforeEach(() => {
-  [execRaw, count, findFirst, findUnique, create].forEach((m) => m.mockReset());
+  [execRaw, count, findFirst, findUnique, findMany, create].forEach((m) => m.mockReset());
   order.length = 0;
   execRaw.mockResolvedValue(1);
   findUnique.mockResolvedValue({ id: 'user-1' });
   create.mockResolvedValue({ id: 'claim-1' });
+  findMany.mockResolvedValue([]);
 });
 
 describe('faucet claim reservation locking', () => {

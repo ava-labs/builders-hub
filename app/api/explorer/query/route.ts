@@ -1,8 +1,9 @@
 import { NextResponse, after } from "next/server";
+import { z } from "zod";
+import { readJsonBody } from "@/lib/api/json-body";
 import l1ChainsData from "@/constants/l1-chains.json";
 import { guardSql } from "@/lib/explorer-query/guard";
-import { runQuery, anchored, indexState, type ColumnMeta, type QueryResult } from "@/lib/explorer-query/clickhouse";
-import type { Turn } from "@/lib/explorer-query/types";
+import { runQuery, anchored, indexState, type QueryResult } from "@/lib/explorer-query/clickhouse";
 import { nameRows } from "@/lib/explorer-query/enrich";
 import { siteBaseUrl } from "@/lib/chat/site-url";
 import { designVisual } from "@/lib/explorer-query/visual";
@@ -23,7 +24,8 @@ import { isKept, runKept } from "@/lib/explorer-query/run-cache";
 import { profileSql, type DrillProfile } from "@/lib/explorer-query/drill-profile";
 import { sourceNotes } from "@/lib/explorer-query/sources";
 import { NETWORK_ID, NETWORK_SLUG, targetOf } from "@/lib/explorer-query/target";
-import { checkChatRateLimit, formatResetTime, getClientIP, type RateLimits } from "@/lib/chat/rateLimit";
+import { checkChatRateLimit, formatResetTime, type RateLimits } from "@/lib/chat/rateLimit";
+import { clientBucket } from "@/lib/net/clientIp";
 import { getAuthSession } from "@/lib/auth/authSession";
 import { TRACE, askerOf, sendQuestion, sendStage, sourceOf, type Asked, type Asker, type Stage } from "@/lib/explorer-query/analytics";
 import type { ModelCall } from "@/lib/explorer-query/meter";
@@ -42,28 +44,51 @@ import type { ModelCall } from "@/lib/explorer-query/meter";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-interface Body {
-  chainId?: string | number;
-  prompt?: string;
-  history?: Turn[];
-  sql?: string;
+/* The body, in each of its shapes. A field of the wrong type is read as absent (.catch), as the checks below read it,
+   so each shape is answered as before, and each field the route reads has its type. */
+const bodySchema = z.object({
+  chainId: z.union([z.string(), z.number()]).optional().catch(undefined),
+  prompt: z.string().optional().catch(undefined),
+  history: z.array(z.object({ prompt: z.string(), sql: z.string(), title: z.string().catch("") })).optional().catch(undefined),
+  sql: z.string().optional().catch(undefined),
   /** with sql: the column the answer's chart runs along, so the page learns whether its window can move */
-  x?: string;
+  x: z.string().optional().catch(undefined),
   /** read an answer again over another span: its query, its drill and its words, as the page holds them */
-  move?: { sql: string; drill?: string | null; x?: string; span: string; title?: string; note?: string };
+  move: z
+    .object({
+      sql: z.string(),
+      drill: z.string().nullish().catch(undefined),
+      x: z.string().optional().catch(undefined),
+      span: z.string(),
+      title: z.string().optional().catch(undefined),
+      note: z.string().optional().catch(undefined),
+    })
+    .optional()
+    .catch(undefined),
   /** read an answer's query over the period before its window */
-  prior?: { sql: string; x?: string };
-  /** open one row of an answer into its records; span is the opened mark's bucket, in unix seconds */
-  drill?: { sql: string; row: Record<string, unknown>; span?: [number, number] };
+  prior: z.object({ sql: z.string(), x: z.string().optional().catch(undefined) }).optional().catch(undefined),
+  /** open one row of an answer into its records; span is the opened mark's bucket, in unix seconds (binsOf checks it) */
+  drill: z.object({ sql: z.string(), row: z.record(z.string(), z.unknown()), span: z.unknown().optional() }).optional().catch(undefined),
   /** lay out a kept answer, by its key */
-  key?: string;
+  key: z.string().optional().catch(undefined),
   /** with key: write the kept layout's reading again from fresh rows */
-  reading?: boolean;
+  reading: z.boolean().optional().catch(undefined),
   /** with key or design: the PostHog trace of the question the layout serves */
-  trace?: string;
-  /** lay out rows the page already has */
-  design?: { question: string; title: string; note: string; columns: ColumnMeta[]; rows: Record<string, unknown>[]; names: Names; chart: ChartSpec };
-}
+  trace: z.string().optional().catch(undefined),
+  /** lay out rows the page already has; the chart goes to the designer as the page sent it */
+  design: z
+    .object({
+      question: z.string().optional().catch(undefined),
+      title: z.string().optional().catch(undefined),
+      note: z.string().optional().catch(undefined),
+      columns: z.array(z.object({ name: z.string(), type: z.string() })),
+      rows: z.array(z.record(z.string(), z.unknown())),
+      names: z.record(z.string(), z.record(z.string(), z.string())).optional().catch(undefined),
+      chart: z.custom<ChartSpec>((v) => typeof v === "object" && v !== null).optional().catch(undefined),
+    })
+    .optional()
+    .catch(undefined),
+});
 
 /* An answer's own read, kept a minute under its key on this instance: the layout the page asks for next is designed
    from the rows the reader was shown, not from a second read of the same SQL (a full scan again, and the totals with
@@ -93,8 +118,16 @@ const READS: RateLimits = { anonymous: { maxRequests: 120, windowMs: 3600_000 },
 /** a 429 when this address has run too many reads the run cache did not answer; null when the read may run */
 function overReads(req: Request, sql: string, chainId: number): NextResponse | null {
   if (isKept(sql, chainId)) return null;
-  const limit = checkChatRateLimit(getClientIP(req), false, READS, "query-read");
+  const limit = checkChatRateLimit(clientBucket(req), false, READS, "query-read");
   return limit.allowed ? null : NextResponse.json({ error: `This address has run ${limit.limit} queries this hour. Try again ${formatResetTime(limit.resetTime)}.` }, { status: 429 });
+}
+
+/** a 429 when this address has asked for too many layouts and readings this hour; null when the model may run. A
+    layout or a reading is a model call and, on an instance that did not answer, a read of the kept SQL again, and no
+    question is counted for it */
+function overLayouts(req: Request): NextResponse | null {
+  const limit = checkChatRateLimit(clientBucket(req), false, READS, "query-layout");
+  return limit.allowed ? null : NextResponse.json({ error: `This address has asked for ${limit.limit} layouts this hour. Try again ${formatResetTime(limit.resetTime)}.` }, { status: 429 });
 }
 
 /** the answer's read while it is fresh, else the kept SQL read again with its names and totals */
@@ -126,7 +159,9 @@ async function binsOf(sql: string, span: unknown, chainId: number): Promise<Dril
 }
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as Body;
+  const body = await readJsonBody(req, bodySchema);
+  // a body that is not a JSON object names no chain
+  if (!body) return NextResponse.json({ error: "unknown chain" }, { status: 400 });
   // the network (the C-Chain and every mainnet L1) by its slug; any other target by its chain id
   const chainId = body.chainId === NETWORK_SLUG ? NETWORK_ID : Number(body.chainId);
   // the P-Chain's tables key their rows 1 (mainnet) and 5 (Fuji); EVM chains by their chain id
@@ -231,6 +266,8 @@ export async function POST(req: Request) {
     if (!recipe || !guardSql(recipe.sql, chainId).ok) return NextResponse.json({ error: "unknown answer" }, { status: 404 });
     // a kept layout: only its reading is written again, from fresh rows
     if (recipe.visual && body.reading) {
+      const over = overLayouts(req);
+      if (over) return over;
       const t0 = Date.now();
       counted("reader", recipe.question, body.key);
       try {
@@ -244,6 +281,8 @@ export async function POST(req: Request) {
       }
     }
     if (recipe.visual) return NextResponse.json({ visual: recipe.visual, designer: true, ms: 0 });
+    const over = overLayouts(req);
+    if (over) return over;
     counted("designer", recipe.question, body.key);
     try {
       const { result, names, totals, anchor } = await readOf(body.key, recipe.sql, chainId, baseUrl);
@@ -260,6 +299,8 @@ export async function POST(req: Request) {
 
   // rows the reader made by hand: laid out for this reader only, never kept
   if (body.design && Array.isArray(body.design.rows) && Array.isArray(body.design.columns)) {
+    const over = overLayouts(req);
+    if (over) return over;
     const d = body.design;
     const question = String(d.question ?? "").slice(0, 1500);
     counted("designer", question);
@@ -313,7 +354,7 @@ export async function POST(req: Request) {
   // a suggestion runs its fixed SQL and asks no model: it is a read, counted with the reads and not with the questions.
   // Any other question takes the same budget as the chat: model calls are the cost there
   const fixed = history.length === 0 && !!fixedRecipe(chainId, prompt, symbol);
-  const limit = fixed ? checkChatRateLimit(getClientIP(req), false, READS, "query-read") : checkChatRateLimit(isAuthenticated ? session!.user!.id! : getClientIP(req), isAuthenticated);
+  const limit = fixed ? checkChatRateLimit(clientBucket(req), false, READS, "query-read") : checkChatRateLimit(isAuthenticated ? session!.user!.id! : clientBucket(req), isAuthenticated);
   if (!limit.allowed) {
     // signed out, the reader can lift the question limit now: the page offers sign-in
     const when = formatResetTime(limit.resetTime);
