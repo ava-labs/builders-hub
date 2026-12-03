@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Board, LiveDot } from "./ui";
+import { formatBytes, formatNumber } from "./format";
 
-/* Two small parts the detail pages share: a reading in a page's rail and
-   the not-found panel. They sit apart from the tx pages, so a page that
+/* Small parts the detail pages share: a reading in a page's rail, a size
+   in bytes and the not-found panel. They sit apart from the tx pages, so a page that
    sets one does not load a tx page's module graph with it. */
 
 /** one reading in a detail page's rail: label, figure, qualifier */
@@ -50,5 +51,18 @@ export function NotFound({ label, id, note }: { label: string; id?: string; note
       {id && <p className="mt-3 break-all font-mono text-[12px] text-zinc-500 dark:text-zinc-400">{id}</p>}
       {note && <p className="mt-5 text-[12px] text-zinc-400 dark:text-zinc-500">{note}</p>}
     </Board>
+  );
+}
+
+/** an encoded size: the exact byte count, and its KB or MB past a kilobyte */
+export function ByteSize({ bytes }: { bytes: number }) {
+  return (
+    <>
+      <span className="font-mono tabular-nums">{formatNumber(bytes)}</span>
+      <span className="ml-3 font-mono text-[12px] text-zinc-400 dark:text-zinc-500">
+        {bytes === 1 ? "byte" : "bytes"}
+        {bytes >= 1024 && ` · ${formatBytes(bytes)}`}
+      </span>
+    </>
   );
 }
