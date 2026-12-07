@@ -10,7 +10,7 @@ import { formatNumber, formatTime, timeAgo, truncate } from "@/components/explor
 import { formatEther, formatNano } from "./format";
 import { FeedDown, useMethodNames } from "./bits";
 import { useEvmData, usePrice, usdOfWei } from "./hooks";
-import { NotFound, RailRow } from "@/components/explorer-v2/detail-parts";
+import { ByteSize, NotFound, RailRow } from "@/components/explorer-v2/detail-parts";
 import { PhaseTrack } from "./LiveBoards";
 import { useBlockLifecycle } from "./useBlockLifecycle";
 import { useRpcBlock } from "./useRpcBlock";
@@ -233,6 +233,11 @@ export function EvmBlock({ network, id }: { network: string; id: string }) {
                       </>
                     )}
                     <SpecLine label="Gas Limit">{formatNumber(b.gasLimit)}</SpecLine>
+                    {b.size !== undefined && (
+                      <SpecLine label="Size">
+                        <ByteSize bytes={b.size} />
+                      </SpecLine>
+                    )}
                     <SpecLine label="Timestamp">
                       <span className="font-mono tabular-nums">{b.timestamp}</span>
                       <span className="ml-3 font-mono text-[12px] text-zinc-400 dark:text-zinc-500">unix seconds</span>

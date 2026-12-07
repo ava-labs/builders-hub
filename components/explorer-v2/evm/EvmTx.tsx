@@ -6,7 +6,7 @@ import { ArrowRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EvmShell } from "@/components/explorer-v2/EvmShell";
 import { Board, CellLabel, HashChip, SectionHeader, SpecLine, SpecSheet, SubjectHeadline, HEAD, ROW, UNIT } from "@/components/explorer-v2/ui";
-import { NotFound, RailRow } from "@/components/explorer-v2/detail-parts";
+import { ByteSize, NotFound, RailRow } from "@/components/explorer-v2/detail-parts";
 import { formatNumber, formatTime, timeAgo, truncate, unitParts } from "@/components/explorer-v2/format";
 import { formatEther, formatFeeAmount, formatNano } from "./format";
 import { FeedDown } from "./bits";
@@ -14,7 +14,7 @@ import { CopyButton } from "@/components/explorer/DetailRow";
 import { useEvmData, usePrice, usdOfWei } from "./hooks";
 import { PhaseTrack } from "./LiveBoards";
 import { useBlockLifecycle } from "./useBlockLifecycle";
-import { useRpcTx } from "./useRpcTx";
+import { useRpcTx, useTxSize } from "./useRpcTx";
 import { EvmTxAwaiting } from "./TxAwaiting";
 import { IndexingMark } from "@/components/explorer-v2/tx-awaiting";
 import { EvmTrace } from "./EvmTrace";
@@ -211,6 +211,7 @@ export function EvmTx({ network, txHash }: { network: string; txHash: string }) 
   const watching = fromRpc.watching || fromFallback.watching;
   const stuck = fromRpc.stuck || fromFallback.stuck;
   const retry = indexed.retry;
+  const txSize = useTxSize(readRpc(c.chainId, c.rpcUrl), txHash, !!t);
 
   const icmFallback = useIcmFallback(txHash, error === "not found" && !t);
   const icmMessages = t ? icmMessagesInLogs(t.logs) : [];
@@ -420,6 +421,11 @@ export function EvmTx({ network, txHash }: { network: string; txHash: string }) 
                   </SpecLine>
                   <SpecLine label="Nonce">{formatNumber(t.nonce)}</SpecLine>
                   <SpecLine label="Type">{TX_TYPES[t.type] ?? `Type ${t.type}`}</SpecLine>
+                  {txSize !== null && (
+                    <SpecLine label="Size">
+                      <ByteSize bytes={txSize} />
+                    </SpecLine>
+                  )}
                   {t.input && t.input !== "0x" && (
                     <SpecLine label="Input" align="start">
                       <span className="inline-flex max-w-full items-center gap-2">
