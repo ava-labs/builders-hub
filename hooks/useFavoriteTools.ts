@@ -31,8 +31,6 @@ const MANDATORY_PATHS = new Set<string>([
   '/console/icm/setup',
   '/console/ictt',
   '/console/ictt/setup',
-  '/console/encrypted-erc/overview',
-  '/console/encrypted-erc/deploy',
 ]);
 
 // One-shot remap for favorites that used to point at URLs that no longer

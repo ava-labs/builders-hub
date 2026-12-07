@@ -12,7 +12,6 @@ import {
   ExternalLink,
   Layers,
   LayoutDashboard,
-  Lock,
   MessagesSquare,
   Server,
   Settings,
@@ -283,12 +282,6 @@ function ConsoleHome() {
           </Board>
           <Board>
             <BoardHeader label="More" />
-            <LinkRow
-              href="/console/encrypted-erc/overview"
-              icon={Lock}
-              label="Encrypted ERC"
-              hint="Private balances with an auditor key"
-            />
             <LinkRow href="/console/toolbox" icon={Wrench} label="Toolbox" hint="Every console tool in one grid" />
             <LinkRow href="/audits" icon={ShieldCheck} label="Security audits" hint="Quotes from vetted audit firms" />
           </Board>

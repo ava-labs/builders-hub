@@ -78,7 +78,7 @@ describe('the course page layout', () => {
     expect(layout.sidebar?.banner).toBeUndefined();
   });
 
-  it('keeps no dropdown on a course of the 13 before the media query answers', () => {
+  it('keeps no dropdown on a course of the 12 before the media query answers', () => {
     renderLayout('/academy/avalanche-l1/erc20-bridge', null);
     expect(layout.sidebar?.tabs).toBe(false);
   });

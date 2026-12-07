@@ -11,7 +11,7 @@ Assemble Standard JSON input:
 
 `lib/studio/compile.ts` does this: it resolves imports the way solc names them and reads dependencies from pinned, checksum-verified npm tarballs. It then compiles with `compileStandardJson` in `lib/verification/solc.ts`, the same solc-js runner the verifier uses. Keep the exact input: verification replays it.
 
-Steps whose contract has an `artifact` use the precompiled JSON in the repo instead (ICTT, Teleporter, eERC). Link libraries with `lib/eerc/linkLibraries.ts` when the artifact has `linkReferences`.
+Steps whose contract has an `artifact` use the precompiled JSON in the repo instead (ICTT, Teleporter). Link libraries with `lib/studio/linkLibraries.ts` when the artifact has `linkReferences`.
 
 ## 2. Review
 

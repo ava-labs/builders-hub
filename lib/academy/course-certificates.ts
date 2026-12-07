@@ -20,7 +20,7 @@ const BY_SLUG: ReadonlyMap<string, AcademyCourse> = new Map(
   ACADEMY_COURSES.flatMap((course) => [course.id, ...certificatesOf(course)].map((slug) => [slug, course] as const)),
 );
 
-/** The course a requirement's course_id names (the course id, its folder or a certificate half); null outside the 13. */
+/** The course a requirement's course_id names (the course id, its folder or a certificate half); null outside the 12. */
 export function courseOfCertificate(slug: string | undefined): AcademyCourse | null {
   return (slug && BY_SLUG.get(slug)) || null;
 }

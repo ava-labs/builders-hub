@@ -1,9 +1,6 @@
 'use client';
 
 import { useEffect, useRef, type RefObject } from 'react';
-import { createPublicClient, getAddress, http, type PublicClient } from 'viem';
-import type { Eip1193Provider } from '@/components/toolbox/hooks/useLiveWalletChainId';
-import { browserSigner, chainFor, type ChainInfo } from '@/lib/console-wallets/signer';
 import { PREVIEW_API_OPS, PREVIEW_RPC_METHODS, visitorGate } from './preview';
 
 export type Eip1193 = {
@@ -20,15 +17,8 @@ type FrameMessage = {
   params?: unknown;
   op?: string;
   args?: { chainId?: unknown; address?: unknown };
-  request?: unknown;
   message?: string;
 };
-
-/** The app's deployed contracts and their chains: the only tokens an app may run eERC operations on. */
-export interface BridgeApp {
-  contracts: { address: string; chainId: number | null }[];
-  chains: Record<string, unknown>;
-}
 
 const WALLET_EVENTS = ['accountsChanged', 'chainChanged'] as const;
 
@@ -57,7 +47,6 @@ export function usePreviewBridge({
   noWalletMessage,
   onError,
   theme,
-  app,
   publishedBy,
 }: {
   frame: RefObject<HTMLIFrameElement | null>;
@@ -67,12 +56,11 @@ export function usePreviewBridge({
   noWalletMessage: string;
   onError: (message: string) => void;
   theme: 'light' | 'dark';
-  app?: BridgeApp | null;
   /** The builder whose published site runs in the frame, for a visitor: the page then asks the visitor first. */
   publishedBy?: string;
 }) {
-  const live = useRef({ wallet, tokensUrl, noWalletMessage, onError, app, publishedBy });
-  live.current = { wallet, tokensUrl, noWalletMessage, onError, app, publishedBy };
+  const live = useRef({ wallet, tokensUrl, noWalletMessage, onError, publishedBy });
+  live.current = { wallet, tokensUrl, noWalletMessage, onError, publishedBy };
   /** whether the visitor of a published site let its app see the wallet's address */
   const shown = useRef(false);
 
@@ -109,42 +97,6 @@ export function usePreviewBridge({
         return;
       }
       if (typeof m.id !== 'number') return;
-
-      if (m.type === 'eerc') {
-        const { wallet: current, app: known } = live.current;
-        try {
-          // Loaded on first use: most apps never touch eERC, and this pulls in the contract ABIs and the prover.
-          const { parseEERCRequest, runEERC } = await import('@/lib/eerc/client');
-          const request = parseEERCRequest(m.request);
-          const target = 'token' in request && request.token ? getAddress(request.token) : null;
-          const contract = known?.contracts.find((c) => target && c.chainId && getAddress(c.address) === target);
-          if (!contract?.chainId) throw new Error("eERC operations only run on this app's own deployed tokens");
-          const info = known?.chains[String(contract.chainId)] as ChainInfo | undefined;
-          if (!current) throw Object.assign(new Error(live.current.noWalletMessage), { code: 4100 });
-          if (!visitorAllows(m.id, 'eerc')) return;
-          const accounts = (await current.request({ method: 'eth_requestAccounts' })) as string[];
-          if (!accounts?.[0]) throw Object.assign(new Error(live.current.noWalletMessage), { code: 4100 });
-          const signer = browserSigner(current as unknown as Eip1193Provider, getAddress(accounts[0]) as `0x${string}`);
-          const chain = chainFor(contract.chainId, info);
-          const client = createPublicClient({ chain, transport: http(chain.rpcUrls.default.http[0]) }) as PublicClient;
-          const chainId = contract.chainId;
-          const result = await runEERC(request, {
-            client,
-            chainId,
-            onStage: (stage) => reply({ type: 'eerc-stage', id: m.id, stage }),
-            signer: {
-              address: signer.address,
-              signMessage: (message) => signer.signMessage(message),
-              send: (tx) => signer.send(chainId, info, { to: tx.to, data: tx.data, value: '0' }),
-            },
-          });
-          reply({ type: 'rpc-result', id: m.id, result });
-        } catch (e) {
-          const err = e as { code?: number; message?: string; shortMessage?: string };
-          fail(m.id, err.code ?? -32603, err.shortMessage ?? err.message ?? 'eERC operation failed');
-        }
-        return;
-      }
 
       if (m.type === 'api') {
         const chainId = Number(m.args?.chainId);

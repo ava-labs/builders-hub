@@ -150,8 +150,8 @@ interface ToolMatch {
 }
 
 /**
- * The words a tool answers to: its name's, and its category's too when the name keeps a single word, so
- * "Deploy Your Own" (Encrypted ERC) does not answer every query that says "deploy".
+ * The words a tool answers to: its name's, and its category's too when the name keeps a single word, so a
+ * one-word name does not answer every query that holds that word.
  */
 function toolWords(tool: ToolEntry): string[] {
   const name = queryWords(tool.name);

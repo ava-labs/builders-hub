@@ -169,7 +169,7 @@ describe('webAppFiles for a React app', () => {
   });
 });
 
-describe('webAppFiles with Encrypted ERC', () => {
+describe('webAppFiles after the Encrypted ERC removal', () => {
   const base = {
     name: 'priv-web',
     title: 'Private',
@@ -177,42 +177,21 @@ describe('webAppFiles with Encrypted ERC', () => {
     withFooter: (html: string) => html,
     config: { contracts: {}, chains: {}, tokens: {} },
   };
-  const byPath = (files: { path: string; data: string }[]) => Object.fromEntries(files.map((f) => [f.path, f.data]));
+  const eercPaths = (files: { path: string }[]) => files.map((f) => f.path).filter((p) => /eerc|encrypted-erc/i.test(p));
 
-  it('ships the eERC client, its ABIs and its packages when the app uses useEERC', () => {
-    const files = byPath(
-      webAppFiles({
-        ...base,
-        files: [
-          { path: 'frontend/App.jsx', content: "import { useEERC } from '@studio/react'; export default () => null;" },
-        ],
-      }),
-    );
-    for (const path of [
-      'lib/studio-eerc.ts',
-      'lib/eerc/client.ts',
-      'lib/eerc/operations/mint.ts',
-      'lib/eerc/crypto/poseidon/poseidon.ts',
-      'types/eerc-modules.d.ts',
-      'contracts/encrypted-erc/compiled/EncryptedERC.json',
-    ]) {
-      expect(files[path], path).toBeDefined();
-    }
-    expect(Object.keys(JSON.parse(files['contracts/encrypted-erc/compiled/EncryptedERC.json']))).toEqual(['abi']);
-    expect(files['lib/studio-eerc.ts']).toContain('https://build.avax.network/eerc/circuits');
-    const pkg = JSON.parse(files['package.json']);
-    expect(pkg.dependencies.snarkjs).toBeDefined();
-    expect(pkg.dependencies['poseidon-lite']).toBeDefined();
-    expect(JSON.parse(files['tsconfig.json']).compilerOptions.paths['@/*']).toEqual(['./*']);
+  it('ships no eERC stub, packages or path alias with a plain app', () => {
+    const files = webAppFiles({ ...base, files: [{ path: 'frontend/App.jsx', content: 'export default () => null;' }] });
+    expect(eercPaths(files)).toEqual([]);
+    const byPath = Object.fromEntries(files.map((f) => [f.path, f.data]));
+    expect(JSON.parse(byPath['package.json']).dependencies.snarkjs).toBeUndefined();
+    expect(JSON.parse(byPath['tsconfig.json']).compilerOptions.paths['@/*']).toBeUndefined();
   });
 
-  it('leaves the eERC client out of apps that do not use it', () => {
-    const files = byPath(
-      webAppFiles({ ...base, files: [{ path: 'frontend/App.jsx', content: 'export default () => null;' }] }),
-    );
-    expect(files['lib/eerc/client.ts']).toBeUndefined();
-    expect(files['lib/studio-eerc.ts']).toContain('without Encrypted ERC support');
-    expect(JSON.parse(files['package.json']).dependencies.snarkjs).toBeUndefined();
-    expect(JSON.parse(files['tsconfig.json']).compilerOptions.paths['@/*']).toBeUndefined();
+  it('ships no eERC client even when the app still names useEERC', () => {
+    const files = webAppFiles({
+      ...base,
+      files: [{ path: 'frontend/App.jsx', content: "import { useEERC } from '@studio/react'; export default () => null;" }],
+    });
+    expect(eercPaths(files)).toEqual([]);
   });
 });

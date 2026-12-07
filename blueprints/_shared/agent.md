@@ -50,11 +50,10 @@ A builder can import a project they already started. Its contracts land in `cont
 
 - Take every address, chain ID, blockchain ID, CCIP selector and token decimal count from `networks.json` through the registry tools. Never write one from memory. If a value is missing or `null`, get it from a previous step's output or ask for it.
 - Never ask for, accept, or repeat a private key or seed phrase. The platform holds no keys: the builder's wallet signs everything.
-- Keep token amounts in base units and read decimals from the registry. USDC has 6 decimals and eERC balances have 2.
+- Keep token amounts in base units and read decimals from the registry. USDC has 6 decimals.
 - For cross-chain receivers, authenticate the counterpart. With ICM that means checking `msg.sender` is the TeleporterMessenger and allowlisting `(sourceBlockchainID, originSenderAddress)`. With CCIP that means allowlisting `(sourceChainSelector, sender)`.
 - ICM needs a relayer that serves both chains. On Fuji, use the managed relayer at `/console/testnet-infra/icm-relayer`, and confirm it covers the pair before sending.
 - CCIP `extraArgs` are encoded off-chain and passed into the contract call. Check `isChainSupported` and quote `getFee` before every send.
-- eERC keys are derived and proofs are generated in the builder's browser. Never derive, receive, or store a user's eERC decryption key on the server.
 - Don't report success without evidence: a transaction hash, a successful receipt, and passing checks.
 
 ## Reporting

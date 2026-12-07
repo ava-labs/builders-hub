@@ -75,7 +75,7 @@ const prize = (id: string, hackathonId: string, category = "hackathon"): BadgeRo
 
 const NFT_DEPLOYMENT = badge("2blockchainAcademy-3nft-deployment", ["nft-deployment"]);
 const X402 = badge("2blockchainAcademy-4x402-payments", ["x402-payment-infrastructure"]);
-// The Graduate as the database holds it until the R1 migration runs: nft-deployment among four live courses.
+// The Graduate as the database holds it until the migrations run: nft-deployment and encrypted-erc among three live courses.
 const GRADUATE = badge("2blockchainAcademy-6academy-full-completion", [
   "blockchain-fundamentals",
   "solidity-foundry",
@@ -246,7 +246,6 @@ describe("getUserBadgesForProfile: Academy order", () => {
       AVALANCHE_FUNDAMENTALS.id,
       ACCESS_RESTRICTION.id,
       INTRO_TO_SOLIDITY.id,
-      ENCRYPTED_ERC.id,
       GRADUATE.id,
       L1_GRADUATE.id,
       NFT_DEPLOYMENT.id,
@@ -303,7 +302,7 @@ const certificateRow = (row: BadgeRow, status: BadgeAwardStatus, evidence: Requi
 });
 
 describe("getAcademyProgress", () => {
-  it("counts the courses with a certificate, of the 13", async () => {
+  it("counts the courses with a certificate, of the 12", async () => {
     userBadgeFindMany.mockResolvedValue([
       certificateRow(AVALANCHE_FUNDAMENTALS, BadgeAwardStatus.approved),
       certificateRow(INTRO_TO_SOLIDITY, BadgeAwardStatus.approved),
@@ -312,26 +311,26 @@ describe("getAcademyProgress", () => {
       // a hackathon prize names no course
       certificateRow(prize("hackathon-prize-1", "h1"), BadgeAwardStatus.approved),
     ]);
-    expect(await getAcademyProgress("u1")).toEqual({ completed: 3, total: 13 });
+    expect(await getAcademyProgress("u1")).toEqual({ completed: 3, total: 12 });
   });
 
   it("counts Access Restriction only when both halves are done", async () => {
     userBadgeFindMany.mockResolvedValue([
       certificateRow(ACCESS_RESTRICTION, BadgeAwardStatus.pending, ACCESS_RESTRICTION.requirements.slice(0, 1)),
     ]);
-    expect(await getAcademyProgress("u1")).toEqual({ completed: 0, total: 13 });
+    expect(await getAcademyProgress("u1")).toEqual({ completed: 0, total: 12 });
 
     userBadgeFindMany.mockResolvedValue([certificateRow(ACCESS_RESTRICTION, BadgeAwardStatus.approved)]);
-    expect(await getAcademyProgress("u1")).toEqual({ completed: 1, total: 13 });
+    expect(await getAcademyProgress("u1")).toEqual({ completed: 1, total: 12 });
   });
 
   it("counts no course of a removed course badge", async () => {
     userBadgeFindMany.mockResolvedValue([certificateRow(NFT_DEPLOYMENT, BadgeAwardStatus.approved)]);
-    expect(await getAcademyProgress("u1")).toEqual({ completed: 0, total: 13 });
+    expect(await getAcademyProgress("u1")).toEqual({ completed: 0, total: 12 });
   });
 
   it("is zero without a user, and reads nothing", async () => {
-    expect(await getAcademyProgress("")).toEqual({ completed: 0, total: 13 });
+    expect(await getAcademyProgress("")).toEqual({ completed: 0, total: 12 });
     expect(userBadgeFindMany).not.toHaveBeenCalled();
   });
 });

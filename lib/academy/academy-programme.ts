@@ -39,7 +39,7 @@ export function academyCourseUrl(course: AcademyCourse): string {
   return `/academy/${course.slug}`;
 }
 
-/** The course a course-page url belongs to (its url, or a page below it); null outside the 13 (Team1, removed ones). */
+/** The course a course-page url belongs to (its url, or a page below it); null outside the 12 (Team1, removed ones). */
 export function academyCourseOfPathname(pathname: string): AcademyCourse | null {
   return (
     ACADEMY_COURSES.find((course) => {
@@ -54,7 +54,7 @@ export function courseFolder(course: AcademyCourse): string {
   return course.slug.slice(course.slug.lastIndexOf('/') + 1);
 }
 
-/** "01" to "13": the course's place in the reading order, the same in every view. */
+/** "01" to "12": the course's place in the reading order, the same in every view. */
 export function courseNumber(id: string): string {
   return String(ACADEMY_COURSES.indexOf(academyCourse(id)) + 1).padStart(2, '0');
 }
@@ -174,7 +174,7 @@ export function groupLine({ courses, lessons, hours }: GroupFacts): string {
   return `${countOf(courses, 'course')} · ${countOf(lessons, 'lesson')} · ${hours} h`;
 }
 
-/** "13 courses · 377 lessons · 26 hours": the hero's line. */
+/** "12 courses · 365 lessons · 23 hours": the hero's line. */
 export function programmeLine({ courses, lessons, hours }: GroupFacts): string {
   return `${countOf(courses, 'course')} · ${countOf(lessons, 'lesson')} · ${countOf(hours, 'hour')}`;
 }

@@ -35,19 +35,19 @@ import { loadAcademyTree } from './helpers/content-tree';
 
 const ids = (courses: readonly { id: string }[]) => courses.map((course) => course.id);
 const outlines = getCourseOutlines(loadAcademyTree());
-// The 13 courses live under two url segments, so their stats come from both maps.
+// The 12 courses live under two url segments, so their stats come from both maps.
 const STATS = { ...COURSE_STATS['avalanche-l1'], ...COURSE_STATS.blockchain };
 const DURATIONS = getCourseDurations();
 const course = (id: string) => ({ kind: 'course', id });
 
 describe('the Academy programme config', () => {
-  it('lists the 13 courses of the two merged trees in reading order', () => {
+  it('lists the 12 courses of the two merged trees in reading order', () => {
     expect(ids(ACADEMY_COURSES)).toEqual([
       'blockchain-fundamentals', 'avalanche-fundamentals',
       'permissioned-l1s', 'l1-native-tokenomics', 'permissionless-l1s',
       'interchain-messaging', 'erc20-bridge', 'native-token-bridge',
       'customizing-evm', 'access-restriction',
-      'intro-to-solidity', 'x402-payment-infrastructure', 'encrypted-erc',
+      'intro-to-solidity', 'x402-payment-infrastructure',
     ]);
   });
 
@@ -62,7 +62,7 @@ describe('the Academy programme config', () => {
       ['L1 Development', ['permissioned-l1s', 'l1-native-tokenomics', 'permissionless-l1s']],
       ['Interoperability', ['interchain-messaging', 'erc20-bridge', 'native-token-bridge']],
       ['VM Customization', ['customizing-evm', 'access-restriction']],
-      ['Applications', ['intro-to-solidity', 'x402-payment-infrastructure', 'encrypted-erc']],
+      ['Applications', ['intro-to-solidity', 'x402-payment-infrastructure']],
     ]);
   });
 
@@ -73,7 +73,7 @@ describe('the Academy programme config', () => {
   it('puts the courses in the three stages as drawn, rows in number order', () => {
     expect(ACADEMY_STAGES.map((stage) => [stage.name, ids(coursesOfStage(stage.id))])).toEqual([
       ['Foundations', ['blockchain-fundamentals', 'avalanche-fundamentals', 'intro-to-solidity']],
-      ['Core', ['permissioned-l1s', 'l1-native-tokenomics', 'interchain-messaging', 'customizing-evm', 'x402-payment-infrastructure', 'encrypted-erc']],
+      ['Core', ['permissioned-l1s', 'l1-native-tokenomics', 'interchain-messaging', 'customizing-evm', 'x402-payment-infrastructure']],
       ['Advanced', ['permissionless-l1s', 'erc20-bridge', 'native-token-bridge', 'access-restriction']],
     ]);
   });
@@ -92,7 +92,6 @@ describe('the Academy programme config', () => {
       'access-restriction': ['customizing-evm'],
       'intro-to-solidity': ['blockchain-fundamentals'],
       'x402-payment-infrastructure': ['intro-to-solidity'],
-      'encrypted-erc': ['intro-to-solidity'],
     });
   });
 
@@ -109,8 +108,7 @@ describe('the Academy programme config', () => {
       'customizing-evm': [58.333, 1],
       'access-restriction': [58.333, 2],
       'intro-to-solidity': [83.333, 1],
-      'x402-payment-infrastructure': [75, 2],
-      'encrypted-erc': [91.667, 2],
+      'x402-payment-infrastructure': [83.333, 2],
     });
   });
 
@@ -121,9 +119,9 @@ describe('the Academy programme config', () => {
 });
 
 describe('programme lookups', () => {
-  it('numbers the courses 01 to 13 in reading order, Blockchain Fundamentals 01 and Avalanche Fundamentals 02', () => {
+  it('numbers the courses 01 to 12 in reading order, Blockchain Fundamentals 01 and Avalanche Fundamentals 02', () => {
     expect(ACADEMY_COURSES.map((entry) => courseNumber(entry.id))).toEqual(
-      ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'],
+      ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
     );
     expect([courseNumber('blockchain-fundamentals'), courseNumber('avalanche-fundamentals')]).toEqual(['01', '02']);
     expect(courseNumber('intro-to-solidity')).toBe('11');
@@ -187,7 +185,6 @@ describe('learningPath', () => {
     ]],
     ['intro-to-solidity', [course('blockchain-fundamentals'), course('intro-to-solidity')]],
     ['x402-payment-infrastructure', [course('blockchain-fundamentals'), course('intro-to-solidity'), course('x402-payment-infrastructure')]],
-    ['encrypted-erc', [course('blockchain-fundamentals'), course('intro-to-solidity'), course('encrypted-erc')]],
   ])('%s', (id, steps) => {
     expect(learningPath(id)).toEqual({ steps });
   });
@@ -219,8 +216,8 @@ describe('facts', () => {
     expect([durationHours('1 hour'), durationHours('4 hours'), durationHours(undefined), durationHours('45 minutes')]).toEqual([1, 4, 0, 0]);
   });
 
-  it('totals the programme: 13 courses, 377 lessons, 26 hours', () => {
-    expect(programmeLine(groupFacts(ACADEMY_COURSES, STATS, DURATIONS))).toBe('13 courses · 377 lessons · 26 hours');
+  it('totals the programme: 12 courses, 365 lessons, 23 hours', () => {
+    expect(programmeLine(groupFacts(ACADEMY_COURSES, STATS, DURATIONS))).toBe('12 courses · 365 lessons · 23 hours');
   });
 
   it('writes the line of each lane', () => {
@@ -228,14 +225,14 @@ describe('facts', () => {
       '3 courses · 106 lessons · 6 h',
       '3 courses · 73 lessons · 6 h',
       '2 courses · 81 lessons · 6 h',
-      '3 courses · 62 lessons · 6 h',
+      '2 courses · 50 lessons · 3 h',
     ]);
   });
 
   it('writes the line of each stage', () => {
     expect(ACADEMY_STAGES.map((stage) => groupLine(groupFacts(coursesOfStage(stage.id), STATS, DURATIONS)))).toEqual([
       '3 courses · 85 lessons · 3 h',
-      '6 courses · 197 lessons · 15 h',
+      '5 courses · 185 lessons · 12 h',
       '4 courses · 95 lessons · 8 h',
     ]);
   });
@@ -269,7 +266,7 @@ describe('academyCourseOfPathname', () => {
     '/academy/team1/team1-fundamentals',
     '/academy/avalanche-l1/avalanche-fundamentals-extra',
     '/docs/avalanche-l1/avalanche-fundamentals',
-  ])('%s belongs to none of the 13', (pathname) => {
+  ])('%s belongs to none of the 12', (pathname) => {
     expect(academyCourseOfPathname(pathname)).toBeNull();
   });
 });

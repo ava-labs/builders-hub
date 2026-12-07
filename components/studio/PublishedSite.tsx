@@ -73,7 +73,6 @@ export function PublishedSite({
     noWalletMessage: 'No wallet found. Install Core or another EVM wallet to continue.',
     onError: (message) => console.warn(`[${title}]`, message),
     theme,
-    app: context,
     publishedBy: owner,
   });
 

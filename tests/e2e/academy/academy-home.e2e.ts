@@ -2,7 +2,7 @@ import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { desktopOnly } from '../lib/skip';
 
-// /academy is one landing for the 13 courses, in three views: Overview, Tree and Stages (?view=).
+// /academy is one landing for the 12 courses, in three views: Overview, Tree and Stages (?view=).
 // In the overview, a course link's name starts with the course's two-digit number.
 const PARTS = ['L1 Development', 'Interoperability', 'VM Customization', 'Applications'];
 const STAGES = ['Foundations', 'Core', 'Advanced'];
@@ -25,7 +25,7 @@ test('academy home shows the overview of the courses', { tags: ['smoke'] }, asyn
     '/academy/avalanche-l1/avalanche-fundamentals',
   );
   for (const part of PARTS) await expect(screen.getByRole('heading', part)).toBeVisible();
-  for (const name of ['Permissioned L1s', 'Interchain Messaging', 'Customizing the EVM', 'Encrypted ERC']) {
+  for (const name of ['Permissioned L1s', 'Interchain Messaging', 'Customizing the EVM', 'x402 Payments']) {
     await expect(screen.getByRole('link', new RegExp(`^\\d{2} ${name} `))).toBeVisible();
   }
 });
@@ -38,7 +38,7 @@ test('view links show the tree and the stages of the courses', async ({ app, scr
   await expect(browser).toHaveURL('/academy?view=tree');
   await expect(views.getByRole('link', 'Tree')).toHaveAttribute('aria-current', 'page');
   // The tree view gives each course a card with the course name as a level 3 heading.
-  for (const name of ['Avalanche Fundamentals', 'Interchain Messaging', 'Encrypted ERC']) {
+  for (const name of ['Avalanche Fundamentals', 'Interchain Messaging', 'x402 Payments']) {
     await expect(screen.getByRole('heading', name, { level: 3 })).toBeVisible();
   }
 

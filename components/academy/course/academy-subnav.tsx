@@ -12,7 +12,7 @@ import { academyCourseOfPathname, academyCourseUrl, courseFolder, courseLine, co
 import { COURSE_STATS } from '@/lib/academy/course-stats.generated';
 import { cn } from '@/utils/cn';
 
-// The 13 courses live under two url segments, so their stats come from both tracks' maps.
+// The 12 courses live under two url segments, so their stats come from both tracks' maps.
 const STATS = { ...COURSE_STATS['avalanche-l1'], ...COURSE_STATS.blockchain };
 const DURATIONS = getCourseDurations();
 

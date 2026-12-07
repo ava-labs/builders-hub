@@ -735,7 +735,7 @@ export default function StoryHome({
   defi,
 }: {
   globeData: GlobeData;
-  /** "13 courses · 377 lessons · 26 hours", from the Academy's own stats */
+  /** "12 courses · 365 lessons · 23 hours", from the Academy's own stats */
   academyLine: string | null;
   l1Count: number | null;
   primaryStakeAvax: number | null;

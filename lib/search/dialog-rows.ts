@@ -47,7 +47,7 @@ const SOURCES = new Map([
 // slugs and slug words that keep their own spelling
 const SPELLINGS = new Map(
   [
-    ...'API APIs RPC RPCs ACP ACPs ICM ICTT EVM L1 L1s ERC ERC20 eERC x402 Team1 AVAX SDK SDKs CLI PoA PoS'.split(' '),
+    ...'API APIs RPC RPCs ACP ACPs ICM ICTT EVM L1 L1s ERC ERC20 x402 Team1 AVAX SDK SDKs CLI PoA PoS'.split(' '),
     ...'VM VMs NFT NFTs dApp dApps ID IDs tmpnet BLS KMS AWS GCP JSON ABI FAQ FAQs AI LLM C P X'.split(' '),
     ...'Cross-Chain C-Chain P-Chain X-Chain'.split(' '),
   ].map((spelling) => [spelling.toLowerCase(), spelling]),

@@ -337,5 +337,5 @@
       "url": "/console/testnet-infra/icm-relayer"
     }
   ],
-  "related": ["icm-messenger", "eerc-private-token", "l1-quickstart"]
+  "related": ["icm-messenger", "l1-quickstart"]
 }

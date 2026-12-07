@@ -56,7 +56,7 @@ describe('the two track landings redirect to the single landing (FDE-155)', () =
     '/academy/avalanche-l1/avalanche-fundamentals',
     '/academy/avalanche-l1/interchain-messaging/03-icm-protocol/01-what-is-icm',
     '/academy/blockchain/solidity-foundry',
-    '/academy/blockchain/encrypted-erc',
+    '/academy/blockchain/x402-payment-infrastructure',
   ])('leaves the course url %s alone', (path) => {
     expect(firstRedirect(redirects, path)).toBeUndefined();
   });

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NEED_TEXT, useConsoleSigner } from '@/lib/console-wallets/react';
 import { api, errorText, type DeploymentView, type NextAction } from './api';
-import { BROWSER_STEP_LABEL, STAGE_LABEL, canRunInBrowser, runBrowserStep } from './eerc-runner';
 import { walletErrorText } from './wallet';
 
 export const studioSignerScope = (projectId: string) => `studio:${projectId}`;
@@ -13,8 +12,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 type ReportBody =
   | { kind: 'tx'; stepId: string; txHash: string }
   | { kind: 'confirm'; stepId: string }
-  | { kind: 'skip'; stepId: string; reason: string }
-  | { kind: 'offchain'; stepId: string; txHash?: string; outputs?: Record<string, string> };
+  | { kind: 'skip'; stepId: string; reason: string };
 
 /**
  * Drives a deployment from the browser. The server decides every step and
@@ -111,43 +109,6 @@ export function useDeployRunner(projectId: string, deploymentId: string | null, 
           if (next.kind === 'pending') {
             const status = await waitForReceipt(next.stepId, next.txHash);
             if (status !== 'done' || !continuous) break;
-            continue;
-          }
-          // eERC steps run here: the key is derived from a signature and the proof is generated in this browser.
-          if (next.kind === 'manual' && next.browser && canRunInBrowser(next.browser, signer)) {
-            const step = next.browser;
-            setAction({
-              kind: 'wait',
-              stepId: next.stepId,
-              title: next.title,
-              detail: BROWSER_STEP_LABEL[step.action] ?? 'Working in this browser…',
-              retryInMs: 0,
-            });
-            const current = viewRef.current ?? (await refresh());
-            const result = await runBrowserStep(step, signer, current?.chains[step.chainId], (stage) =>
-              setAction({
-                kind: 'wait',
-                stepId: next.stepId,
-                title: next.title,
-                detail: STAGE_LABEL[stage],
-                retryInMs: 0,
-              }),
-            ).catch((e) => {
-              // Back to the manual card, so the step can still be done in the eERC console and marked done.
-              setAction(next);
-              throw e;
-            });
-            for (let attempt = 0; ; attempt++) {
-              try {
-                await report({ kind: 'offchain', stepId: next.stepId, ...result });
-                break;
-              } catch (e) {
-                // The server reads the chain; a node a block behind says the transaction isn't mined yet.
-                if ((e as { code?: string }).code !== 'not_mined' || attempt >= 10) throw e;
-                await sleep(2_000);
-              }
-            }
-            if (!continuous) break;
             continue;
           }
           if (next.kind === 'wait' && continuous) {

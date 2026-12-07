@@ -45,7 +45,6 @@ const VISITOR_ASKS: Record<string, string> = {
   eth_signTypedData_v4: 'sign a message',
   wallet_addEthereumChain: 'add a network to your wallet',
   wallet_watchAsset: 'add a token to your wallet',
-  eerc: 'sign and send a private token operation',
 };
 
 /** What a published site's request needs from the visitor: nothing, no answer but an empty list, or a question. */
@@ -148,7 +147,6 @@ export function bootstrap(context: PreviewContext, channel: string, theme: 'ligh
   const contracts = ${jsonForScript(contracts)};
   const chains = ${jsonForScript(context.chains)};
   const pending = new Map();
-  const stages = new Map();
   const listeners = {};
   let nextId = 1;
   document.documentElement.dataset.theme = ${jsonForScript(theme)};
@@ -166,12 +164,8 @@ export function bootstrap(context: PreviewContext, channel: string, theme: 'ligh
       const p = pending.get(m.id);
       if (!p) return;
       pending.delete(m.id);
-      stages.delete(m.id);
       if (m.error) p.reject(Object.assign(new Error(m.error.message), { code: m.error.code, data: m.error.data }));
       else p.resolve(m.result);
-    } else if (m.type === 'eerc-stage') {
-      const fn = stages.get(m.id);
-      if (fn) { try { fn(m.stage); } catch (e) { console.error(e); } }
     } else if (m.type === 'event') {
       for (const fn of listeners[m.event] || []) { try { fn(m.data); } catch (e) { console.error(e); } }
     } else if (m.type === 'theme' && (m.theme === 'light' || m.theme === 'dark')) {
@@ -188,16 +182,7 @@ export function bootstrap(context: PreviewContext, channel: string, theme: 'ligh
     tokenList: (chainId) => call({ type: 'api', op: 'tokenList', args: { chainId: Number(chainId) } }),
     tokenBalances: (address, chainId) => call({ type: 'api', op: 'tokenBalances', args: { address: String(address), chainId: Number(chainId) } }),
   });
-  // Encrypted ERC runs in Builder Hub's page, not here: the key it derives never enters the app.
-  const eerc = (request, options) => {
-    const id = nextId++;
-    if (options && typeof options.onStage === 'function') stages.set(id, options.onStage);
-    return new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject });
-      post({ type: 'eerc', id, request });
-    });
-  };
-  window.studio = Object.freeze({ contracts, chains, provider, explorer, eerc });
+  window.studio = Object.freeze({ contracts, chains, provider, explorer });
   try { Object.defineProperty(window, 'ethereum', { value: provider, configurable: true }); } catch (e) {}
   const report = (message) => post({ type: 'error', message: String(message).slice(0, 2000) });
   window.addEventListener('error', (e) => report(e.message + (e.filename ? ' (' + e.lineno + ':' + e.colno + ')' : '')));

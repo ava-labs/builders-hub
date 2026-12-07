@@ -4,7 +4,7 @@
 // (rather than string replace) to avoid the miniscule risk of accidentally
 // matching a non-placeholder `__$...__` substring.
 
-import type { Hex } from './types';
+import type { Hex } from 'viem';
 
 export interface HardhatLinkReferences {
   // { "<sol file>": { "<lib name>": [{ start, length }, ...] } }
