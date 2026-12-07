@@ -27,10 +27,6 @@ const config = {
     // Turbopack build cache can keep old MDX output after a remark plugin or package change.
     // The Vercel build cache still restores node_modules and the incremental type check.
     turbopackFileSystemCacheForBuild: false,
-    // A Vercel build has 16.3 GB for next build's page-data workers and the tsc that
-    // scripts/build-with-typecheck.mjs runs beside it. Next's default of 7 workers peaked at 15.8 GB,
-    // and an out-of-memory kill failed builds. Local builds keep the default.
-    ...(process.env.VERCEL ? { cpus: 4 } : {}),
   },
   // scripts/build-with-typecheck.mjs runs tsc beside next build and sets this flag.
   typescript: {
