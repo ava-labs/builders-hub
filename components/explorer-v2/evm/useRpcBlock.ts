@@ -20,6 +20,7 @@ interface RpcBlock {
   gasUsed: string;
   gasLimit: string;
   baseFeePerGas?: string;
+  size?: string;
   transactions: {
     hash: string;
     from: string;
@@ -82,6 +83,7 @@ async function fetchRpcBlock(rpcUrl: string, id: string, signal: AbortSignal): P
     baseFeePerGas: block.baseFeePerGas ? BigInt(block.baseFeePerGas).toString() : "0",
     txCount: transactions.length,
     transactions,
+    size: block.size ? hex(block.size) : undefined,
   };
 }
 

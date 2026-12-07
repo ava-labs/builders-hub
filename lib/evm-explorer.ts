@@ -154,6 +154,8 @@ export interface BlockDetail {
   baseFeePerGas: string;
   txCount: number;
   transactions: TxSummary[];
+  /** the encoded block in bytes: only the RPC copy has it */
+  size?: number;
 }
 
 export interface EventLog {

@@ -39,6 +39,7 @@ const METHODS = new Set([
   "eth_getBlockByNumber",
   "eth_getBlockByHash",
   "eth_getTransactionByHash",
+  "eth_getRawTransactionByHash",
   "eth_getTransactionReceipt",
   "eth_getTransactionCount",
   "eth_getBalance",
