@@ -32,7 +32,7 @@ Walk the OWASP Smart Contract Top 10 (2026), then `_shared/review.md` and the bl
 | SC04 Flash Loans | No value, price or voting power comes from balances or reserves read in the same transaction. |
 | SC05 Input Validation | Zero addresses, amount bounds, length caps on strings and arrays, and chain IDs or selectors from the registry. Decode cross-chain payloads defensively. |
 | SC06 Unchecked Calls | SafeERC20 everywhere, low-level results checked. Receivers `try` the second leg and hold funds on failure. |
-| SC07 Arithmetic | Multiply before dividing, or use `Math.mulDiv`. Scale decimals correctly: USDC 6, eERC 2, most tokens 18. |
+| SC07 Arithmetic | Multiply before dividing, or use `Math.mulDiv`. Scale decimals correctly: USDC 6, most tokens 18. |
 | SC08 Reentrancy | Checks-effects-interactions plus `nonReentrant` on functions that call out, including cross-function and ERC-721/1155/777 hooks. |
 | SC09 Overflow | Every `unchecked` block states its bound. Downcasts go through SafeCast. |
 | SC10 Upgradeability | Blueprints are immutable by default. If a proxy is truly needed, require `_disableInitializers()`, a guarded `_authorizeUpgrade` behind a timelock, and ERC-7201 namespaced storage. |
@@ -52,7 +52,6 @@ Avalanche and interop specifics:
   - Allowlist `(sourceChainSelector, sender)` in both `_ccipReceive` and `getCCVsAndFinalityConfig`.
   - `bytes4(0)` (full finality) unless the owner accepts reorg risk.
   - `extraArgs` is never hardcoded, fees are quoted and excess refunded, and tokens have pools on the lane.
-- **eERC**: keys and proofs stay in the browser, an auditor key is set before transfers, and balances use 2 decimals.
 - **Precompiles**: Native Minter and allowlist admins are the builder, never a contract anyone can call.
 
 ## 3. Severity

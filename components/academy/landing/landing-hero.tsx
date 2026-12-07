@@ -11,7 +11,7 @@ export const LANDING_LINE = 'Guided courses, from blockchain fundamentals to lau
 
 interface LandingHeroProps {
   view: AcademyView;
-  /** "13 courses · 377 lessons · 26 hours". */
+  /** "12 courses · 365 lessons · 23 hours". */
   facts: string;
 }
 

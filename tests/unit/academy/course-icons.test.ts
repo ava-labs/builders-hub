@@ -17,7 +17,7 @@ describe('COURSE_ICONS', () => {
     },
   );
 
-  it('maps the 13 courses and nothing else', () => {
+  it('maps the 12 courses and nothing else', () => {
     expect(Object.keys(COURSE_ICONS).sort()).toEqual(ACADEMY_COURSES.map((course) => course.id).sort());
   });
 });

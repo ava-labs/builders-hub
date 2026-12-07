@@ -99,7 +99,7 @@ describe('buildPreviewDocument', () => {
     expect(doc).toContain('.bh-board { border: 1px solid var(--bh-border); }');
     expect(doc).toContain('document.documentElement.dataset.theme = "dark"');
     expect(doc).toContain("op: 'tokenBalances'");
-    expect(doc).toContain('window.studio = Object.freeze({ contracts, chains, provider, explorer, eerc })');
+    expect(doc).toContain('window.studio = Object.freeze({ contracts, chains, provider, explorer })');
   });
 
   it("keeps the project's own builder-hub.css when it has one", () => {
@@ -171,9 +171,9 @@ describe("a published site's wallet requests", () => {
   });
 
   it('asks before each request that spends, signs or changes the wallet, and says who made the page', () => {
-    for (const method of ['eth_sendTransaction', 'personal_sign', 'eth_signTypedData_v4', 'wallet_addEthereumChain', 'wallet_watchAsset', 'eerc']) {
+    for (const method of ['eth_sendTransaction', 'personal_sign', 'eth_signTypedData_v4', 'wallet_addEthereumChain', 'wallet_watchAsset']) {
       expect(visitorGate('sarp', method, true).ask, method).toContain(WHO);
-      expect(PREVIEW_RPC_METHODS.has(method) || method === 'eerc', method).toBe(true);
+      expect(PREVIEW_RPC_METHODS.has(method), method).toBe(true);
     }
     expect(visitorGate('sarp', 'eth_sendTransaction', true, 'send a transaction to 0xabc').ask).toBe(`${WHO}\n\nIt asks your wallet to send a transaction to 0xabc. Continue to your wallet?`);
     // a request the visitor agrees to also shows the address: the wallet answers with it

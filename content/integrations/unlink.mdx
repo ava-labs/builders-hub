@@ -13,7 +13,7 @@ documentation: https://docs.unlink.xyz/
 
 Unlink is a privacy protocol that adds private accounts to applications on existing blockchains. Users can own, send, receive, and interact with smart contracts without exposing balances, token types, amounts, or transaction history. It is not a separate chain or a token standard — it is a smart contract deployed on the chain itself (no bridge) plus a TypeScript SDK that generates the zero-knowledge proofs and signs operations.
 
-Where amount-only tools like eERC hide balances and amounts, Unlink closes the counterparty dimension — it hides *who transacts with whom*. Balances live inside the contract as encrypted UTXO notes, and every private operation is proven with a Groth16 zero-knowledge proof that the contract verifies without learning the sender, recipient, or amount of an internal transfer.
+Beyond balances and amounts, Unlink closes the counterparty dimension: it hides *who transacts with whom*. Balances live inside the contract as encrypted UTXO notes, and every private operation is proven with a Groth16 zero-knowledge proof that the contract verifies without learning the sender, recipient, or amount of an internal transfer.
 
 ## Features
 

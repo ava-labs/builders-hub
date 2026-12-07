@@ -64,7 +64,7 @@ vi.mock('@/server/services/studio/quick-l1', async (importOriginal) => ({
 }));
 
 import { loadBlueprint, loadRegistry } from '@/lib/blueprints';
-import { nextAction, reportStep, viewOf } from '@/server/services/studio/deployments';
+import { artifactsFor, nextAction, proposeDeployment, reportStep, viewOf } from '@/server/services/studio/deployments';
 import { StudioError } from '@/server/services/studio/errors';
 
 const SIGNER = '0x1111111111111111111111111111111111111111';
@@ -223,6 +223,30 @@ describe('waiting for an ICM message', () => {
     expect(action).toMatchObject({ kind: 'wait', stepId: 'wait-register', retryInMs: 15_000 });
     expect((action as { detail: string }).detail).toContain('Not delivered after 5 minutes');
     expect((action as { detail: string }).detail).toContain('keeps checking every 15 seconds');
+  });
+});
+
+describe('a deployment whose blueprint left the catalog', () => {
+  // Saved before Encrypted ERC was removed: the stored plan still names a compiled artifact the site no longer ships.
+  const usdc = loadBlueprint('usdc-checkout').manifest;
+  const manifest = {
+    ...usdc,
+    contracts: [...usdc.contracts, { name: 'EncryptedERC', artifact: 'contracts/encrypted-erc/compiled/EncryptedERC.json' }],
+  };
+
+  it('still shows the deployment, without the missing ABI', () => {
+    const view = viewOf(deployment({ plan: { manifest, runtime: {} } }) as never);
+    expect(view.steps.map((step) => step.id)).toContain('deploy-checkout');
+  });
+
+  it('leaves the missing artifact out of the artifact map, and still refuses a bad artifact path', () => {
+    expect(Object.keys(artifactsFor(manifest as never, []))).not.toContain('EncryptedERC');
+    expect(() => artifactsFor({ contracts: [{ name: 'X', artifact: 'contracts/../x.json' }] } as never, [])).toThrow(StudioError);
+  });
+
+  it('answers 400, not a crash, when the builder plans the removed blueprint', async () => {
+    projectFindFirst.mockResolvedValue({ id: 'proj-1', user_id: 'user-1', blueprint_ids: ['eerc-private-token'], networks: {}, params: {} });
+    await expect(proposeDeployment('user-1', 'proj-1', { blueprintId: 'eerc-private-token' })).rejects.toMatchObject({ status: 400 });
   });
 });
 

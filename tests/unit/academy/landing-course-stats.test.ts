@@ -28,8 +28,8 @@ describe("landing card stats", () => {
     team1.courses.forEach((node) => expect(stats[courseUrl(team1.id, node.slug)], node.id).toBeDefined());
   });
 
-  it("covers the 19 cards of the two landings: 13 on /academy, 6 on Team1", () => {
-    expect(ACADEMY_COURSES.length + ACADEMY_TRACKS[0].courses.length).toBe(19);
+  it("covers the 18 cards of the two landings: 12 on /academy, 6 on Team1", () => {
+    expect(ACADEMY_COURSES.length + ACADEMY_TRACKS[0].courses.length).toBe(18);
   });
 });
 

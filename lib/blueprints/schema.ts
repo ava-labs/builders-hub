@@ -17,17 +17,11 @@ export const DEPLOY_MODES = ['one-click', 'user-signed'] as const;
 export const WAIT_KINDS = ['icm-delivery', 'ccip-delivery', 'quick-l1-job'] as const;
 export const CTX_NAMES = ['deployer', 'builder'] as const;
 
-/** Work that happens outside a contract call: platform APIs and browser-side cryptography. */
+/** Work that happens outside a contract call. */
 export const OFFCHAIN_ACTIONS = [
   'quick-l1.deploy',
   'icm.ensure-relayer',
   'ccip.encode-extra-args',
-  'eerc.register',
-  'eerc.private-mint',
-  'eerc.deposit',
-  'eerc.transfer',
-  'eerc.withdraw',
-  'eerc.decrypt-balance',
 ] as const;
 
 /**
@@ -281,21 +275,6 @@ const NetworkEntrySchema = z.strictObject({
       chainSelector: z.string().regex(/^\d+$/),
       feeTokens: z.array(z.string()),
       transferableTokens: z.array(z.string()),
-    })
-    .optional(),
-  eerc: z
-    .strictObject({
-      registrar: AddressSchema,
-      babyJubJubLibrary: AddressSchema,
-      verifiers: z.strictObject({
-        registration: AddressSchema,
-        mint: AddressSchema,
-        transfer: AddressSchema,
-        withdraw: AddressSchema,
-        burn: AddressSchema,
-      }),
-      standalone: AddressSchema,
-      converter: AddressSchema,
     })
     .optional(),
   /** Present on entries that must be bound to a real chain at run time. */

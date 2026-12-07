@@ -171,12 +171,6 @@ export const reportStepSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('tx'), stepId: blueprintId, txHash }),
   z.object({ kind: z.literal('confirm'), stepId: blueprintId }),
   z.object({ kind: z.literal('skip'), stepId: blueprintId, reason: z.string().trim().min(3).max(300) }),
-  z.object({
-    kind: z.literal('offchain'),
-    stepId: blueprintId,
-    txHash: txHash.optional(),
-    outputs: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,31}$/), z.string().max(80)).optional(),
-  }),
 ]);
 
 export const panelReadSchema = z.object({

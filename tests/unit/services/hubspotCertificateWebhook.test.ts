@@ -26,14 +26,22 @@ describe("triggerCertificateWebhook after the NFT Deployment removal (FDE-154)",
     expect(posted()).toEqual([]);
   });
 
-  it("sends the Blockchain graduation once the four remaining courses are complete", async () => {
-    await triggerCertificateWebhook("u1", "ada@example.com", "Ada Lovelace", "encrypted-erc", [
+});
+
+describe("triggerCertificateWebhook after the Encrypted ERC removal", () => {
+  it("sends nothing for encrypted-erc, even with its env var still set", async () => {
+    await triggerCertificateWebhook("u1", "ada@example.com", "Ada Lovelace", "encrypted-erc");
+    expect(posted()).toEqual([]);
+  });
+
+  it("sends the Blockchain graduation once the three remaining courses are complete", async () => {
+    vi.stubEnv("HUBSPOT_WEBHOOK_X402_PAYMENT_INFRASTRUCTURE", "https://hooks.example/x402");
+    await triggerCertificateWebhook("u1", "ada@example.com", "Ada Lovelace", "x402-payment-infrastructure", [
       "blockchain-fundamentals",
       "solidity-foundry",
       "x402-payment-infrastructure",
-      "encrypted-erc",
     ]);
-    expect(posted()).toEqual(["https://hooks.example/encrypted-erc", "https://hooks.example/blockchain-graduation"]);
+    expect(posted()).toEqual(["https://hooks.example/x402", "https://hooks.example/blockchain-graduation"]);
   });
 });
 

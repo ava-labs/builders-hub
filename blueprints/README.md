@@ -20,8 +20,6 @@ Templates the Builder Hub build agent uses to turn a request into a working app 
 | `ccip-messenger` | Interop | Two-way messages with other EVM chains over CCIP 2.0 | C-Chain and EVM testnets |
 | `ccip-usdc-to-l1` | Interop | USDC from Base, Ethereum, Arbitrum or OP to your L1: CCIP to the C-Chain, then ICTT | EVM testnets to C-Chain to L1 |
 | `icm-identity-layer` | Interop | KYC once on the C-Chain, prove yes/no claims on any L1 over ICM without personal data | C-Chain and L1s |
-| `eerc-private-usdc` | Privacy | Encrypted ERC converter: confidential USDC with an auditor | Fuji C-Chain |
-| `eerc-private-token` | Privacy | Encrypted ERC standalone token with private mints | Fuji C-Chain |
 | `l1-quickstart` | Infra | A Subnet-EVM L1 on Fuji through the Quick L1 service | Fuji |
 | `l1-icm-setup` | Interop | Finishes ICM on an L1: Teleporter registry, then a relayer check | Your L1 |
 
@@ -47,7 +45,7 @@ blueprints/
     test/*.t.sol       Foundry tests for those contracts
 ```
 
-Blueprints built on audited Ava Labs contracts (ICTT, Teleporter, Encrypted ERC) point at the precompiled artifacts under `contracts/` instead of shipping Solidity.
+Blueprints built on audited Ava Labs contracts (ICTT, Teleporter) point at the precompiled artifacts under `contracts/` instead of shipping Solidity.
 
 ## Manifest essentials
 
@@ -56,7 +54,7 @@ Blueprints built on audited Ava Labs contracts (ICTT, Teleporter, Encrypted ERC)
 - **`steps`** run in order. Each step has a `kind`:
   - `deploy`: bytecode from `contracts[].source` or `artifact`.
   - `call` and `read`: a function on a `target` address.
-  - `offchain`: a platform action such as `quick-l1.deploy`, `icm.ensure-relayer`, `ccip.encode-extra-args` or an `eerc.*` browser operation.
+  - `offchain`: a platform action such as `quick-l1.deploy`, `icm.ensure-relayer` or `ccip.encode-extra-args`.
   - `wait`: for ICM or CCIP delivery, or a Quick L1 job.
 
   Steps name a `signer` (`deployer`, `builder` or `admin`), may declare `outputs`, and may be `optional` or skipped with `skipIf`.
@@ -111,6 +109,5 @@ vitest run tests/unit/blueprints tests/unit/studio
   - panel mutability;
   - doc links and related blueprints;
   - that every blueprint with contracts has tests;
-  - that the registry's eERC addresses match `constants/eerc-deployments.json`.
 
 CI runs all of it in `.github/workflows/blueprints-ci.yml`.

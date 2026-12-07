@@ -24,7 +24,7 @@ interface AcademyPageProps {
  */
 export default async function AcademyPage({ searchParams }: AcademyPageProps) {
   const { view } = await searchParams;
-  // The 13 courses live under two url segments, so their stats come from both tracks' maps.
+  // The 12 courses live under two url segments, so their stats come from both tracks' maps.
   const courseStats = { ...COURSE_STATS['avalanche-l1'], ...COURSE_STATS['blockchain'] };
   return <AcademyLanding view={parseAcademyView(view)} courseStats={courseStats} />;
 }

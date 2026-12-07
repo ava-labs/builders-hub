@@ -1,13 +1,12 @@
 import { toHex } from 'viem';
 import type { Config } from 'wagmi';
 import { getAccount, getPublicClient, watchAccount } from 'wagmi/actions';
-import { createEERC } from './studio-eerc';
 import { studioConfig } from './studio.config';
 import { tokenBalances, tokenList } from './tokens';
 
 /*
  * window.studio, the same surface the Studio preview gave the app while you
- * built it: { contracts, chains, provider, explorer, eerc }. Here `provider` is an
+ * built it: { contracts, chains, provider, explorer }. Here `provider` is an
  * EIP-1193 provider backed by wagmi, so whichever wallet the user connects
  * through RainbowKit is the one that signs. Asking for accounts opens the
  * RainbowKit connect modal.
@@ -140,7 +139,6 @@ export function createStudioRuntime({ config, openConnectModal, isModalOpen }: S
       tokenList: async (chainId: number) => tokenList(Number(chainId)),
       tokenBalances: (address: string, chainId: number) => tokenBalances(config, String(address), Number(chainId)),
     }),
-    eerc: createEERC({ provider, contracts: studioConfig.contracts, chains: studioConfig.chains }),
   });
 }
 

@@ -13,6 +13,7 @@ import {
 } from 'viem';
 import {
   boundNetwork,
+  listBlueprintIds,
   loadBlueprint,
   loadRegistry,
   resolveDeep,
@@ -126,11 +127,22 @@ function repoArtifact(rel: string): Artifact {
   return artifact;
 }
 
+/** A stored plan can name an artifact this site no longer ships (its blueprint left the catalog): no artifact, then. */
+function shippedArtifact(rel: string): Artifact | undefined {
+  try {
+    return repoArtifact(rel);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  }
+}
+
 export function artifactsFor(manifest: BlueprintManifest, contracts: StoredContract[]): ArtifactMap {
   const map: ArtifactMap = {};
   for (const contract of manifest.contracts) {
     if (contract.artifact) {
-      map[contract.name] = repoArtifact(contract.artifact);
+      const artifact = shippedArtifact(contract.artifact);
+      if (artifact) map[contract.name] = artifact;
     } else {
       const built = contracts.find((c) => c.name === contract.name && c.file.startsWith('contracts/'));
       if (built) map[contract.name] = { abi: built.abi as Abi, bytecode: built.bytecode };
@@ -203,6 +215,8 @@ export async function proposeDeployment(
   const project = await getOwnedProject(userId, projectId);
   if (!project.blueprint_ids.includes(input.blueprintId))
     throw new StudioError(400, `Add the ${input.blueprintId} blueprint to the project first`);
+  if (!listBlueprintIds().includes(input.blueprintId))
+    throw new StudioError(400, `The ${input.blueprintId} blueprint is no longer available`);
   const { manifest } = loadBlueprint(input.blueprintId);
   const registry = loadRegistry();
 
@@ -355,8 +369,6 @@ export type NextAction =
       link?: string;
       canConfirm: boolean;
       canSkip: boolean;
-      /** Set for steps the browser can run itself (eERC proofs), with what it needs. */
-      browser?: { action: string; chainId: number; inputs: Record<string, unknown> };
     }
   | {
       kind: 'wait';
@@ -396,87 +408,7 @@ const MANUAL_GUIDANCE: Record<string, { detail: string; link?: string }> = {
       'Make sure an ICM relayer serves both chains of this step. On Fuji, the managed relayer covers any pair you add to it.',
     link: '/console/testnet-infra/icm-relayer',
   },
-  'eerc.register': {
-    detail:
-      "Studio registers the signing wallet's eERC key itself, in this browser. This account isn't the deployment's signer, so register it from its own wallet in the eERC console, then mark this done. Keys and proofs never leave the device.",
-    link: '/console/encrypted-erc/register',
-  },
-  'eerc.private-mint': {
-    detail:
-      "Studio generates the mint proof in this browser and mints when the deployment signs as the token's owner. It stopped here, so check that the owner and the recipient are registered, then press Continue to try again.",
-  },
-  'eerc.deposit': {
-    detail:
-      "Studio approves and encrypts the deposit in this browser with the deployment's signer. It stopped here; check the token balance, then press Continue to try again.",
-  },
-  'eerc.transfer': {
-    detail:
-      "Studio generates the transfer proof in this browser with the deployment's signer. It stopped here; check that the recipient has a private account and the balance covers it, then press Continue.",
-  },
-  'eerc.withdraw': {
-    detail:
-      "Studio generates the withdrawal proof in this browser with the deployment's signer. It stopped here; check the private balance covers it, then press Continue.",
-  },
-  'eerc.decrypt-balance': {
-    detail:
-      "Studio decrypts the signer's balance in this browser. Another account's balance can only be read by that account's own wallet, so skip this step for it.",
-  },
 };
-
-/** Offchain actions Studio's browser runner performs itself: eERC keys and proofs never leave the browser. */
-const BROWSER_ACTIONS = new Set([
-  'eerc.register',
-  'eerc.private-mint',
-  'eerc.deposit',
-  'eerc.transfer',
-  'eerc.withdraw',
-  'eerc.decrypt-balance',
-]);
-
-/**
- * Checks what the browser reports for an eERC step against the chain: a registration must show on the
- * Registrar, and a mint or deposit must be a mined, successful call from the signer to the token. A
- * decrypted balance is the builder's own private reading; nothing on-chain can confirm it.
- */
-async function verifyBrowserAction(
-  dc: DeploymentContext,
-  step: BlueprintStep,
-  inputs: Record<string, unknown>,
-  report: { txHash?: string; outputs?: Record<string, string> },
-): Promise<{ txHash?: Hex; blockNumber?: string; outputs?: Record<string, unknown> }> {
-  const signer = dc.signer;
-  if (!signer) throw new StudioError(409, 'This deployment has no signer yet');
-  if (step.action === 'eerc.register') {
-    const registrar = getAddress(String(inputs.registrar));
-    const account = getAddress(String(inputs.account));
-    const { abi } = repoArtifact('contracts/encrypted-erc/compiled/Registrar.json');
-    const data = encodeFunctionData({ abi, functionName: 'isUserRegistered', args: [account] });
-    const result = await ethCall(dc, step.network, { to: registrar, data });
-    if (decodeFunctionResult({ abi, functionName: 'isUserRegistered', data: result }) !== true)
-      throw new StudioError(400, `${account} is not registered on the Registrar yet`, 'not_registered');
-    return { txHash: report.txHash as Hex | undefined };
-  }
-  if (step.action === 'eerc.decrypt-balance') {
-    const balance = report.outputs?.balance;
-    if (balance === undefined || !/^\d+$/.test(balance))
-      throw new StudioError(400, 'Report the decrypted balance in cents');
-    return { outputs: outputsFromResult(step, { balance }) };
-  }
-  if (!report.txHash) throw new StudioError(400, 'This step needs the transaction it sent');
-  const hash = report.txHash as Hex;
-  const client = clientFor(dc, step.network);
-  const [tx, receipt] = await Promise.all([
-    client.getTransaction({ hash }).catch(() => null),
-    client.getTransactionReceipt({ hash }).catch(() => null),
-  ]);
-  if (!tx || !receipt)
-    throw new StudioError(409, 'That transaction is not mined yet; try again in a moment', 'not_mined');
-  const target = getAddress(String(inputs.encryptedERC));
-  if (getAddress(tx.from) !== getAddress(signer) || !tx.to || getAddress(tx.to) !== target)
-    throw new StudioError(400, 'That transaction is not a call from the signer to this token', 'tx_mismatch');
-  if (receipt.status !== 'success') throw new StudioError(400, 'The transaction reverted', 'tx_reverted');
-  return { txHash: hash, blockNumber: receipt.blockNumber.toString() };
-}
 
 async function ethCall(dc: DeploymentContext, role: string, call: { to: Address; data: Hex }): Promise<Hex> {
   const { data } = await clientFor(dc, role).call({ to: call.to, data: call.data });
@@ -721,15 +653,6 @@ export async function nextAction(
           detail,
           canConfirm: !step.outputs || Object.keys(step.outputs).length === 0,
           canSkip: !!step.optional,
-          ...(BROWSER_ACTIONS.has(step.action ?? '')
-            ? {
-                browser: {
-                  action: step.action!,
-                  chainId: prepared.chainId,
-                  inputs: toJsonValue(prepared.inputs) as Record<string, unknown>,
-                },
-              }
-            : {}),
         };
       }
 
@@ -939,13 +862,6 @@ export async function reportStep(userId: string, projectId: string, deploymentId
   if (input.kind === 'skip') {
     if (!step.optional) throw new StudioError(400, 'Only optional steps can be skipped');
     states[step.id] = { status: 'skipped', reason: input.reason, at: now() };
-  } else if (input.kind === 'offchain') {
-    if (step.kind !== 'offchain' || !BROWSER_ACTIONS.has(step.action ?? ''))
-      throw new StudioError(400, 'This step is not one the browser runs');
-    const prepared = prepareStep(dc, step, artifacts);
-    if (prepared.kind !== 'offchain') throw new StudioError(400, 'This step is not one the browser runs');
-    const verified = await verifyBrowserAction(dc, step, prepared.inputs, input);
-    states[step.id] = { status: 'done', chainId: prepared.chainId, ...verified, at: now() };
   } else if (input.kind === 'confirm') {
     const manualAction = step.kind === 'offchain' && step.action !== 'ccip.encode-extra-args';
     const manualWait = step.kind === 'wait' && step.wait?.for !== 'icm-delivery';

@@ -166,7 +166,7 @@ export async function getUserBadgesForProfile(
   return [...academy.map((entry) => entry.summary), ...hackathon];
 }
 
-/** The Academy courses the user has a certificate for, of the programme's 13. */
+/** The Academy courses the user has a certificate for, of the programme's 12. */
 export async function getAcademyProgress(userId: string): Promise<AcademyProgress> {
   const total = ACADEMY_COURSES.length;
   if (!userId) return { completed: 0, total };
