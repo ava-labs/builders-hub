@@ -19,6 +19,7 @@ import { useL1ListStore, type L1ListItem } from '@/components/toolbox/stores/l1L
 import { useCreateChainStore } from '@/components/toolbox/stores/createChainStore';
 import { useMyL1s, type MyL1 } from '@/hooks/useMyL1s';
 import { isValidAvalancheId, validateL1UpgradeSelection } from '@/lib/console/l1-upgrade-selection';
+import { readJsonResponse } from '@/lib/api/read-json-response';
 import { NO_L1_SELECTED } from '@/components/toolbox/utils/vmcLookupText';
 
 const metadata: ConsoleToolMetadata = {
@@ -197,11 +198,9 @@ function SelectL1ForUpgradeInner() {
           `/api/console/l1-upgrade/managed?subnetId=${encodeURIComponent(trimmedSubnetId)}&blockchainId=${encodeURIComponent(trimmedBlockchainId)}&mode=detect`,
           { signal: controller.signal },
         );
-        if (!response.ok) {
-          setManagedCheck({ status: 'error', managed: false, nodeCount: 0 });
-          return;
-        }
-        const data = (await response.json()) as { managed?: boolean; nodes?: unknown[] };
+        // A non-2xx reply or an HTML page throws, and the catch below reports the check as failed
+        const data = await readJsonResponse<{ managed?: boolean; nodes?: unknown[] }>(response);
+        if (controller.signal.aborted) return;
         const nodeCount = data.nodes?.length ?? 0;
         setManagedCheck({ status: 'ok', managed: Boolean(data.managed) && nodeCount > 0, nodeCount });
       } catch {

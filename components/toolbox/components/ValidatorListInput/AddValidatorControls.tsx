@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../ui/tabs';
 import { Input } from '../ui/input';
 import type { ConvertToL1Validator } from '../ValidatorListInput';
 import { validateManagedNodeCredentials, validateNodeCredentials } from './nodeCredentials';
+import { readJsonResponse } from '@/lib/api/read-json-response';
 
 type ManagedTestnetNodeSuggestion = {
   id: string;
@@ -56,8 +57,9 @@ export function AddValidatorControls({
           method: 'GET',
           headers: { 'Content-Type': 'application/json' },
         });
-        const data = await response.json();
-        if (!response.ok || data.error) {
+        // An HTML page or a non-2xx reply throws, with a message that names the status
+        const data = await readJsonResponse<{ nodes?: unknown; error?: string; message?: string }>(response);
+        if (data.error) {
           throw new Error(data.message || data.error || 'Failed to fetch hosted nodes');
         }
         if (isMounted && Array.isArray(data.nodes)) {

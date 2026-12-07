@@ -1,23 +1,14 @@
-// Same service as managed testnet nodes — see its constants.ts.
-export let MANAGED_TESTNET_RELAYERS_SERVICE_URL =
-  process.env.MANAGED_NODES_OVERRIDE || 'https://managed-nodes.avax.network';
+import { managedNodesAdminUrl } from '@/lib/managed-nodes/admin';
 
-if (MANAGED_TESTNET_RELAYERS_SERVICE_URL.endsWith('/')) {
-  MANAGED_TESTNET_RELAYERS_SERVICE_URL = MANAGED_TESTNET_RELAYERS_SERVICE_URL.slice(0, -1);
-}
-
-// The admin password goes in the x-admin-password header, not the URL, so it
-// stays out of request logs.
+// Same service as the managed testnet nodes. Admin URLs carry the WAF token
+// (lib/managed-nodes/admin.ts). The admin password goes in the
+// x-admin-password header, not the URL.
 export const RelayerServiceURLs = {
-  list: () =>
-    `${MANAGED_TESTNET_RELAYERS_SERVICE_URL}/node_admin/relayers`,
-  create: () =>
-    `${MANAGED_TESTNET_RELAYERS_SERVICE_URL}/node_admin/relayers`,
-  delete: (relayerId: string) =>
-    `${MANAGED_TESTNET_RELAYERS_SERVICE_URL}/node_admin/relayers/${relayerId}`,
-  restart: (relayerId: string) =>
-    `${MANAGED_TESTNET_RELAYERS_SERVICE_URL}/node_admin/relayers/${relayerId}/restart`,
+  list: () => managedNodesAdminUrl('/node_admin/relayers'),
+  create: () => managedNodesAdminUrl('/node_admin/relayers'),
+  // the caller encodes the relayer ID
+  delete: (relayerId: string) => managedNodesAdminUrl(`/node_admin/relayers/${relayerId}`),
+  restart: (relayerId: string) => managedNodesAdminUrl(`/node_admin/relayers/${relayerId}/restart`),
 };
 
 export const RELAYER_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
-

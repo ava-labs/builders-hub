@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserId, validateSubnetId, isLiveRegistration, jsonOk, jsonError } from '../../utils';
 import { prisma } from '@/prisma/prisma';
-import { builderHubDeleteNode, ManagedTestnetNodeServiceRequestError } from '../../service';
+import { builderHubDeleteNode } from '../../service';
+import { ManagedServiceError, managedServiceErrorResponse } from '@/lib/managed-nodes/admin';
 
 /**
  * GET /api/managed-testnet-nodes/[subnetId]/[nodeIndex]
@@ -99,9 +100,9 @@ async function handleDeleteNode(subnetId: string, nodeIndex: number): Promise<Ne
       });
 
     } catch (hubError) {
-      const status = hubError instanceof ManagedTestnetNodeServiceRequestError ? hubError.status : 500;
+      if (hubError instanceof ManagedServiceError) return managedServiceErrorResponse(hubError);
       const message = hubError instanceof Error ? hubError.message : 'Failed to delete node from Builder Hub.';
-      return jsonError(status, message, hubError);
+      return jsonError(500, message, hubError);
     }
 
   } catch (error) {

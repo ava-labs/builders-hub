@@ -12,8 +12,9 @@ vi.mock('@/lib/auth/authSession', () => ({ getAuthSession: async () => ({ user: 
 vi.mock('@/server/services/provision-quota', () => ({ reserveDailyProvision, retryAfterSeconds: () => '3600' }));
 vi.mock('@/prisma/prisma', () => ({ prisma: {} }));
 
-import { POST } from '@/app/api/managed-testnet-relayers/route';
+import { GET, POST } from '@/app/api/managed-testnet-relayers/route';
 import { GET as listNodes } from '@/app/api/managed-testnet-nodes/route';
+import { POST as restartRelayer } from '@/app/api/managed-testnet-relayers/[relayerId]/restart/route';
 
 const SUBNET = '2Ld1ozNLbZYHYAyLuNuDALXYZ7m4Ui9dP3jxQ8yRWWnAPV9V3V';
 const CHAIN = '2tmrrBo1Lgt1mzzvPSFt73kkQKFas5d1AP88tv9cicwoFp8BSn';
@@ -30,6 +31,11 @@ const cChain = {
   rpcUrl: 'https://api.avax-test.network/ext/bc/C/rpc',
   wsUrl: 'wss://api.avax-test.network/ext/bc/C/ws',
 };
+
+const BLOCK_PAGE = '<!DOCTYPE html>\n<html><head><title>Attention Required! | Cloudflare</title></head></html>';
+const blockPage = () =>
+  new Response(BLOCK_PAGE, { status: 403, headers: { 'content-type': 'text/html; charset=UTF-8' } });
+const list = () => GET(new NextRequest('https://build.avax.network/api/managed-testnet-relayers'));
 
 const fetchMock = vi.fn();
 const post = (body: unknown) =>
@@ -99,6 +105,119 @@ describe('POST /api/managed-testnet-relayers', () => {
     expect(res.status).toBe(429);
     expect(res.headers.get('retry-after')).toBe('3600');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+// A Cloudflare rule in front of the service refuses an admin path without its token, with an HTML page (HTTP 403).
+// Cloudflare in front of the site replaces a 502 with its own page, so the route answers 503 with JSON.
+describe('a failed call to the managed node service', () => {
+  it('sends the WAF token on the admin URL when the server has it', async () => {
+    vi.stubEnv('MANAGED_NODES_WAF_BYPASS_TOKEN', 'test-waf-token');
+    expect((await post({ configs: [config] })).status).toBe(201);
+    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    expect(url.pathname).toBe('/node_admin/relayers');
+    expect(url.searchParams.get('token')).toBe('test-waf-token');
+  });
+
+  it('never logs the WAF token', async () => {
+    vi.stubEnv('MANAGED_NODES_WAF_BYPASS_TOKEN', 'test-waf-token');
+    for (const answer of [
+      blockPage,
+      () => {
+        throw new TypeError('fetch failed https://x/?token=test-waf-token');
+      },
+    ]) {
+      fetchMock.mockImplementation(async () => answer());
+      await post({ configs: [config] });
+      await list();
+    }
+    const logged = JSON.stringify([...vi.mocked(console.error).mock.calls, ...vi.mocked(console.log).mock.calls]);
+    expect(logged).not.toContain('test-waf-token');
+  });
+
+  it('create answers 503 JSON service_blocked on the HTML 403 page', async () => {
+    fetchMock.mockImplementation(async () => blockPage());
+    const res = await post({ configs: [config] });
+    expect(res.status).toBe(503);
+    const body = await res.json();
+    expect(body).toMatchObject({ code: 'service_blocked' });
+    expect(body.message).toContain('firewall');
+    expect(body.message).toContain('HTTP 403');
+    expect(body.message).not.toMatch(/<html|DOCTYPE/i);
+  });
+
+  it('create answers 503 JSON service_unreachable when the fetch throws', async () => {
+    fetchMock.mockImplementation(async () => {
+      throw new TypeError('fetch failed');
+    });
+    const res = await post({ configs: [config] });
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: 'service_unreachable' });
+  });
+
+  it('create passes the service rate limit (429) through', async () => {
+    fetchMock.mockImplementation(async () => Response.json({ error: 'Too many relayers' }, { status: 429 }));
+    const res = await post({ configs: [config] });
+    expect(res.status).toBe(429);
+    expect((await res.json()).message).toContain('Too many relayers');
+  });
+
+  it('create answers 503 service_not_configured with no password, and spends no daily slot', async () => {
+    vi.stubEnv('MANAGED_TESTNET_NODE_SERVICE_PASSWORD', '');
+    const res = await post({ configs: [config] });
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: 'service_not_configured' });
+    expect(reserveDailyProvision).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('list answers 503 JSON service_blocked on the HTML 403 page', async () => {
+    fetchMock.mockImplementation(async () => blockPage());
+    const res = await list();
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: 'service_blocked' });
+  });
+
+  it('list answers 503 JSON service_unreachable when the fetch throws', async () => {
+    fetchMock.mockImplementation(async () => {
+      throw new TypeError('fetch failed');
+    });
+    const res = await list();
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: 'service_unreachable' });
+  });
+
+  // The service answers a failed restart with HTTP 500 and the Docker command and its stderr. The user sees the status.
+  it('restart answers 503 with the upstream status, and keeps the Docker text on the server', async () => {
+    const stderr =
+      'Command failed: docker compose restart relayer_0xabc\nCannot connect to the Docker daemon at unix:///var/run/docker.sock';
+    fetchMock
+      .mockImplementationOnce(async () => Response.json({ relayers: [{ relayerId: '0xabc', label: 'user-1' }] }))
+      .mockImplementationOnce(async () => Response.json({ error: stderr }, { status: 500 }));
+    const res = await restartRelayer(
+      new NextRequest('https://build.avax.network/api/managed-testnet-relayers/0xabc/restart', { method: 'POST' }),
+      { params: Promise.resolve({ relayerId: '0xabc' }) },
+    );
+    expect(res.status).toBe(503);
+    const body = await res.json();
+    expect(body).toMatchObject({ code: 'service_error' });
+    expect(body.message).toContain('HTTP 500');
+    expect(JSON.stringify(body)).not.toMatch(/docker/i);
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).toContain('Cannot connect to the Docker daemon');
+  });
+
+  it('list keeps only the relayers of the account', async () => {
+    fetchMock.mockImplementation(async () =>
+      Response.json({
+        relayers: [
+          { relayerId: '0x1', label: 'user-1' },
+          { relayerId: '0x2', label: 'user-2' },
+        ],
+      }),
+    );
+    const res = await list();
+    expect(res.status).toBe(200);
+    expect((await res.json()).relayers.map((r: { relayerId: string }) => r.relayerId)).toEqual(['0x1']);
   });
 });
 

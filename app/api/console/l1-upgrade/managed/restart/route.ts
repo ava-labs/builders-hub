@@ -5,7 +5,8 @@ import { getUserId, jsonError, jsonOk } from '@/app/api/managed-testnet-nodes/ut
 import { builderHubRestartManagedNode } from '@/app/api/managed-testnet-nodes/service';
 import { ManagedTestnetNodesServiceURLs } from '@/app/api/managed-testnet-nodes/constants';
 import { isValidAvalancheId } from '@/lib/console/l1-upgrade-selection';
-import { getActiveManagedUpgradeNodes } from '../utils';
+import { getActiveManagedUpgradeNodes, managedNodesFailure } from '../utils';
+import { ManagedServiceError } from '@/lib/managed-nodes/admin';
 
 const bodySchema = z.object({
   subnetId: z.string().optional(),
@@ -16,7 +17,7 @@ const bodySchema = z.object({
 // again before touching the next node, so a multi-node managed set is rolled
 // rather than rebooted all at once (which can drop the L1 below quorum).
 // Best-effort: the shared RPC load-balances across nodes, so this confirms
-// chain liveness/quorum, not a specific node — and it proceeds after the cap.
+// chain liveness/quorum, not a specific node, and it proceeds after the cap.
 async function waitForChainLiveness(blockchainId: string, timeoutMs = 30_000): Promise<void> {
   const url = ManagedTestnetNodesServiceURLs.rpcEndpoint(blockchainId);
   const deadline = Date.now() + timeoutMs;
@@ -33,7 +34,7 @@ async function waitForChainLiveness(blockchainId: string, timeoutMs = 30_000): P
         if (json?.result) return;
       }
     } catch {
-      // node still coming back up — keep polling until the deadline
+      // node still coming back up: keep polling until the deadline
     }
     await new Promise((resolve) => setTimeout(resolve, 3_000));
   }
@@ -71,6 +72,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         nodeIndex: node.node_index,
         ok: false,
         error: error instanceof Error ? error.message : 'Failed to restart node',
+        code: error instanceof ManagedServiceError ? error.code : undefined,
       });
     }
     // Roll the restart: let the chain recover before rebooting the next node.
@@ -81,7 +83,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   const failed = results.filter((result) => !result.ok);
   if (failed.length > 0) {
-    return jsonError(502, `Failed to restart ${failed.length} managed node(s).`, failed);
+    return managedNodesFailure(`Failed to restart ${failed.length} managed node(s)`, failed);
   }
 
   return jsonOk({ success: true, results });

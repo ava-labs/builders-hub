@@ -33,6 +33,7 @@ import { Switch } from '@/components/ui/switch';
 import { useL1UpgradeStore } from '@/components/toolbox/stores/l1UpgradeStore';
 import { useWalletStore } from '@/components/toolbox/stores/walletStore';
 import useConsoleNotifications from '@/hooks/useConsoleNotifications';
+import { readJsonResponse } from '@/lib/api/read-json-response';
 import { cn } from '@/lib/utils';
 import {
   BalanceChange,
@@ -139,7 +140,7 @@ const PRECOMPILE_ACTIONS: Record<PrecompileConfigKey, string> = {
   warpConfig: 'configure Warp messaging',
 };
 
-// Common predeploys offered as bytecode sources — the same catalog (names and
+// Common predeploys offered as bytecode sources: the same catalog (names and
 // canonical addresses) the genesis builder installs.
 const SOURCE_CONTRACT_PRESETS = Object.entries(PREDEPLOY_INFO).map(([key, info]) => ({
   key,
@@ -332,7 +333,7 @@ function UpgradeJsonBuilderInner() {
       setManagedApplied(false);
       setManagedCheckState('loading');
       try {
-        // The managed check always runs — node type comes from the backend's
+        // The managed check always runs. Node type comes from the backend's
         // registration table, never from the hint carried in the store.
         const [managedResult, rpcResult] = await Promise.allSettled([
           fetch(
@@ -349,9 +350,12 @@ function UpgradeJsonBuilderInner() {
 
         if (cancelled) return;
 
-        let managed: ManagedFetchResponse | null = null;
-        if (managedResult.status === 'fulfilled' && managedResult.value?.ok) {
-          managed = (await managedResult.value.json()) as ManagedFetchResponse;
+        // A non-2xx reply or an HTML page reads as a failed check, not as a JSON parse error
+        const managed =
+          managedResult.status === 'fulfilled'
+            ? await readJsonResponse<ManagedFetchResponse>(managedResult.value).catch(() => null)
+            : null;
+        if (managed) {
           setManagedInfo(managed);
           setManagedCheckState('ok');
         } else {
@@ -399,7 +403,7 @@ function UpgradeJsonBuilderInner() {
 
   // Default the activation timestamp to a sensible future value (chain tip +
   // offset, past any already-scheduled upgrade) until the user edits it.
-  // Manual input is never overridden — out-of-range values surface as
+  // Manual input is never overridden: out-of-range values surface as
   // validation errors instead.
   useEffect(() => {
     if (timestampTouchedRef.current) return;
@@ -434,10 +438,10 @@ function UpgradeJsonBuilderInner() {
     managedCheckState === 'loading'
       ? 'Checking…'
       : effectiveIsManaged
-        ? `Managed (${managedCheckState === 'ok' ? managedNodeCount : selection.managedNodeCount} active)${managedCheckState === 'error' ? ' — unverified' : ''}`
-        : `Self-hosted/manual${managedCheckState === 'error' ? ' — unverified' : ''}`;
+        ? `Managed (${managedCheckState === 'ok' ? managedNodeCount : selection.managedNodeCount} active)${managedCheckState === 'error' ? ', unverified' : ''}`
+        : `Self-hosted/manual${managedCheckState === 'error' ? ', unverified' : ''}`;
   // When the managed node's current upgrade.json couldn't be read, the base
-  // falls back to empty — applying then would overwrite every node and drop
+  // falls back to empty. Applying then would overwrite every node and drop
   // already-activated entries, so the node would refuse to restart. Block it.
   const managedBaseUnavailable = Boolean(managedInfo?.serviceError) && baseSource === 'empty';
   const canApplyManaged =
@@ -471,10 +475,8 @@ function UpgradeJsonBuilderInner() {
             upgradeJson: generatedConfig,
           }),
         });
-        if (!response.ok) {
-          const data = (await response.json().catch(() => null)) as { message?: string } | null;
-          throw new Error(data?.message ?? 'Failed to write managed upgrade.json.');
-        }
+        // A non-2xx reply throws with the server's text; an HTML page throws with its HTTP status
+        await readJsonResponse(response);
       })();
       notify({ name: 'Managed upgrade.json Write', type: 'local' }, writePromise);
       await writePromise;
@@ -488,10 +490,7 @@ function UpgradeJsonBuilderInner() {
             blockchainId: selection.blockchainId,
           }),
         });
-        if (!response.ok) {
-          const data = (await response.json().catch(() => null)) as { message?: string } | null;
-          throw new Error(data?.message ?? 'Failed to restart managed nodes.');
-        }
+        await readJsonResponse(response);
       })();
       notify({ name: 'Managed Node Restart', type: 'local' }, restartPromise);
       await restartPromise;
@@ -545,7 +544,7 @@ function UpgradeJsonBuilderInner() {
             </div>
 
             <div className="flex flex-col lg:flex-row">
-              {/* Left panel — configuration */}
+              {/* Left panel: configuration */}
               <div className="flex-1 p-5 bg-white dark:bg-zinc-950 text-[13px] min-w-0">
                 <div className="space-y-8">
                   <SectionWrapper
@@ -638,7 +637,7 @@ function UpgradeJsonBuilderInner() {
                 </div>
               </div>
 
-              {/* Right panel — JSON preview */}
+              {/* Right panel: JSON preview */}
               <div className="w-full lg:w-[480px] xl:w-[560px] border-t lg:border-t-0 border-zinc-200 dark:border-zinc-800 lg:sticky lg:top-4 lg:self-start">
                 <JsonPreviewPanel
                   jsonData={generatedJson}
@@ -728,8 +727,8 @@ function UpgradeJsonBuilderInner() {
               <>
                 {managedCheckState === 'error' && (
                   <p className="text-xs text-yellow-700 dark:text-yellow-400">
-                    Couldn&apos;t verify managed node status — showing self-hosted commands. Sign in to Builder Hub if
-                    this L1 uses managed nodes.
+                    Couldn&apos;t verify managed node status, so these are the self-hosted commands. Sign in to Builder
+                    Hub if this L1 uses managed nodes.
                   </p>
                 )}
                 <SelfHostedInstructions
@@ -893,7 +892,7 @@ function PrecompileUpgradesSection({
           {value.mode === 'update' && (
             <div className="flex items-start justify-between gap-3">
               <p className="text-xs text-muted-foreground">
-                Schedules a disable entry followed by a re-enable with this allowlist — the sequence required to change
+                Schedules a disable entry followed by a re-enable with this allowlist: the sequence required to change
                 an active precompile&apos;s configuration.
               </p>
               <button
@@ -975,7 +974,7 @@ function PrecompileUpgradesSection({
   });
 
   // Errors for rows whose expanded editor is hidden (e.g. a disable entry)
-  // would otherwise be invisible — surface them under the list.
+  // would otherwise be invisible. Surface them under the list.
   const hiddenErrors = validationErrors.filter((error) =>
     PRECOMPILE_DEFINITIONS.some((definition) => {
       if (!error.includes(definition.key)) return false;
@@ -1064,7 +1063,7 @@ function StateUpgradesSection({
     updateCode(change.id, {
       sourcePreset: preset.key,
       sourceAddress: preset.address,
-      // Bundled artifact bytecode — no dependency on the source chain having
+      // Bundled artifact bytecode: no dependency on the source chain having
       // the contract deployed.
       code: details.code,
       storage: details.storage?.(walletAddress),
@@ -1205,7 +1204,7 @@ function StateUpgradesSection({
                     { value: 'custom', label: 'Custom address…' },
                     ...SOURCE_CONTRACT_PRESETS.map((preset) => ({ value: preset.key, label: preset.name })),
                   ]}
-                  notesUnderInput="Presets fill the canonical address and bundled bytecode — no fetch needed."
+                  notesUnderInput="Presets fill the canonical address and bundled bytecode, so no fetch is needed."
                 />
               </div>
               <Input
@@ -1225,7 +1224,7 @@ function StateUpgradesSection({
                 }
               />
               {/* Presets already carry bundled runtime bytecode, so fetching
-                  from a source chain is unnecessary — and 404s for predeploys
+                  from a source chain is unnecessary, and 404s for predeploys
                   the chain doesn't have at their canonical address. Only show
                   the RPC fetch controls for the custom path. */}
               {change.sourcePreset === 'custom' && (
