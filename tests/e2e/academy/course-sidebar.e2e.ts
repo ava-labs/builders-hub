@@ -57,13 +57,13 @@ test(
     await desktopOnly(browser, 'below 768 px the part bar has no hover cards');
     await markPage(browser);
     await screen.getByRole('navigation', 'Academy parts').getByRole('link', 'Applications').hover();
-    await screen.getByRole('link', /^Encrypted ERC /).tap();
-    await expect(browser).toHaveURL('/academy/blockchain/encrypted-erc', NAVIGATION);
+    await screen.getByRole('link', /^x402 Payments /).tap();
+    await expect(browser).toHaveURL('/academy/blockchain/x402-payment-infrastructure', NAVIGATION);
     await expectSamePage(browser);
     await expectSidebarOf(
       await openSidebar(screen, browser),
       browser,
-      sidebarCourse('/academy/blockchain/encrypted-erc'),
+      sidebarCourse('/academy/blockchain/x402-payment-infrastructure'),
     );
   },
 );

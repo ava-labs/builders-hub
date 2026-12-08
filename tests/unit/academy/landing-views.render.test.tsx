@@ -53,7 +53,7 @@ describe('J, the start course spotlight', () => {
       'L1 Development', 'Interoperability', 'VM Customization', 'Applications',
     ]);
     expect(text(spotlight)).toContain('Then choose what to build');
-    ['3 courses · 106 lessons · 6 h', '3 courses · 73 lessons · 6 h', '2 courses · 81 lessons · 6 h', '3 courses · 62 lessons · 6 h']
+    ['3 courses · 106 lessons · 6 h', '3 courses · 73 lessons · 6 h', '2 courses · 81 lessons · 6 h', '2 courses · 50 lessons · 3 h']
       .forEach((line) => expect(spotlight).toContain(line));
     expect(spotlight).not.toContain('Every lane starts');
   });
@@ -83,7 +83,7 @@ describe('A, the merged tree', () => {
   });
 
   it('draws one curve per dependency on a 558 px canvas', () => {
-    expect(tree.match(/vector-effect="non-scaling-stroke"/g)).toHaveLength(13);
+    expect(tree.match(/vector-effect="non-scaling-stroke"/g)).toHaveLength(12);
     expect(tree).toContain('height:558px');
   });
 
@@ -122,7 +122,7 @@ describe('A, the merged tree', () => {
 describe('F, the stage columns', () => {
   it('names the three stages with their lines', () => {
     expect([...stages.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(([, name]) => name)).toEqual(['Foundations', 'Core', 'Advanced']);
-    ['3 courses · 85 lessons · 3 h', '6 courses · 197 lessons · 15 h', '4 courses · 95 lessons · 8 h'].forEach((line) => expect(stages).toContain(line));
+    ['3 courses · 85 lessons · 3 h', '5 courses · 185 lessons · 12 h', '4 courses · 95 lessons · 8 h'].forEach((line) => expect(stages).toContain(line));
   });
 
   it('opens Foundations on Blockchain Fundamentals, then Avalanche Fundamentals and Intro to Solidity', () => {

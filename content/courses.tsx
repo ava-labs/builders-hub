@@ -198,19 +198,6 @@ const officialCourses: Course[] = [
         category: "Smart Contract Development",
         certificateTemplate: "https://qizat5l3bwvomkny.public.blob.vercel-storage.com/AvalancheAcademy_Certificate.pdf"
     },
-    {
-        name: "Encrypted ERC",
-        description: "Learn the basics on what is an encrypted ERC token and how to use it",
-        slug: "encrypted-erc",
-        icon: <SquareCode />,
-        duration: "3 hours",
-        status: "featured",
-        tools: [],
-        languages: ["Solidity"],
-        instructors: ["Alejandro Soto"],
-        category: "Smart Contract Development",
-        certificateTemplate: "https://qizat5l3bwvomkny.public.blob.vercel-storage.com/AvalancheAcademy_Certificate.pdf"
-    },
 ];
 
 const ecosystemCourses: Course[] = [];

@@ -26,7 +26,7 @@ import { ImportNewProject } from './ImportProject';
 import { PromptComposer } from './PromptComposer';
 import { Button, LABEL, Notice, Pill, STATUS_TONE, timeAgo } from './ui';
 
-const CATEGORIES = ['all', 'payments', 'defi', 'data', 'interop', 'privacy', 'infra'] as const;
+const CATEGORIES = ['all', 'payments', 'defi', 'data', 'interop', 'infra'] as const;
 type CategoryTab = (typeof CATEGORIES)[number];
 const CATEGORY_LABELS: Record<CategoryTab, string> = {
   all: 'All',
@@ -34,7 +34,6 @@ const CATEGORY_LABELS: Record<CategoryTab, string> = {
   defi: 'DeFi',
   data: 'Data',
   interop: 'Interop',
-  privacy: 'Privacy',
   infra: 'Infra',
 };
 

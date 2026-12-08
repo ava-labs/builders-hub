@@ -14,6 +14,10 @@ import { createRequire } from 'module';
  * build" comes after .next/types/validator.ts). An earlier start checks a
  * half-written .source and skips the route export checks.
  *
+ * On Vercel (VERCEL is set) tsc waits until next build is done: the 16.3 GB build
+ * container cannot hold tsc (about 2.2 GB) beside next build's page-data workers, and
+ * out-of-memory kills failed builds there.
+ *
  * The Vercel build command runs this script. next.config.mjs skips the type check
  * of next build when SKIP_NEXT_TYPECHECK is 1.
  */
@@ -22,6 +26,7 @@ const nextBin = require.resolve('next/dist/bin/next');
 const tscBin = require.resolve('typescript/bin/tsc');
 const validatorFile = path.join('.next', 'types', 'validator.ts');
 const gateLines = ['[MDX] generated files', 'Creating an optimized production build'];
+const tscDuringBuild = !process.env.VERCEL;
 const tscArgs = [
   '--project',
   'tsconfig.json',
@@ -123,7 +128,7 @@ next.child.stdout.on('data', (chunk) => {
   const lines = (rest + chunk).split('\n');
   rest = lines.pop();
   for (const line of lines) for (const gate of gateLines) if (line.includes(gate)) seen.add(gate);
-  if (!tsc && seen.size === gateLines.length) startTsc();
+  if (tscDuringBuild && !tsc && seen.size === gateLines.length) startTsc();
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
@@ -142,7 +147,7 @@ if (!first.ok) {
 
 if (first.who === 'next build') {
   log(`next build done at ${seconds(start)}`);
-  // If the gate lines never came, the check runs now, after the build.
+  // On Vercel, or if the gate lines never came, the check runs now, after the build.
   if (!startTsc()) finish(false, 'no type check ran');
   const result = await tsc.exit;
   finish(result.ok, `tsc ${result.ok ? 'passed' : `failed (${result.reason})`} in ${seconds(tscStart)}`);

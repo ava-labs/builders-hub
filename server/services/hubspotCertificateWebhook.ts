@@ -18,7 +18,6 @@ const courseWebhookTriggers: Record<string, () => string | undefined> = {
   // ============ BLOCKCHAIN ACADEMY ============
   'blockchain-fundamentals': () => process.env.HUBSPOT_WEBHOOK_BLOCKCHAIN_FUNDAMENTALS,
   'solidity-foundry': () => process.env.HUBSPOT_WEBHOOK_SOLIDITY_FOUNDRY,
-  'encrypted-erc': () => process.env.HUBSPOT_WEBHOOK_ENCRYPTED_ERC,
   'x402-payment-infrastructure': () => process.env.HUBSPOT_WEBHOOK_X402_PAYMENT_INFRASTRUCTURE,
 };
 
@@ -34,7 +33,6 @@ const academyCompletionWebhookEnvVars: Record<Academy, string> = {
 const courseToAcademy: Record<string, Academy> = {
   'blockchain-fundamentals': 'blockchain',
   'solidity-foundry': 'blockchain',
-  'encrypted-erc': 'blockchain',
   'x402-payment-infrastructure': 'blockchain',
 
   'avalanche-fundamentals': 'avalanche-l1',
@@ -54,7 +52,6 @@ const academyRequiredCourses: Record<Academy, string[]> = {
   'blockchain': [
     'blockchain-fundamentals',
     'solidity-foundry',
-    'encrypted-erc',
     'x402-payment-infrastructure',
   ],
   'avalanche-l1': [

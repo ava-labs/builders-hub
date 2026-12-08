@@ -45,7 +45,7 @@ Name tests so failures read as sentences: `test_ReleasePaysSeller`, `test_Revert
 
 - `vm.prank` and `vm.expectRevert` apply to the **next external call**, including calls made while evaluating arguments, such as `router.FEE()` or a helper that reads another contract. Compute values into locals first.
 - `ERC20TokenRemote.send` pulls from the caller. Approve the remote itself before bridging back.
-- USDC has 6 decimals, and eERC balances have 2. Never assume 18.
+- USDC has 6 decimals. Never assume 18.
 - Fork tests pin a block: `vm.createSelectFork(vm.envString("FUJI_RPC_URL"), 12345678)`. Skip cleanly without an RPC: `if (!vm.envOr("RUN_FORK_TESTS", false)) return;`.
 - Circle's FiatToken is a proxy. On forks, fund accounts from a holder or a faucet instead of `deal`.
 

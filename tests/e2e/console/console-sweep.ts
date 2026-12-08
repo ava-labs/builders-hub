@@ -38,7 +38,6 @@ const HEADINGS: Record<string, { name: string; level: number }> = {
   '/console/history': { name: 'What you deployed and signed.', level: 1 },
   '/console/studio': { name: 'What do you want to build?', level: 1 },
   '/console/toolbox': { name: 'Every console tool, in one place.', level: 1 },
-  '/console/encrypted-erc/overview': { name: 'Private balances, public accountability.', level: 1 },
   '/console/primary-network/validator-alerts': { name: 'Validator alerts', level: 1 },
 };
 

@@ -47,11 +47,10 @@ describe("NFT Deployment removal (FDE-154)", () => {
     expect(meta.pages).not.toContain("nft-deployment");
   });
 
-  it("keeps the course out of the merged Academy programme, x402 and Encrypted ERC after Intro to Solidity", () => {
+  it("keeps the course out of the merged Academy programme, x402 after Intro to Solidity", () => {
     expect(ACADEMY_COURSES.map((course) => course.id)).not.toContain("nft-deployment");
     expect(ACADEMY_COURSES.filter((course) => course.dependencies.includes("intro-to-solidity")).map((course) => course.id)).toEqual([
       "x402-payment-infrastructure",
-      "encrypted-erc",
     ]);
   });
 

@@ -25,7 +25,7 @@ import {
   type Bindings,
   type Registry,
 } from '@/lib/blueprints';
-import { linkLibraries, type HardhatLinkReferences } from '@/lib/eerc/linkLibraries';
+import { linkLibraries, type HardhatLinkReferences } from '@/lib/studio/linkLibraries';
 import type { StepStatus } from './status';
 
 /*

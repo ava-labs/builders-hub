@@ -1,7 +1,7 @@
 import type { DisciplineHue } from '@/lib/academy/discipline';
 
 /**
- * The Academy programme on the single landing (/academy, FDE-155): the five parts, the three stages and the 13
+ * The Academy programme on the single landing (/academy, FDE-155): the five parts, the three stages and the 12
  * courses of the former Avalanche L1 and Blockchain trees. Names, descriptions, slugs and dependencies are the two
  * old configs'; parts, stages and tree places are the design round's. No icons: the course overview's tile takes
  * its icon from lib/academy/course-discipline.ts. Team1 keeps team1.config.ts.
@@ -57,7 +57,7 @@ export const ACADEMY_STAGES: readonly AcademyStage[] = [
 export const START_COURSE_ID = 'avalanche-fundamentals';
 export const NEWCOMER_COURSE_ID = 'blockchain-fundamentals';
 
-/** The 13 courses in reading order: the parts in order, then each part's own order. The numbers follow it. */
+/** The 12 courses in reading order: the parts in order, then each part's own order. The numbers follow it. */
 export const ACADEMY_COURSES: readonly AcademyCourse[] = [
   {
     id: 'blockchain-fundamentals',
@@ -177,16 +177,6 @@ export const ACADEMY_COURSES: readonly AcademyCourse[] = [
     part: 'applications',
     stage: 'core',
     dependencies: ['intro-to-solidity'],
-    tree: { x: 75, row: 2 },
-  },
-  {
-    id: 'encrypted-erc',
-    name: 'Encrypted ERC',
-    description: 'Learn about eERC tokens to add privacy to your applications',
-    slug: 'blockchain/encrypted-erc',
-    part: 'applications',
-    stage: 'core',
-    dependencies: ['intro-to-solidity'],
-    tree: { x: 91.667, row: 2 },
+    tree: { x: 83.333, row: 2 },
   },
 ];

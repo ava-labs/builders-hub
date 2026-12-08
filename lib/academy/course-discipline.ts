@@ -24,7 +24,7 @@ const PART_ICONS: Record<AcademyPartId, LucideIcon> = {
 const TEAM1_STYLES: Record<string, CategoryStyle> = team1CategoryStyles;
 
 /**
- * The discipline of a course: its part for the 13 courses of the single landing (academy.config.ts), its category
+ * The discipline of a course: its part for the 12 courses of the single landing (academy.config.ts), its category
  * for a Team1 course (team1.config.ts); null when neither lists it. The category in content/courses.tsx is a
  * different taxonomy.
  */

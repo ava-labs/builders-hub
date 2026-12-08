@@ -5,11 +5,11 @@ import { getCourseOutlines } from '@/lib/academy/course-outline';
 import { loadAcademyTree } from './helpers/content-tree';
 
 describe('courseDiscipline', () => {
-  it('reads the part of the 13 landing courses, and the category of a Team1 course', () => {
+  it('reads the part of the 12 landing courses, and the category of a Team1 course', () => {
     expect(courseDiscipline('avalanche-l1', 'avalanche-fundamentals')).toEqual({ label: 'Fundamentals', Icon: BookOpen, hue: null });
     expect(courseDiscipline('avalanche-l1', 'l1-native-tokenomics')).toEqual({ label: 'L1 Development', Icon: Layers, hue: 'emerald' });
     expect(courseDiscipline('avalanche-l1', 'native-token-bridge')).toEqual({ label: 'Interoperability', Icon: ArrowLeftRight, hue: 'purple' });
-    expect(courseDiscipline('blockchain', 'encrypted-erc')).toEqual({ label: 'Applications', Icon: AppWindow, hue: 'gold' });
+    expect(courseDiscipline('blockchain', 'x402-payment-infrastructure')).toEqual({ label: 'Applications', Icon: AppWindow, hue: 'gold' });
     expect(courseDiscipline('team1', 'team1-soft-skills')).toEqual({ label: 'Soft Skills', Icon: Lightbulb, hue: 'green' });
   });
 

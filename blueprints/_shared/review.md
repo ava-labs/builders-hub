@@ -33,9 +33,3 @@ Run this before every deploy, plus the `review` items in the blueprint's manifes
 
 - **approvals**: The frontend approves the exact amount, or uses EIP-2612 permit, rather than an unlimited allowance.
 - **refunds**: Refund and withdrawal paths exist, or the guide states they are out of scope.
-
-## eERC
-
-- **eerc-client**: Key derivation and proof generation run in the browser. The server never sees a decryption key.
-- **eerc-auditor**: An auditor public key is set before any private transfer.
-- **eerc-units**: Amounts use eERC's 2 decimals. Converter deposits refund the dust that does not fit.

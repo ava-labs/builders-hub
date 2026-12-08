@@ -43,14 +43,14 @@ describe('AcademySubNav', () => {
     ['/academy/avalanche-l1/l1-native-tokenomics/02-custom-tokens/02-custom-native-vs-erc20-native', 'L1 Development'],
     ['/academy/avalanche-l1/native-token-bridge', 'Interoperability'],
     ['/academy/avalanche-l1/access-restriction', 'VM Customization'],
-    ['/academy/blockchain/encrypted-erc', 'Applications'],
+    ['/academy/blockchain/x402-payment-infrastructure', 'Applications'],
   ])('marks the part of %s: %s', (pathname, part) => {
     const current = anchors(render(pathname)).filter((a) => a.includes('data-active="true"'));
     expect(current.map(label)).toEqual([part]);
     expect(current[0]).toContain('aria-current="true"');
   });
 
-  it('marks no part outside the 13 courses', () => {
+  it('marks no part outside the 12 courses', () => {
     expect(render('/academy/team1/team1-fundamentals')).not.toContain('data-active');
   });
 
@@ -169,7 +169,7 @@ describe('partMenu', () => {
         line: '22 lessons · 2 h',
       },
     ]);
-    expect(partMenu('applications').map((item) => item.title)).toEqual(['Intro to Solidity', 'x402 Payments', 'Encrypted ERC']);
+    expect(partMenu('applications').map((item) => item.title)).toEqual(['Intro to Solidity', 'x402 Payments']);
   });
 
   it('lists Blockchain Fundamentals first in Fundamentals', () => {

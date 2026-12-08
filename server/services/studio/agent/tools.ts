@@ -257,7 +257,7 @@ export function studioTools(userId: string, projectId: string) {
 
     load_skill: tool({
       description:
-        'Load a skill: testing (Foundry unit, fuzz, invariant and cross-chain tests), auditing (detectors, OWASP 2026 review, severity, production gate), frontend (the React app under frontend/: the @studio/react hooks, what an app may import, the end-user rules), design-system (the Builder Hub explorer look as builder-hub.css classes and page patterns) or eerc (Encrypted ERC screens with useEERC: private account, balance, deposit, send, withdraw, mint, as templates).',
+        'Load a skill: testing (Foundry unit, fuzz, invariant and cross-chain tests), auditing (detectors, OWASP 2026 review, severity, production gate), frontend (the React app under frontend/: the @studio/react hooks, what an app may import, the end-user rules) or design-system (the Builder Hub explorer look as builder-hub.css classes and page patterns).',
       inputSchema: z.object({ name: z.enum(SKILLS) }),
       execute: async ({ name }) => loadSkill(name),
     }),

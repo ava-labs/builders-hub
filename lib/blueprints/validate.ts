@@ -53,7 +53,7 @@ function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function validateRegistry(registry: Registry, repoRoot: string): BlueprintIssue[] {
+export function validateRegistry(registry: Registry): BlueprintIssue[] {
   const issues: BlueprintIssue[] = [];
   const report = (message: string) => issues.push({ blueprint: '_shared', message });
 
@@ -63,32 +63,6 @@ export function validateRegistry(registry: Registry, repoRoot: string): Blueprin
     }
   }
 
-  // The console reads eERC deployments from constants/; the registry must not drift from it.
-  const deploymentsFile = path.join(repoRoot, 'constants', 'eerc-deployments.json');
-  const deployments = JSON.parse(fs.readFileSync(deploymentsFile, 'utf8')).deployments ?? {};
-  for (const [key, network] of Object.entries(registry.networks)) {
-    if (!network.eerc || !network.evmChainId) continue;
-    const canonical = deployments[String(network.evmChainId)];
-    if (!canonical?.standalone || !canonical?.converter) {
-      report(`${key}: eerc has no matching entry in constants/eerc-deployments.json`);
-      continue;
-    }
-    const expected: Record<string, string | undefined> = {
-      standalone: canonical.standalone.encryptedERC,
-      converter: canonical.converter.encryptedERC,
-      registrar: canonical.standalone.registrar,
-      babyJubJubLibrary: canonical.standalone.babyJubJubLibrary,
-      ...Object.fromEntries(
-        Object.keys(network.eerc.verifiers).map((name) => [`verifiers.${name}`, canonical.standalone.verifiers?.[name]]),
-      ),
-    };
-    for (const [field, value] of Object.entries(expected)) {
-      const actual = lookupPath(network.eerc, field.split('.')).value;
-      if (typeof actual !== 'string' || actual.toLowerCase() !== value?.toLowerCase()) {
-        report(`${key}: eerc.${field} differs from constants/eerc-deployments.json`);
-      }
-    }
-  }
   return issues;
 }
 
@@ -288,7 +262,7 @@ export function validateAll(root = BLUEPRINTS_DIR, repoRoot = path.dirname(root)
     return [{ blueprint: '_shared', message: `networks.json: ${describe(error)}` }];
   }
 
-  const issues = validateRegistry(registry, repoRoot);
+  const issues = validateRegistry(registry);
   const ids = listBlueprintIds(root);
   const known = new Set(ids);
   for (const id of ids) {

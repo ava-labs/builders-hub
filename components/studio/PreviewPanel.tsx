@@ -166,7 +166,6 @@ export function PreviewPanel({ overview }: { overview: ProjectOverview }) {
     noWalletMessage: 'Connect a wallet from the Builder Hub header to use the preview.',
     onError: (message) => setFrameErrors((prev) => [...prev.slice(-4), message]),
     theme,
-    app: context,
   });
 
   const hasFrontend = overview.files.some((f) => f.path === REACT_ENTRY || f.path === PREVIEW_ENTRY);

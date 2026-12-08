@@ -37,28 +37,17 @@ const config = {
     'typescript',
     'twoslash',
     'shiki',
-    // snarkjs + its ffjavascript dep ship CLI files using `import.meta.url`
-    // that Turbopack's NftJsonAsset can't handle during build-time tracing.
-    // Marking them external keeps the package off NFT's static graph —
-    // at runtime, the client dynamically imports snarkjs in lib/eerc/proof.ts.
-    'snarkjs',
-    'ffjavascript',
-    'blake-hash',
   ],
   // Include tsconfig.json in serverless function bundles for twoslash
   outputFileTracingIncludes: {
     '/*': ['./tsconfig.json'],
-    // Studio reads blueprints, compiled ICM/eERC artifacts and the deps script from disk at run time.
+    // Studio reads blueprints, compiled ICM artifacts and the deps script from disk at run time.
     '/api/studio/**': [
       './blueprints/**/*',
       './contracts/icm-contracts/compiled/*.json',
-      './contracts/encrypted-erc/compiled/*.json',
       './scripts/blueprints/setup-test-deps.sh',
       // The exported Next.js app and the @studio/react hooks the preview compiles.
       './templates/studio-web/**/*',
-      // The eERC client an export copies when its app uses useEERC.
-      './lib/eerc/**/*.ts',
-      './types/eerc-modules.d.ts',
       // An export pins its dependencies to the versions in the repo's package.json.
       './package.json',
     ],
@@ -67,13 +56,11 @@ const config = {
       './blueprints/**/*',
       './templates/studio-web/lib/studio-react.ts',
       './contracts/icm-contracts/compiled/*.json',
-      './contracts/encrypted-erc/compiled/*.json',
     ],
     '/api/builder/**': [
       './blueprints/**/*',
       './templates/studio-web/lib/studio-react.ts',
       './contracts/icm-contracts/compiled/*.json',
-      './contracts/encrypted-erc/compiled/*.json',
     ],
   },
   transpilePackages: ["next-mdx-remote"],
@@ -1164,12 +1151,33 @@ const config = {
       },
       {
         source: "/academy/encrypted-erc",
-        destination: "/academy/blockchain/encrypted-erc",
+        destination: "/academy",
         permanent: true,
       },
       {
         source: "/academy/encrypted-erc/:path*",
-        destination: "/academy/blockchain/encrypted-erc/:path*",
+        destination: "/academy",
+        permanent: true,
+      },
+      // Encrypted ERC was removed; `:path*` also matches the bare url.
+      {
+        source: "/academy/blockchain/encrypted-erc/:path*",
+        destination: "/academy",
+        permanent: true,
+      },
+      {
+        source: "/academy/team1/team1-advanced-technical-member/08-encrypted-erc/:path*",
+        destination: "/academy/team1/team1-advanced-technical-member",
+        permanent: true,
+      },
+      {
+        source: "/console/encrypted-erc/:path*",
+        destination: "/console",
+        permanent: true,
+      },
+      {
+        source: "/integrations/encrypted-erc",
+        destination: "/integrations",
         permanent: true,
       },
       {

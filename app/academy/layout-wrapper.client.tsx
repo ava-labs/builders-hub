@@ -64,7 +64,7 @@ export function AcademyDocsLayoutWrapper({
                 // current part's courses, as the docs drawer lists a section's pages
                 // (app/docs/docs-layout-wrapper.tsx:111-112).
                 // The sidebar names no course: it starts with the course's welcome page, under the part sub-nav.
-                // Pages outside the 13 (the Team1 courses) keep fumadocs' default course dropdown.
+                // Pages outside the 12 (the Team1 courses) keep fumadocs' default course dropdown.
                 tabs: part
                     ? inDrawer
                         ? partMenu(part).map((item) => ({

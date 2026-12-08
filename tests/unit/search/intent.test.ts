@@ -82,10 +82,9 @@ describe('searchIntent', () => {
     // a tool named in full, among words about where to use it
     ['add a validator to my L1', ['/console/add-validator'], []],
     ['node setup for an L1', ['/console/layer-1/l1-node-setup', '/console/primary-network/node-setup'], []],
-    // "Deploy Your Own" (Encrypted ERC) is one word of these queries, not what they ask for
+    // "deploy" is one word of these queries, not what they ask for
     ['how do I deploy my own ERC20 token', [], []],
     ['deploy my own L1', [], []],
-    ['deploy an encrypted ERC', ['/console/encrypted-erc/deploy'], []],
     // the name is half of the query, which is just enough
     ['add validator fuji testnet', ['/console/add-validator'], []],
     // only the last word can be partial: "stak" is not being typed any more

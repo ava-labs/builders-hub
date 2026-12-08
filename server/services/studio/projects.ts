@@ -75,7 +75,9 @@ export async function createProject(userId: string, input: CreateProjectInput) {
 export async function updateProject(userId: string, projectId: string, input: UpdateProjectInput) {
   const project = await getOwnedProject(userId, projectId);
   if (input.networks) {
-    const registryAllowed = new Set(project.blueprint_ids.flatMap((id) => Object.values(loadBlueprint(id).manifest.networks).flatMap((n) => n.allowed)));
+    // A blueprint that left the catalog no longer bounds the networks; the ones that remain do.
+    const shipped = new Set(listBlueprintIds());
+    const registryAllowed = new Set(project.blueprint_ids.filter((id) => shipped.has(id)).flatMap((id) => Object.values(loadBlueprint(id).manifest.networks).flatMap((n) => n.allowed)));
     const bad = Object.values(input.networks).filter((n) => !registryAllowed.has(n));
     if (bad.length) throw new StudioError(400, `Not allowed by the project's blueprints: ${bad.join(", ")}`);
   }

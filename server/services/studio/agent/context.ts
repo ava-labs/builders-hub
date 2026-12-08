@@ -9,7 +9,7 @@ import type { StoredContract } from '../builds';
 import { BRIEF_PATH } from '../imports';
 import { projectOverview } from '../projects';
 
-export const SKILLS = ['testing', 'auditing', 'frontend', 'design-system', 'eerc'] as const;
+export const SKILLS = ['testing', 'auditing', 'frontend', 'design-system'] as const;
 export type SkillName = (typeof SKILLS)[number];
 
 export function loadSkill(name: SkillName): string {
@@ -30,7 +30,7 @@ const TOOLS_GUIDE = `## Studio tools
 - \`propose_custom_deployment\`: create a testnet plan for the project's own contracts when no blueprint fits, such as an imported project. The server checks every step against the latest build.
 - \`deployment_status\`: steps, addresses, explorer links and checks of a deployment.
 - \`promotion_status\`: the gates between a testnet deployment and production.
-- \`load_skill\`: the testing, auditing, frontend, design-system or eerc skill. Load it before writing tests, reviewing security or building a frontend; for a frontend, load both frontend and design-system, and eerc too when the project has an Encrypted ERC token. The builder runs the frontend in the Preview tab and verifies deployed contracts from the Contracts tab.
+- \`load_skill\`: the testing, auditing, frontend or design-system skill. Load it before writing tests, reviewing security or building a frontend; for a frontend, load both frontend and design-system. The builder runs the frontend in the Preview tab and verifies deployed contracts from the Contracts tab.
 - \`registry_lookup\`: one value from networks.json, for anything the blueprint context did not already resolve.
 
 You cannot acknowledge audit findings or start a promotion. Those are the builder's decisions, made in the Studio UI. When a finding is safe to accept, explain why in chat so they can acknowledge it with that reason.`;

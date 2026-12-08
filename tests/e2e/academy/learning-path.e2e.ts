@@ -160,7 +160,6 @@ test('a hover shows the path and dims the courses off it; leaving clears both', 
       'access-restriction',
       'intro-to-solidity',
       'x402-payment-infrastructure',
-      'encrypted-erc',
     ]);
   await expect(course(browser, 'interchain-messaging')).not.toHaveAttribute('data-dim');
 

@@ -125,7 +125,7 @@ function readTemplate(rel: string): string {
 const WAGMI_FOR_RAINBOWKIT = '^2.19.5';
 
 /** The versions this site itself runs, so the exported app uses a combination that is known to work together. */
-function packageJson(name: string, eerc = false): string {
+function packageJson(name: string): string {
   const repo = JSON.parse(
     fs.readFileSync(path.join(/* turbopackIgnore: true */ process.cwd(), 'package.json'), 'utf8'),
   ) as {
@@ -145,84 +145,13 @@ function packageJson(name: string, eerc = false): string {
     .replace('__TYPES_NODE__', v('@types/node'))
     .replace('__TYPES_REACT_DOM__', v('@types/react-dom'))
     .replace('__TYPES_REACT__', v('@types/react'))
-    .replace('__TYPESCRIPT__', v('typescript'))
-    .replace(/("dependencies": \{)/, (open) =>
-      eerc
-        ? `${open}\n${Object.entries(EERC_PACKAGES)
-            .map(([pkg, version]) => `    "${pkg}": "${version}",`)
-            .join('\n')}`
-        : open,
-    );
+    .replace('__TYPESCRIPT__', v('typescript'));
 }
 
-/** True when the app uses Encrypted ERC, so the export needs the eERC client and its dependencies. */
-export const usesEERC = (files: { content: string }[]) =>
-  files.some((f) => /\buseEERC\b|studio\.eerc\b/.test(f.content));
-
-/** The eERC client and what it imports, copied from this repository under the same paths (`@/*` maps to the app root). */
-const EERC_SOURCES = [
-  'lib/eerc/client.ts',
-  'lib/eerc/identity.ts',
-  'lib/eerc/identityValidation.ts',
-  'lib/eerc/balanceValidation.ts',
-  'lib/eerc/proof.ts',
-  'lib/eerc/register.ts',
-  'lib/eerc/types.ts',
-  'lib/eerc/operations/deposit.ts',
-  'lib/eerc/operations/transfer.ts',
-  'lib/eerc/operations/withdraw.ts',
-  'lib/eerc/operations/mint.ts',
-  'lib/eerc/crypto/index.ts',
-  'lib/eerc/crypto/babyjub.ts',
-  'lib/eerc/crypto/constants.ts',
-  'lib/eerc/crypto/ff.ts',
-  'lib/eerc/crypto/key.ts',
-  'lib/eerc/crypto/scalar.ts',
-  'lib/eerc/crypto/poseidon/poseidon.ts',
-  'lib/eerc/crypto/poseidon/constants.ts',
-  'types/eerc-modules.d.ts',
-];
-const EERC_ARTIFACTS = [
-  'contracts/encrypted-erc/compiled/EncryptedERC.json',
-  'contracts/encrypted-erc/compiled/Registrar.json',
-];
-/** The versions this site proves with; the client was written and tested against them. */
-const EERC_PACKAGES: Record<string, string> = {
-  'blake-hash': '^2.0.0',
-  buffer: '^6.0.3',
-  'js-sha256': '^0.11.1',
-  'poseidon-lite': '^0.3.0',
-  snarkjs: '^0.7.5',
-};
-
-const EERC_STUB = `import type { StudioConfig } from './studio-types';
-
-// This app doesn't use Encrypted ERC; Builder Hub Studio adds the eERC client when an app calls useEERC.
-export function createEERC(_: { provider: unknown; contracts: StudioConfig['contracts']; chains: StudioConfig['chains'] }) {
-  return async (): Promise<never> => {
-    throw new Error('This app was exported without Encrypted ERC support.');
-  };
-}
-`;
-
-const readRepo = (rel: string) => fs.readFileSync(path.join(/* turbopackIgnore: true */ process.cwd(), rel), 'utf8');
-
-/** studio-eerc.ts, the eERC client when the app uses it, and the tsconfig and package.json that go with them. */
-function eercFiles(eerc: boolean): { path: string; data: string }[] {
-  if (!eerc) return [{ path: 'lib/studio-eerc.ts', data: EERC_STUB }];
-  return [
-    { path: 'lib/studio-eerc.ts', data: readTemplate('lib/studio-eerc.ts') },
-    ...EERC_SOURCES.map((rel) => ({ path: rel, data: readRepo(rel) })),
-    // Only the ABIs: the app calls these contracts, it never deploys them.
-    ...EERC_ARTIFACTS.map((rel) => ({ path: rel, data: JSON.stringify({ abi: JSON.parse(readRepo(rel)).abi }) })),
-  ];
-}
-
-function tsconfig(eerc: boolean): string {
+function tsconfig(): string {
   const config = JSON.parse(readTemplate('tsconfig.json.tpl')) as {
     compilerOptions: { paths: Record<string, string[]> };
   };
-  if (eerc) config.compilerOptions.paths['@/*'] = ['./*'];
   return `${JSON.stringify(config, null, 2)}\n`;
 }
 
@@ -301,13 +230,11 @@ export default function Page() {
 }
 `;
 
-  const eerc = usesEERC(input.files);
   return [
     ...REACT_STATIC_FILES.map((rel) => ({ path: rel, data: readTemplate(rel) })),
     ...Object.entries(RENAMED_FILES).map(([from, to]) => ({ path: to, data: readTemplate(from) })),
-    { path: 'tsconfig.json', data: tsconfig(eerc) },
-    ...eercFiles(eerc),
-    { path: 'package.json', data: packageJson(input.name, eerc) },
+    { path: 'tsconfig.json', data: tsconfig() },
+    { path: 'package.json', data: packageJson(input.name) },
     { path: 'app/layout.tsx', data: layout },
     { path: 'app/page.tsx', data: page },
     { path: 'lib/studio.config.ts', data: configModule(input) },
@@ -340,13 +267,11 @@ export function webAppFiles(input: WebAppInput): { path: string; data: string }[
   const module = (name: string, value: unknown, type: string) =>
     `export const ${name}${type ? `: ${type}` : ''} = ${JSON.stringify(value, null, 2)};\n`;
 
-  const eerc = usesEERC(input.files);
   return [
     ...STATIC_FILES.map((rel) => ({ path: rel, data: readTemplate(rel) })),
     ...Object.entries(RENAMED_FILES).map(([from, to]) => ({ path: to, data: readTemplate(from) })),
-    { path: 'tsconfig.json', data: tsconfig(eerc) },
-    ...eercFiles(eerc),
-    { path: 'package.json', data: packageJson(input.name, eerc) },
+    { path: 'tsconfig.json', data: tsconfig() },
+    { path: 'package.json', data: packageJson(input.name) },
     { path: 'lib/studio.config.ts', data: configModule(input) },
     {
       path: 'lib/app-content.ts',

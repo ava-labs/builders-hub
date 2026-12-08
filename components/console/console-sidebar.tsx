@@ -30,8 +30,6 @@ import {
   LayoutDashboard,
   LayoutGrid,
   Workflow,
-  Lock,
-  BookOpen,
   Search,
   Star,
   X,
@@ -285,27 +283,6 @@ const data = {
           title: 'ICTT Setup',
           url: '/console/ictt/setup',
           icon: Workflow,
-        },
-      ],
-    },
-    // Encrypted ERC — slim to two entries: Overview (the in-page hub with
-    // bubble nav for register / deposit / transfer / withdraw / balance /
-    // auditor) and Deploy Your Own (the wizard for custom L1s). The full
-    // sub-tool catalog lives in /console/toolbox under "Encrypted ERC".
-    {
-      id: 'encrypted-erc',
-      title: 'Encrypted ERC',
-      icon: Lock,
-      items: [
-        {
-          title: 'Overview',
-          url: '/console/encrypted-erc/overview',
-          icon: BookOpen,
-        },
-        {
-          title: 'Deploy Your Own',
-          url: '/console/encrypted-erc/deploy',
-          icon: Rocket,
         },
       ],
     },
@@ -685,8 +662,7 @@ export function ConsoleSidebar({ ...props }: ConsoleSidebarProps) {
   // Flatten all searchable items, tracking their category path. The sidebar
   // surfaces a curated subset; the toolbox grid is the source of truth for
   // every console tool. Merge both so search results stay complete even when
-  // an item isn't pinned to the sidebar (e.g. encrypted-erc sub-tools after
-  // the group was slimmed to Overview + Deploy).
+  // an item isn't pinned to the sidebar.
   const allNavItems = React.useMemo(() => {
     const items: SearchableNavItem[] = [];
     const seenUrls = new Set<string>();

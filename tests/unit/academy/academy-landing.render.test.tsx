@@ -84,7 +84,7 @@ describe('the hero', () => {
   it('prints the line and the programme facts', async () => {
     const html = await page({});
     expect(html).toContain('>Guided courses, from blockchain fundamentals to launching your own L1.</p>');
-    expect(html).toContain('>13 courses · 377 lessons · 26 hours</span>');
+    expect(html).toContain('>12 courses · 365 lessons · 23 hours</span>');
   });
 
   it('shows the start button in the tree and stages views only, since J carries its own', async () => {
@@ -169,7 +169,7 @@ describe('the Team1 line', () => {
     for (const view of ['tree', 'stages']) {
       const html = await page({ view }, ['team1-member']);
       expect(html.match(TEAM1), view).toHaveLength(1);
-      const facts = html.indexOf('13 courses · 377 lessons · 26 hours');
+      const facts = html.indexOf('12 courses · 365 lessons · 23 hours');
       const link = html.indexOf('href="/academy/team1"');
       // The row is the div that holds the facts. The link sits in it, after the facts: from the row's opening tag to
       // the link no div opens or closes, and the row's closing tag comes after the link.

@@ -89,7 +89,7 @@ No other packages: no UI kits, no router, no state libraries, no TypeScript. Kee
 ## `@studio/react`
 
 ```jsx
-import { useWallet, useRead, useWrite, useContract, useTokens, useTokenBalances, useEERC, explainError } from '@studio/react';
+import { useWallet, useRead, useWrite, useContract, useTokens, useTokenBalances, explainError } from '@studio/react';
 import { formatUnits, parseUnits } from 'viem';
 ```
 
@@ -101,7 +101,6 @@ import { formatUnits, parseUnits } from 'viem';
 | `useWrite('Name', 'fn')` | `{ write(args, { value }), status, hash, receipt, error, explorerUrl, busy, reset }`. `write` connects the wallet, switches to the contract's chain, sends, and follows the transaction. `status` is `idle`, `wallet`, `pending`, `confirmed` or `failed`. |
 | `useTokens(chainId)` | The known tokens on a chain: `[{ address, symbol, name, decimals, logoURI }]`. Use it for token pickers and labels. |
 | `useTokenBalances(chainId, { refresh })` | `{ balances, error, loading, refetch }` for the connected wallet: `[{ symbol, decimals, balance, formatted }]`. `formatted` is ready to show. |
-| `useEERC('Name', { token })` | A private (Encrypted ERC) token: `{ status, balance, register(), unlock(), refresh(), deposit(amount), transfer(to, amount), withdraw(amount), mint(to, amount), isRegistered(addr), busy, stage, stageText, error, lastTx }`. Load the `eerc` skill before using it; it has the screens to start from. |
 | `explainError(e)` | An error in words: a rejected request, a contract's own revert reason, or the wallet's message. |
 
 Rules for using them:
@@ -112,7 +111,7 @@ Rules for using them:
 - **Units.** Amounts are `bigint` in base units. Use `parseUnits(text, decimals)` going in and `formatUnits(value, decimals)` coming out, with `decimals` read from the token (`useRead('Token', 'decimals')`). Payable values are in the chain's native coin. Never show raw wei.
 - **ERC-20 spends** are two writes: `useWrite('USDC', 'approve')` for exactly the amount, then the action. Check `useRead('USDC', 'allowance', [address, spender], { enabled: isConnected })` and skip the approval when it already covers the amount.
 - **Events and lists** (recent tips, activity): if the contract has a view that lists (`latest(0, 20)`), use it with `useRead`. Otherwise read events with viem from the same client: `import { publicClientFor } from '@studio/react'` then `publicClientFor(chainId).getLogs({ address, event, fromBlock })`, limited to the last few hundred blocks.
-- **Everything happens in the app.** The app is the product: never link users to Builder Hub, its console or its tools (`build.avax.network/console/...`, "use the eERC console", "open the faucet in Builder Hub") to finish something the app is for. Registering a private account, depositing, sending, withdrawing, minting and reading a private balance are screens in this app, built with `useEERC`. Links out are only for reading more (an explorer link for a transaction, docs).
+- **Everything happens in the app.** The app is the product: never link users to Builder Hub, its console or its tools (`build.avax.network/console/...`, "open the faucet in Builder Hub") to finish something the app is for. Links out are only for reading more (an explorer link for a transaction, docs).
 - **Safety.** React escapes text, so render chain data and user input as children, never with `dangerouslySetInnerHTML`. No private keys, seed phrases or secrets anywhere.
 - **Other chains than the contract's** (for example a bridge showing a balance on two chains): `useTokenBalances(otherChainId)` and `publicClientFor(otherChainId)` work for any chain Studio knows, meaning chains your contracts are deployed to and registry chains.
 

@@ -152,7 +152,7 @@ async function getDefiStats(): Promise<{
   return { tvlUsd: num(tvl), stablesUsd: num(stables), dexVolume30dUsd: num(dex) };
 }
 
-// The Academy's own line ("13 courses · 377 lessons · 26 hours"), built the
+// The Academy's own line ("12 courses · 365 lessons · 23 hours"), built the
 // way the Academy landing builds it, so the two pages never disagree.
 function academyLine(): string | null {
   try {
