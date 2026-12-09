@@ -37,6 +37,8 @@ exclude = [
   # Placeholders in examples
   '^https?://nodeipaddress',
   '[<{]',
+  # lychee matches the parsed URL, where a brace in the path is percent-encoded: {{ becomes %7B%7B
+  '%7B%7B',
   '^https?://(www\.)?example\.(com|org)',
   # Archived snapshots are immutable and the archive refuses bursts
   '^https://web\.archive\.org/',

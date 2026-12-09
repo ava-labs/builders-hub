@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickReleaseVersion } from '@/scripts/pick-release-version.mjs';
+import { compareVersions, pickReleaseVersion } from '@/scripts/pick-release-version.mjs';
 
 type Release = { tag_name: string; prerelease?: boolean; draft?: boolean };
 
@@ -55,5 +55,16 @@ describe('pickReleaseVersion on mainnet', () => {
 
   it('returns null when no release qualifies', () => {
     expect(pickReleaseVersion([pre('v1.16.0-fuji')], { isFuji: false })).toBeNull();
+  });
+});
+
+describe('compareVersions', () => {
+  it('orders a -fuji tag below its release', () => {
+    expect(compareVersions('v1.16.0-fuji', 'v1.16.0')).toBeLessThan(0);
+    expect(compareVersions('v1.16.0-fuji', 'v1.15.4')).toBeGreaterThan(0);
+  });
+
+  it('rejects a release candidate', () => {
+    expect(() => compareVersions('v1.15.4-rc.0', 'v1.15.4')).toThrow('Not a release version');
   });
 });

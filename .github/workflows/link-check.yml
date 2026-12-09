@@ -78,11 +78,14 @@ jobs:
         run: yarn install --frozen-lockfile
 
       - name: Sync remote docs
+        id: sync
         run: npx tsx ./utils/remote-content.mts
 
       # The synced docs are gitignored, so --no-ignore is needed to check them. No --cache: each night checks every
-      # link again, so a result from the night before cannot hide a new dead link.
+      # link again, so a result from the night before cannot hide a new dead link. A sync that left a page out fails
+      # the job, and lychee still checks the pages that did sync.
       - name: Lychee
+        if: ${{ success() || steps.sync.outcome == 'failure' }}
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --config lychee.toml --no-ignore 'content/**/*.md' 'content/**/*.mdx'

@@ -1,3 +1,4 @@
+import type { ReleaseInfo } from '../../../lib/docs/release';
 import { replaceRelativeLinks } from '../shared.mts';
 
 export type TransformFunction = (content: string, meta: TransformMeta) => string;
@@ -7,6 +8,7 @@ export interface TransformMeta {
   description:string;
   sourceBaseUrl: string;
   editUrl?: string;
+  release?: ReleaseInfo;
 }
 
 // Every remote page gets its Mermaid blocks converted. The charts are held out while the transforms run, so no
@@ -23,13 +25,27 @@ export function createParser(transforms: TransformFunction[]): (content: string,
   };
 }
 
+// The release block of a pinned page (lib/docs/release.ts). A JSON string is a valid YAML double-quoted scalar.
+function releaseFrontmatter({ product, version, network, other }: ReleaseInfo): string {
+  const lines = [
+    'release:',
+    `  product: ${JSON.stringify(product)}`,
+    `  version: ${JSON.stringify(version)}`,
+    `  network: ${JSON.stringify(network)}`,
+    ...(other
+      ? ['  other:', `    url: ${JSON.stringify(other.url)}`, `    version: ${JSON.stringify(other.version)}`]
+      : []),
+  ];
+  return `${lines.join('\n')}\n`;
+}
+
 // Transformation Fns
 export const addFrontmatter: TransformFunction = (content, meta) => {
   const frontmatter = `---
 title: "${meta.title.replace(/"/g, '\\"')}"
 description: "${meta.description.replace(/"/g, '\\"')}"
 edit_url: ${meta.editUrl || ''}
----
+${meta.release ? releaseFrontmatter(meta.release) : ''}---
 
 `;
   return frontmatter + content.replace(/^---[\s\S]*?---/, '').trim();

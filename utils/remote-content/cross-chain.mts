@@ -1,25 +1,11 @@
 import { FileConfig } from './shared.mts';
 
 /**
- * Cross-chain related content configurations
- * Includes Avalanche Warp Messaging, ICM Contracts, Teleporter, and ICTT
+ * Cross-chain content on the main branch of icm-services: ICM Contracts, Teleporter, and ICTT.
+ * The Avalanche Warp Messaging and relayer pages follow the avalanchego and relayer releases (scripts/pinned-docs.mjs).
  */
 export function getCrossChainConfigs(): FileConfig[] {
   return [
-    {
-      sourceUrl: "https://raw.githubusercontent.com/ava-labs/avalanchego/master/vms/platformvm/warp/README.md",
-      outputPath: "content/docs/cross-chain/avalanche-warp-messaging/deep-dive.mdx",
-      title: "Deep Dive into ICM",
-      description: "Learn about Avalanche Warp Messaging, a cross-Avalanche L1 communication protocol on Avalanche.",
-      contentUrl: "https://github.com/ava-labs/avalanchego/tree/master/vms/platformvm/warp/",
-    },
-    {
-      sourceUrl: "https://raw.githubusercontent.com/ava-labs/icm-services/refs/heads/main/relayer/README.md",
-      outputPath: "content/docs/cross-chain/avalanche-warp-messaging/run-relayer.mdx",
-      title: "Run a Relayer",
-      description: "Reference relayer implementation for cross-chain Avalanche Interchain Message delivery.",
-      contentUrl: "https://github.com/ava-labs/icm-services/blob/main/relayer/",
-    },
     {
       sourceUrl: "https://raw.githubusercontent.com/ava-labs/icm-services/refs/heads/main/icm-contracts/avalanche/teleporter/README.md",
       outputPath: "content/docs/cross-chain/icm-contracts/overview.mdx",
@@ -47,13 +33,6 @@ export function getCrossChainConfigs(): FileConfig[] {
       title: "Upgradeability",
       description: "The TeleporterMessenger contract is non-upgradable. However, there could still be new versions of TeleporterMessenger contracts needed to be deployed in the future.",
       contentUrl: "https://github.com/ava-labs/icm-services/blob/main/icm-contracts/avalanche/teleporter/registry/",
-    },
-    {
-      sourceUrl: "https://raw.githubusercontent.com/ava-labs/avalanchego/master/vms/evm/imp/cchain/warp/README.md",
-      outputPath: "content/docs/cross-chain/avalanche-warp-messaging/evm-integration.mdx",
-      title: "Integration with EVM",
-      description: "Avalanche Warp Messaging provides a basic primitive for signing and verifying messages between Avalanche L1s.",
-      contentUrl: "https://github.com/ava-labs/avalanchego/blob/master/vms/evm/imp/cchain/warp/",
     },
     {
       sourceUrl: "https://raw.githubusercontent.com/ava-labs/icm-services/refs/heads/main/icm-contracts/avalanche/ictt/README.md",

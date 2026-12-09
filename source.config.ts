@@ -8,6 +8,7 @@ import {
   type DefaultMDXOptions,
 } from 'fumadocs-mdx/config';
 import { remarkPlugins } from './lib/mdx-remark-plugins';
+import { releaseSchema } from './lib/docs/release';
 import rehypeKatex from 'rehype-katex';
 import { z } from 'zod';
 import { rehypeCodeDefaultOptions } from 'fumadocs-core/mdx-plugins';
@@ -65,22 +66,34 @@ const mdxOptions = {
   rehypePlugins: (v) => [rehypeKatex, ...v],
 } satisfies DefaultMDXOptions;
 
-export const { docs, meta } = defineDocs({
-  docs: {
-    async: true,
-    schema: frontmatterSchema.extend({
-      index: z.boolean().default(false),
-      edit_url: z.string().optional(),
-    }),
-    postprocess: {
-      includeProcessedMarkdown: !isDevelopment,
-    },
+// The docs pages and their Fuji copies share these, so a copy renders with the same page body as its Mainnet page.
+const docsPages = {
+  // A literal: as a plain boolean, the generated .source types lose the async page data (load, getText).
+  async: true as const,
+  schema: frontmatterSchema.extend({
+    index: z.boolean().default(false),
+    edit_url: z.string().optional(),
+    release: releaseSchema.optional(),
+  }),
+  postprocess: {
+    includeProcessedMarkdown: !isDevelopment,
   },
-  meta: {
-    schema: metaSchema.extend({
-      description: z.string().optional(),
-    }),
-  },
+};
+
+const docsMeta = {
+  schema: metaSchema.extend({
+    description: z.string().optional(),
+  }),
+};
+
+export const { docs, meta } = defineDocs({ docs: docsPages, meta: docsMeta });
+
+// The Fuji copies of pinned pages, written by utils/remote-content/pinned.mts while the Fuji pin differs from Mainnet.
+// Only lib/source.ts reads this collection, so search, llms.txt and the MCP server never see the copies.
+export const { docs: fujiDocs, meta: fujiMeta } = defineDocs({
+  dir: 'content/docs-fuji',
+  docs: docsPages,
+  meta: docsMeta,
 });
 
 export const course = defineCollections({
