@@ -16,16 +16,22 @@ const VERSIONS = {
 const RAW = 'https://raw.githubusercontent.com/ava-labs/avalanchego/v1.15.4';
 
 let dir: string;
+let cwd: string;
 let warn: MockInstance;
 
+// The sync writes the Fuji copies under content/docs-fuji in the working folder and clears that folder first, so each
+// test works in its own temp folder and never touches the repo's copies.
 beforeEach(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'pinned-docs-'));
+  cwd = process.cwd();
+  process.chdir(dir);
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 
 afterEach(() => {
+  process.chdir(cwd);
   rmSync(dir, { recursive: true, force: true });
   vi.restoreAllMocks();
 });
@@ -126,6 +132,80 @@ describe('processPinnedDocs', () => {
       '[shared options](https://github.com/ava-labs/avalanchego/blob/v1.15.4/vms/evm/imp/vmconfig/config.md)',
     );
     expect(existsSync(later.outputPath)).toBe(true);
+  });
+});
+
+describe('the fuji copies', () => {
+  const FUJI_WINDOW = { ...VERSIONS, testnet: { ...VERSIONS.testnet, 'avaplatform/avalanchego': 'v1.16.0-fuji' } };
+  const FUJI_RAW = 'https://raw.githubusercontent.com/ava-labs/avalanchego/v1.16.0-fuji';
+  // Copies mirror content/docs, so these pages live under content/docs in the test's temp folder.
+  const MAINNET_PAGE = 'content/docs/rpcs/admin/index.mdx';
+  const FUJI_COPY = 'content/docs-fuji/rpcs/admin/index.mdx';
+  const doc = (): PinnedDoc => ({ ...fixture('admin'), outputPath: MAINNET_PAGE });
+
+  // A written page's frontmatter, and its release block as the docs schema reads it.
+  const frontmatterOf = (file: string) => {
+    const [, frontmatter] = /^---\r?\n(.+?)\r?\n---\r?\n/s.exec(readFileSync(file, 'utf8'))!;
+    return load(frontmatter) as Record<string, unknown>;
+  };
+  const releaseOf = (file: string) => releaseSchema.parse(frontmatterOf(file).release);
+  const filesUnder = (folder: string) => (existsSync(folder) ? readdirSync(folder, { recursive: true }) : []);
+
+  it('writes fuji copies only while the pins differ', async () => {
+    const urls: string[] = [];
+    const fetchText = async (url: string) => {
+      urls.push(url);
+      return '# Admin RPC\n\nThe admin API.\n';
+    };
+    expect(await processPinnedDocs(FUJI_WINDOW, { docs: [doc()], fetchText })).toEqual({ leftOut: [], withoutEmbed: [] });
+    expect(urls).toEqual([`${RAW}/api/admin/service.md`, `${FUJI_RAW}/api/admin/service.md`]);
+    expect(releaseOf(MAINNET_PAGE)).toEqual({
+      product: 'AvalancheGo',
+      version: 'v1.15.4',
+      network: 'mainnet',
+      other: { url: '/docs/fuji/rpcs/admin', version: 'v1.16.0-fuji' },
+    });
+    expect(releaseOf(FUJI_COPY)).toEqual({
+      product: 'AvalancheGo',
+      version: 'v1.16.0-fuji',
+      network: 'fuji',
+      other: { url: '/docs/rpcs/admin', version: 'v1.15.4' },
+    });
+    expect(readFileSync(FUJI_COPY, 'utf8')).toContain(
+      'edit_url: https://github.com/ava-labs/avalanchego/blob/v1.16.0-fuji/api/admin/service.md',
+    );
+
+    // Once the pins are equal again, the copy goes and the Mainnet page no longer links to it.
+    expect(await processPinnedDocs(VERSIONS, { docs: [doc()], fetchText })).toEqual({ leftOut: [], withoutEmbed: [] });
+    expect(filesUnder('content/docs-fuji')).toEqual([]);
+    expect(releaseOf(MAINNET_PAGE)).toEqual({ product: 'AvalancheGo', version: 'v1.15.4', network: 'mainnet' });
+  });
+
+  // While the pins differ, the note's "Mainnet and Fuji" would be false, so a page without its copy shows no release.
+  it('no switch when the fuji copy fails', async () => {
+    const run = await processPinnedDocs(FUJI_WINDOW, {
+      docs: [doc()],
+      fetchText: async (url) => (url.startsWith(FUJI_RAW) ? null : '# Admin RPC\n'),
+    });
+    expect(frontmatterOf(MAINNET_PAGE)).toMatchObject({ title: 'admin RPC' });
+    expect(frontmatterOf(MAINNET_PAGE)).not.toHaveProperty('release');
+    expect(existsSync(FUJI_COPY)).toBe(false);
+    // A copy that does not fetch is left out like any page, so the nightly run reports it.
+    expect(run).toEqual({
+      leftOut: [{ outputPath: FUJI_COPY, sourceUrl: `${FUJI_RAW}/api/admin/service.md` }],
+      withoutEmbed: [],
+    });
+  });
+
+  it('no switch on a fuji copy whose mainnet page fails', async () => {
+    const run = await processPinnedDocs(FUJI_WINDOW, {
+      docs: [doc()],
+      fetchText: async (url) => (url.startsWith(RAW) ? null : '# Admin RPC\n'),
+    });
+    expect(frontmatterOf(FUJI_COPY)).toMatchObject({ title: 'admin RPC' });
+    expect(frontmatterOf(FUJI_COPY)).not.toHaveProperty('release');
+    expect(existsSync(MAINNET_PAGE)).toBe(false);
+    expect(run.leftOut).toEqual([{ outputPath: MAINNET_PAGE, sourceUrl: `${RAW}/api/admin/service.md` }]);
   });
 });
 

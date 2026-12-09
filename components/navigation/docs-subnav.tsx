@@ -10,6 +10,7 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { toMainDocsPath } from "@/lib/docs/fuji-route";
 import {
   documentationOptions,
   apiReferenceOptions,
@@ -71,7 +72,7 @@ export function DocsSubNav() {
     >
       <div className="flex h-12 items-center gap-1 lg:gap-2 overflow-x-auto relative pl-8 pr-4 md:pl-16 md:pr-4 justify-start">
         {tabs.map((tab) => {
-          const isActive = tab.pathMatch(pathname);
+          const isActive = tab.pathMatch(toMainDocsPath(pathname));
           const hasItems = tab.items && tab.items.length > 0;
 
           // Only show chevron if has items AND NOT mobile

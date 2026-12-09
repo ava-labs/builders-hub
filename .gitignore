@@ -278,6 +278,9 @@ content/docs/rpcs/other/proposervm-api.mdx
 content/docs/rpcs/other/subnet-evm-api.mdx
 content/docs/rpcs/x-chain/api.mdx
 
+# Fuji copies of pinned docs, written by utils/remote-content/pinned.mts
+content/docs-fuji/
+
 # Generated P-Chain RPC API documentation (auto-generated from OpenAPI)
 content/docs/rpcs/p-chain/**/*.mdx
 content/docs/rpcs/p-chain/**/meta.json

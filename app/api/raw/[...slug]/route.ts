@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { documentation, academy, integration, blog } from '@/lib/source';
+import { documentation, academy, integration, blog, fujiDocumentation } from '@/lib/source';
 import { getLLMText } from '@/lib/llm-utils';
 import { getToken } from 'next-auth/jwt';
 import { hasTeam1AcademyAccess } from '@/lib/auth/roles';
@@ -64,7 +64,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: 'Invalid content type' }, { status: 400 });
   }
 
-  const page = restPath.length > 0 ? entry.source.getPage(restPath) : undefined;
+  // A Fuji copy (/docs/fuji/<path>.md, from its page actions) lives in its own collection. Only its page is served
+  // here: the section index below lists the main docs alone.
+  const isFujiCopy = contentType === 'docs' && restPath[0] === 'fuji';
+  const page = isFujiCopy
+    ? fujiDocumentation.getPage(restPath.slice(1))
+    : restPath.length > 0
+      ? entry.source.getPage(restPath)
+      : undefined;
 
   // Team1 Academy: every raw markdown request ends here (`/api/raw`, a `.md`
   // URL, markdown negotiation), and for a signed-out `.md` request this is
