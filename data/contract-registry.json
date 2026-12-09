@@ -46,10 +46,10 @@
     },
     {
       "address": "0x7bfd7192e76d950832c77bb412aae841049d8d9b",
-      "name": "TransparentUpgradeableProxy (LB)",
+      "name": "LaunchpegFactory",
       "protocol": "Trader Joe",
-      "category": "dex",
-      "type": "router"
+      "category": "nft",
+      "type": "factory"
     },
     {
       "address": "0x6e77932a92582f504ff6c4bdbcef7da6c198aeef",
@@ -399,7 +399,7 @@
       "address": "0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be",
       "name": "sAVAX",
       "protocol": "Benqi",
-      "category": "lending",
+      "category": "yield",
       "type": "token",
       "family": "savax",
       "role": "lst",
@@ -551,10 +551,10 @@
     },
     {
       "address": "0x0cf605484a512d3f3435fed77ab5ddc0525daf5f",
-      "name": "Yield Yak Router",
+      "name": "MasterYak",
       "protocol": "Yield Yak",
       "category": "yield",
-      "type": "router"
+      "type": "staking"
     },
     {
       "address": "0x59414b3089ce2af0010e7523dea7e2b35d776ec7",
@@ -564,18 +564,11 @@
       "type": "token"
     },
     {
-      "address": "0xc63a7d9c22e5ab8c3f8ec958f7bc7f91b2494c17",
-      "name": "YY Staking",
-      "protocol": "Yield Yak",
-      "category": "yield",
-      "type": "staking"
-    },
-    {
       "address": "0x66357dcace80431aee0a7507e2e361b7e2402370",
-      "name": "Platypus Router",
+      "name": "Platypus Main USD Pool (deprecated)",
       "protocol": "Platypus",
       "category": "dex",
-      "type": "router"
+      "type": "pool"
     },
     {
       "address": "0x22d4002028f537599be9f666d1c4fa138522f9c8",
@@ -586,17 +579,10 @@
     },
     {
       "address": "0xb8e567fc23c39c94a1f6359509d7b43d1fbed824",
-      "name": "Platypus Main Pool",
+      "name": "Platypus Alt Pool FRAX",
       "protocol": "Platypus",
       "category": "dex",
       "type": "pool"
-    },
-    {
-      "address": "0xc007f27b752a6e0d9746e77ec52c20b92c6b5a5c",
-      "name": "Platypus MasterPlatypus",
-      "protocol": "Platypus",
-      "category": "dex",
-      "type": "staking"
     },
     {
       "address": "0xdef171fe48cf0115b1d80b88dc8eab59176fee57",
@@ -627,14 +613,7 @@
       "type": "router"
     },
     {
-      "address": "0xa669e7a0d4b3e4fa48af2de86bd4cd7126be4e13",
-      "name": "Odos Router V2",
-      "protocol": "Odos",
-      "category": "dex",
-      "type": "router"
-    },
-    {
-      "address": "0xb32c0a3fb2c4c2be40f7e2c7f8d5b4ef2d9c8d2f",
+      "address": "0xeed3c159f3a96ab8d41c8b9ca49ee1e5071a7cdd",
       "name": "Dexalot MainnetRFQ",
       "protocol": "Dexalot",
       "category": "dex",
@@ -664,7 +643,7 @@
       "version": "v2"
     },
     {
-      "address": "0x4c5e62f95b6686ffef2d6753e05a47fa0dc7bdc7",
+      "address": "0x0711b6026068f736bae6b213031fce978d48e026",
       "name": "SushiSwap BentoBox",
       "protocol": "SushiSwap",
       "category": "dex",
@@ -678,7 +657,7 @@
       "type": "pool"
     },
     {
-      "address": "0x0994206dfe8de6ec6920ff4d779b0d950605fb53",
+      "address": "0x0dcded3545d565ba3b19e683431381007245d983",
       "name": "Curve Router",
       "protocol": "Curve",
       "category": "dex",
@@ -923,16 +902,16 @@
       "type": "vault"
     },
     {
-      "address": "0x8eb8a3b98659cce290402893d0123abb75e3ab28",
+      "address": "0xeb1bb70123b2f43419d070d7fde5618971cc2f8f",
       "name": "Avalanche Bridge",
       "protocol": "Avalanche Bridge",
       "category": "bridge",
-      "type": "router"
+      "type": "other"
     },
     {
       "address": "0x152b9d0fdc40c096757f570a51e494bd4b943e50",
       "name": "BTC.b Token",
-      "protocol": "Bitcoin Bridge",
+      "protocol": "Lombard",
       "category": "bridge",
       "type": "token"
     },
@@ -960,14 +939,14 @@
     {
       "address": "0xc7198437980c041c805a1edcba50c1ce5db95118",
       "name": "USDT.e",
-      "protocol": "Tether",
+      "protocol": "Avalanche Bridge",
       "category": "token",
       "type": "token"
     },
     {
       "address": "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664",
       "name": "USDC.e",
-      "protocol": "Circle",
+      "protocol": "Avalanche Bridge",
       "category": "token",
       "type": "token"
     },
@@ -1067,14 +1046,14 @@
       "name": "UpTop Contract",
       "protocol": "UpTop",
       "category": "nft",
-      "type": "other"
+      "type": "token"
     },
     {
       "address": "0x076a53abaa556073a8be7135c5a29d4b70e504a5",
       "name": "UpTop Contract",
       "protocol": "UpTop",
       "category": "nft",
-      "type": "other"
+      "type": "token"
     },
     {
       "address": "0x24de8771bc5ddb3362db529fc3358f2df3a0e346",
@@ -1147,28 +1126,28 @@
     },
     {
       "address": "0x5f0aef33a03bf0028fc46dddd4a86ee3d29e2972",
-      "name": "Avant Contract",
+      "name": "avBTCx Requests Manager V1",
       "protocol": "Avant",
       "category": "yield",
       "type": "other"
     },
     {
       "address": "0x58c32c34fd4ae48a7d45ec4b3c940b41d676cc04",
-      "name": "Avant Contract",
+      "name": "avBTC AvantMintingV2",
       "protocol": "Avant",
       "category": "yield",
       "type": "other"
     },
     {
       "address": "0x4c129d3aa27272211d151ca39a0a01e4c16fc887",
-      "name": "Avant Contract",
+      "name": "avUSDx Requests Manager V1",
       "protocol": "Avant",
       "category": "yield",
       "type": "other"
     },
     {
       "address": "0xcb43139e90f019624e3b76c56fb05394b162a49c",
-      "name": "Avant Contract",
+      "name": "avUSD AvantMintingV2",
       "protocol": "Avant",
       "category": "yield",
       "type": "other"
@@ -1228,17 +1207,17 @@
     },
     {
       "address": "0x11fbe9e637c4a3deca3453f2925aaaa18e16963e",
-      "name": "Banza Contract",
+      "name": "Drops (DROPS) V1",
       "protocol": "Banza",
-      "category": "infrastructure",
-      "type": "other"
+      "category": "token",
+      "type": "token"
     },
     {
       "address": "0xae0bfb23ddf753949fe00cd93a1bde45769dc7e9",
-      "name": "Banza Contract",
+      "name": "Drops (DROPS) V2",
       "protocol": "Banza",
-      "category": "infrastructure",
-      "type": "other"
+      "category": "token",
+      "type": "token"
     },
     {
       "address": "0x1128f23d0bc0a8396e9fbc3c0c68f5ea228b8256",
@@ -1332,14 +1311,14 @@
     {
       "address": "0x18ae1a33044b9b4ccc85dc44da8bb03b86f06600",
       "name": "MCT XenProxy",
-      "protocol": "XEN Crypto",
+      "protocol": "MCT",
       "category": "token",
       "type": "other"
     },
     {
       "address": "0x9ec1c3dcf667f2035fb4cd2eb42a1566fd54d2b7",
       "name": "CoinTool XEN Batch Minter",
-      "protocol": "XEN Crypto",
+      "protocol": "CoinTool",
       "category": "token",
       "type": "other"
     },
@@ -1353,7 +1332,7 @@
     {
       "address": "0x0000000000771a79d0fc7f3b7fe270eb4498f20b",
       "name": "MCT MctXenft",
-      "protocol": "XEN Crypto",
+      "protocol": "MCT",
       "category": "token",
       "type": "other"
     },
@@ -1366,7 +1345,7 @@
     },
     {
       "address": "0x26dd09be22676a6905c27ea8fac7c7eee59c893f",
-      "name": "MINING V2",
+      "name": "MINING (BMED project pool)",
       "protocol": "MoveQuest",
       "category": "gaming",
       "type": "other"
@@ -1394,10 +1373,10 @@
     },
     {
       "address": "0xe6e554b14892d5cf91df9ce9cd7fe936d2194441",
-      "name": "Liquidity Manager Bot",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
-      "type": "other"
+      "name": "MEV Bot (0x2d75 deployer, Blackhole CL LP manager)",
+      "protocol": "MEV Bot (0x2d75 deployer)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0x0d05a7d3448512b78fa8a9e46c4872c88c4a0d05",
@@ -1461,7 +1440,7 @@
     },
     {
       "address": "0x07d25044cbe0524c0617267d6bfaf2fa6a0a0efe",
-      "name": "Selini Capital MEV Bot V6 (active)",
+      "name": "Selini Capital MEV Bot V6 (retired)",
       "protocol": "Selini Capital",
       "category": "mev",
       "type": "bot"
@@ -1484,42 +1463,40 @@
     },
     {
       "address": "0x5d6d9811919598981367ac45134f9586d4f04bff",
-      "name": "PumpSpace Pool",
+      "name": "PumpSpace Router (multi-hop)",
       "protocol": "PumpSpace",
       "category": "dex",
-      "type": "pool"
+      "type": "router"
     },
     {
       "address": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
-      "name": "MEV Bot (SafeProxy arb)",
-      "protocol": "MEV Bot (SafeProxy arb)",
+      "name": "MEV Bot (OwnedProxy arb, Safe 0xe296)",
+      "protocol": "MEV Bot (0xe296 Safe operator)",
       "category": "mev",
       "type": "other",
       "subcategory": "arbitrage"
     },
     {
       "address": "0x42104e66a93da581dd06ebd434ff1c47176ff2d7",
-      "name": "MEV Bot (JIT liquidity)",
-      "protocol": "MEV Bot (JIT liquidity) (0x42104e)",
+      "name": "MEV Bot (0x2d75 Blackhole CL LP manager, 0x4210)",
+      "protocol": "MEV Bot (0x2d75 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x5b05e50f8d2942cbc7f89dd5b07cc2fa610caf9d",
-      "name": "MEV Bot (Coinbase funded #1)",
-      "protocol": "MEV Bot (Coinbase funded #1)",
-      "category": "mev",
-      "type": "other",
-      "subcategory": "arbitrage"
+      "name": "Gas Burner (hash loop)",
+      "protocol": "Gas Burner (0x71f8 deployer)",
+      "category": "other",
+      "type": "other"
     },
     {
       "address": "0xf163ca4c6931141ee115db0b192ed6c37d491714",
-      "name": "MEV Bot (Coinbase funded #2)",
-      "protocol": "MEV Bot (Coinbase funded #2)",
-      "category": "mev",
-      "type": "other",
-      "subcategory": "heavy-arb"
+      "name": "Gas Burner (INVALID opcode)",
+      "protocol": "Gas Burner (0x25b395 deployer)",
+      "category": "other",
+      "type": "other"
     },
     {
       "address": "0x0b4478e810d48b5882d4019d435a2f864bab4f39",
@@ -1530,10 +1507,11 @@
     },
     {
       "address": "0xd0175063773f80910c87c4a69663a00e622b0745",
-      "name": "ALM Vault (Liquidity Manager)",
-      "protocol": "Pharaoh",
-      "category": "dex",
-      "type": "vault"
+      "name": "MEV Bot (multi-DEX CL LP manager, 0xb39c)",
+      "protocol": "MEV Bot (0xb39c deployer)",
+      "category": "mev",
+      "type": "other",
+      "subcategory": "market-maker"
     },
     {
       "address": "0x88de50b233052e4fb783d4f6db78cc34fea3e9fc",
@@ -1544,9 +1522,9 @@
     },
     {
       "address": "0x8ab13fda47bf057205ca1299acebff26a07cec56",
-      "name": "CapyVault Proxy",
-      "protocol": "CapyVault",
-      "category": "gaming",
+      "name": "MEV Bot (Blackhole CL LP manager)",
+      "protocol": "MEV Bot (0x6665 deployer)",
+      "category": "mev",
       "type": "other"
     },
     {
@@ -1554,14 +1532,14 @@
       "name": "Valinor Lender",
       "protocol": "Valinor OatFi",
       "category": "rwa",
-      "type": "vault"
+      "type": "other"
     },
     {
       "address": "0x7a75539cd0647625217ef93302855ddeb02f7093",
       "name": "Avalanche Foundation Lender",
       "protocol": "Valinor OatFi",
       "category": "rwa",
-      "type": "vault"
+      "type": "other"
     },
     {
       "address": "0x3611b82c7b13e72b26eb0e9be0613bee7a45ac7c",
@@ -1572,10 +1550,10 @@
     },
     {
       "address": "0xd4e8db2e3e4fa8dff01244d89d5b593b0a03f74b",
-      "name": "DPPOneShotSwap",
-      "protocol": "DODO",
-      "category": "dex",
-      "type": "pool"
+      "name": "MEV Bot (DODO DPP swap loop)",
+      "protocol": "MEV Bot (0x252fdd)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0x0000000000001ff3684f28c67538d4d072c22734",
@@ -1608,7 +1586,7 @@
     {
       "address": "0x8adfb0d24cdb09c6eb6b001a41820ece98831b91",
       "name": "DexRouter",
-      "protocol": "DexRouter",
+      "protocol": "OKX DEX",
       "category": "dex",
       "type": "router"
     },
@@ -1652,26 +1630,26 @@
     {
       "address": "0x10604ec3d66bd86db80d1782d4df3396902f67f3",
       "name": "MEV Bot (0x2d75 deployer #1)",
-      "protocol": "MEV Bot (0x2d75 deployer #1)",
+      "protocol": "MEV Bot (0x2d75 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0xf7a9af4b028448a78aefc589aaa41d1728dc7421",
       "name": "MEV Bot (0x2d75 deployer #2)",
-      "protocol": "MEV Bot (0x2d75 deployer #2)",
+      "protocol": "MEV Bot (0x2d75 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "arbitrage"
+      "subcategory": "market-maker"
     },
     {
       "address": "0xc0bbe7e1ea440600cadcbee83640bb60b8f985fb",
       "name": "MEV Bot (0x2d75 deployer #3)",
-      "protocol": "MEV Bot (0x2d75 deployer #3)",
+      "protocol": "MEV Bot (0x2d75 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x04e1dee021cd12bba022a72806441b43d8212fec",
@@ -1698,36 +1676,36 @@
     },
     {
       "address": "0x964bd4f472882d0d4120a4b3c859e43ffb459291",
-      "name": "MEV Bot (CAPY holder)",
-      "protocol": "MEV Bot (CAPY holder)",
+      "name": "MEV Bot (Blackhole CL LP manager, 0xeae9)",
+      "protocol": "MEV Bot (0xeae9 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "arbitrage"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x5862cfede966e4f34fc42026214ebeddb0298b00",
-      "name": "CL Position Manager",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
-      "type": "controller"
+      "name": "MEV Bot (Blackhole CL LP manager, WAVAX/USDC)",
+      "protocol": "MEV Bot (0x97a6d2)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0xff29b2a3fdea7528e3015e7673736a8fb0e2a777",
-      "name": "Core Proxy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "name": "DuelContract (1v1 wager game)",
+      "protocol": "Unknown (deployer 0xeefdea)",
+      "category": "gaming",
       "type": "other"
     },
     {
       "address": "0x84a6df8cf36799ad5d46f466a7d24798dee3c116",
-      "name": "Core Proxy (Voter/Gauge)",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
-      "type": "controller"
+      "name": "MEV Bot (Blackhole CL LP manager, WAVAX/BLACK)",
+      "protocol": "MEV Bot (0x666521)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0x3ade52f9779c07471f4b6d5997444c3c2124c1c0",
-      "name": "GaugeV2 Deposit",
+      "name": "GaugeCL (WAVAX/USDC)",
       "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "staking"
@@ -1735,16 +1713,16 @@
     {
       "address": "0x5122f5154df20e5f29df53e633ce1ac5b6623558",
       "name": "BlackholeLoanV2",
-      "protocol": "Blackhole DEX",
+      "protocol": "40 Acres",
       "category": "lending",
       "type": "pool"
     },
     {
       "address": "0xb5e5a51e176f91e089185885d6f36382bd47bb12",
-      "name": "Blackhole Contract",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
-      "type": "other"
+      "name": "MEV Bot (Blackhole CL LP manager, WAVAX/USDC)",
+      "protocol": "MEV Bot (0x9b39e1)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0xabfc48e8bed7b26762745f3139555f320119709d",
@@ -1755,10 +1733,10 @@
     },
     {
       "address": "0x6eb07c70a96fa912ba34a3c3fa9382b799808876",
-      "name": "Blackhole Contract",
+      "name": "GaugeCL (BTC.b/USDC)",
       "protocol": "Blackhole DEX",
       "category": "dex",
-      "type": "other"
+      "type": "staking"
     },
     {
       "address": "0x25723828ed32916e24b662ec481c8444232613ab",
@@ -1776,17 +1754,17 @@
     },
     {
       "address": "0x59aa177312ff6bdf39c8af6f46dae217bf76cbf6",
-      "name": "GaugeManager v1.0.2",
+      "name": "GaugeManager",
       "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "controller"
     },
     {
       "address": "0x367a1b456a4d25d83f1a6c1855b0217c473fe3a8",
-      "name": "Blackhole Proxy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
-      "type": "other"
+      "name": "MEV Bot (hedged CL LP manager)",
+      "protocol": "MEV Bot (0xb04557)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0x7c7bd86baf240db3dbcc3f7a22b35c5baa83ba28",
@@ -1797,10 +1775,10 @@
     },
     {
       "address": "0xe81e61cbc5ab6184f33cde9d9ff54411b1fd0899",
-      "name": "OKX Swap Bot",
-      "protocol": "OKX DEX",
-      "category": "dex",
-      "type": "router"
+      "name": "MEV Bot (OKX/PumpSpace arb)",
+      "protocol": "MEV Bot (0x77ebe6)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0x8f550e53dfe96c055d5bdb267c21f268fcaf63b2",
@@ -1834,7 +1812,7 @@
       "address": "0x1a1ec25dc08e98e5e93f1104b5e5cdd298707d31",
       "name": "MetaMask Swap Router",
       "protocol": "MetaMask Swaps",
-      "category": "infrastructure",
+      "category": "dex",
       "type": "router"
     },
     {
@@ -1846,17 +1824,17 @@
     },
     {
       "address": "0x00f8a3b9395b4b02d12ee26536046c3c52459674",
-      "name": "AquaSpace Pool/Vault",
+      "name": "AquaSpace bUSDT Vault",
       "protocol": "AquaSpace",
-      "category": "dex",
-      "type": "pool"
+      "category": "yield",
+      "type": "vault"
     },
     {
       "address": "0xadcae606ada101d6c20b6df57954eef00f370a8e",
-      "name": "AquaSpace Pool/Vault",
+      "name": "AquaSpace bUSDC Vault",
       "protocol": "AquaSpace",
-      "category": "dex",
-      "type": "pool"
+      "category": "yield",
+      "type": "vault"
     },
     {
       "address": "0xb32d01e1a7cc2220fcf4c354f7c83cf1c309b7bc",
@@ -1868,16 +1846,16 @@
     {
       "address": "0x822f7cb652beff262ec5ae9f4203dd066e3174cd",
       "name": "FestivalGreetings (FGRT)",
-      "protocol": "FestivalGreetings",
+      "protocol": "Festify",
       "category": "nft",
       "type": "token"
     },
     {
       "address": "0x246c186f20b8a9b7847ff2c66b32405cac6b52fd",
-      "name": "Blackhole Proxy (BLACK holder)",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
-      "type": "other"
+      "name": "MEV Bot (0xb04557 trader)",
+      "protocol": "MEV Bot (0xb04557)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0x5926b1979f6603f8675a15392417835133f1697c",
@@ -1927,7 +1905,7 @@
     },
     {
       "address": "0x3bc36a0ea51b95597174bce8b05025d1a5c0df9e",
-      "name": "Yield Yak: Black (YRT)",
+      "name": "Yield Yak: Blackhole LAMBO-AVAX (YRT)",
       "protocol": "Yield Yak",
       "category": "yield",
       "type": "vault"
@@ -1985,11 +1963,10 @@
     },
     {
       "address": "0x31775b7cf5e046cb47c3d5336ce3f3e34066a96b",
-      "name": "MEV Bot (batch executor)",
-      "protocol": "MEV Bot (batch executor)",
-      "category": "mev",
-      "type": "other",
-      "subcategory": "executor"
+      "name": "SuperIntentRouter",
+      "protocol": "SuperIntent",
+      "category": "yield",
+      "type": "router"
     },
     {
       "address": "0x62f9016c97ef9255c8ba16dda7f531656015daea",
@@ -2056,11 +2033,11 @@
     },
     {
       "address": "0x337cdbcc3c5756e75bfe0326deb067a901bdd1ca",
-      "name": "MEV Bot (JIT liquidity)",
-      "protocol": "MEV Bot (JIT liquidity) (0x337cdb)",
+      "name": "MEV Bot (CL LP manager, 0xdc0a)",
+      "protocol": "MEV Bot (0xdc0a deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x38aa1b1c65531fde294d2ada1af94c9d3fb30e54",
@@ -2147,65 +2124,65 @@
     },
     {
       "address": "0x181870d61c0e5a6985c873485de8297426f4aed4",
-      "name": "MEV Bot (JIT liquidity #1)",
-      "protocol": "MEV Bot (JIT liquidity #1)",
+      "name": "MEV Bot (0x2d75 Blackhole CL LP manager, 0x1818)",
+      "protocol": "MEV Bot (0x2d75 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x9ad4c21765e3b18930227a97481fb30293486f3a",
-      "name": "MEV Bot (template A #1)",
-      "protocol": "MEV Bot (template A #1)",
+      "name": "MEV Bot (Blackhole CL LP manager, 0xf277)",
+      "protocol": "MEV Bot (0xf277 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0xcf03a2eeda67d775ebc2fcd799d67ed01cd80599",
-      "name": "MEV Bot (template A #2)",
-      "protocol": "MEV Bot (template A #2)",
+      "name": "MEV Bot (Blackhole CL LP manager, 0xfb49)",
+      "protocol": "MEV Bot (0xfb49 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x4f7b47d5998bd53f63786ffb6e42becda7eec4ab",
-      "name": "MEV Bot (template A #3)",
-      "protocol": "MEV Bot (template A #3)",
+      "name": "MEV Bot (Blackhole CL LP manager, 0x5ee7)",
+      "protocol": "MEV Bot (0x5ee7 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x87f7129ab8cd0f5d438bfe31a7f5eb097e73acf2",
-      "name": "MEV Bot (template A #4)",
-      "protocol": "MEV Bot (template A #4)",
+      "name": "MEV Bot (Blackhole CL LP manager, 0xf8f5)",
+      "protocol": "MEV Bot (0xf8f5 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x12f62e3cee07524fd3368c1d63b5d61f227d2b78",
-      "name": "JIT Liquidity Bot (Pharaoh)",
-      "protocol": "JIT Liquidity Bot (Pharaoh)",
+      "name": "MEV Bot (Blackhole CL LP manager, 0x6c1f)",
+      "protocol": "MEV Bot (0x6c1f deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0xe7c679e7488bb8a3ac0e7eeb511cee3f580bf1e1",
-      "name": "MEV Bot (JIT liquidity #2)",
-      "protocol": "MEV Bot (JIT liquidity #2)",
+      "name": "MEV Bot (0x2d75 Blackhole CL LP manager, 0xe7c6)",
+      "protocol": "MEV Bot (0x2d75 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0x40ac2e93d1257196a418fce7d6edacde65aaf2ba",
-      "name": "EntryPoint",
-      "protocol": "ERC-4337",
-      "category": "infrastructure",
+      "name": "40 Acres EntryPoint",
+      "protocol": "40 Acres",
+      "category": "lending",
       "type": "other"
     },
     {
@@ -2260,113 +2237,113 @@
     {
       "address": "0x19d860b389260f3ff31ca77b1c91c92f2236429b",
       "name": "GaugeCL",
-      "protocol": "Pharaoh",
+      "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "staking"
     },
     {
       "address": "0xe384f4bd5a482f301d9caf0038a06625a81296c5",
       "name": "GaugeCL",
-      "protocol": "Pharaoh",
+      "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "staking"
     },
     {
       "address": "0x014d8de7fa79320c1750c4702b7830c3987f8b51",
       "name": "GaugeCL",
-      "protocol": "Pharaoh",
+      "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "staking"
     },
     {
       "address": "0x5b5f9c34409ff4b5af47a4373c8dc5a49866a20f",
       "name": "GaugeCL",
-      "protocol": "Pharaoh",
+      "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "staking"
     },
     {
       "address": "0xe5214c3ccb4b7a832601ec108096b7e0d6787771",
       "name": "GaugeCL",
-      "protocol": "Pharaoh",
+      "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "staking"
     },
     {
       "address": "0x033562d55e6229ac3e37de8fe4d5df178f268e0b",
       "name": "GaugeCL",
-      "protocol": "Pharaoh",
+      "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "staking"
     },
     {
       "address": "0x060a9038133745d281934f82ae0f4bd92a065af1",
       "name": "GaugeCL",
-      "protocol": "Pharaoh",
+      "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "staking"
     },
     {
       "address": "0x1d67c7729135583f2ee11fd34c7921a8ae500e6f",
       "name": "VotingEscrowSplitHelper",
-      "protocol": "Pharaoh",
+      "protocol": "Blackhole DEX",
       "category": "dex",
       "type": "other"
     },
     {
       "address": "0xe3c3d89b47f32c0c442cb3c8dae053ecec484cde",
       "name": "BlackholeStrategy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "protocol": "Yield Yak",
+      "category": "yield",
       "type": "vault"
     },
     {
       "address": "0xa0b7996b22b37c5bbffcaaf56e60dc4e9df2b7eb",
       "name": "BlackholeStrategy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "protocol": "Yield Yak",
+      "category": "yield",
       "type": "vault"
     },
     {
       "address": "0x5f75b397c63efa31302aa7fa155ddec4f1253437",
       "name": "BlackholeStrategy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "protocol": "Yield Yak",
+      "category": "yield",
       "type": "vault"
     },
     {
       "address": "0x7ff774af8c9bf8cf43a0d92e6a052f17e5f604db",
       "name": "BlackholeStrategy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "protocol": "Yield Yak",
+      "category": "yield",
       "type": "vault"
     },
     {
       "address": "0x1188bcefbfd37e4f5b775d3add2101cfa00ebf4a",
       "name": "BlackholeStrategy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "protocol": "Yield Yak",
+      "category": "yield",
       "type": "vault"
     },
     {
       "address": "0x1b0d20acf582ab9b1063c71dc8eb8d1573ddaf34",
       "name": "BlackholeStrategy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "protocol": "Yield Yak",
+      "category": "yield",
       "type": "vault"
     },
     {
       "address": "0xedb267c865dcaf4c84dc9797d87841c7994c56c3",
       "name": "BlackholeStrategy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "protocol": "Yield Yak",
+      "category": "yield",
       "type": "vault"
     },
     {
       "address": "0xa369fa24c4fff56b92d729aa024d728f05cf76a8",
       "name": "BlackholeStrategy",
-      "protocol": "Blackhole DEX",
-      "category": "dex",
+      "protocol": "Yield Yak",
+      "category": "yield",
       "type": "vault"
     },
     {
@@ -2381,7 +2358,7 @@
       "name": "SubaccountGelatoRelayRouter",
       "protocol": "GMX",
       "category": "derivatives",
-      "type": "controller"
+      "type": "router"
     },
     {
       "address": "0xad7f00b4080bacffaae7f44d67560c818d8e5468",
@@ -2402,14 +2379,14 @@
       "name": "DPPAdvancedAdmin",
       "protocol": "DODO",
       "category": "dex",
-      "type": "pool"
+      "type": "controller"
     },
     {
       "address": "0x7b3ef1b432b016d9a0ba354fa01672f91ca27ba4",
       "name": "DPPAdvancedAdmin",
       "protocol": "DODO",
       "category": "dex",
-      "type": "pool"
+      "type": "controller"
     },
     {
       "address": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
@@ -2427,9 +2404,9 @@
     },
     {
       "address": "0x9e82583414771b593a1d730c94f828d23f922f81",
-      "name": "RiskOracle",
-      "protocol": "Aave",
-      "category": "lending",
+      "name": "USDT0 PoR Risk Oracle",
+      "protocol": "Chaos Labs",
+      "category": "infrastructure",
       "type": "other"
     },
     {
@@ -2450,7 +2427,7 @@
       "address": "0xc4729e56b831d74bbc18797e0e17a295fa77488c",
       "name": "YakRouter",
       "protocol": "Yield Yak",
-      "category": "yield",
+      "category": "dex",
       "type": "router"
     },
     {
@@ -2483,10 +2460,10 @@
     },
     {
       "address": "0xe9f3c2da88b75ba4ac7cbe2da884b911ee200784",
-      "name": "Unknown (OKX DEX deployer)",
-      "protocol": "OKX DEX",
-      "category": "dex",
-      "type": "other"
+      "name": "MEV Bot (PumpSpace bUSDC/bUSDT arb)",
+      "protocol": "MEV Bot (0x77ebe6)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0xe30d0c8532721551a51a9fec7fb233759964d9e3",
@@ -2533,7 +2510,7 @@
     },
     {
       "address": "0x64963852966aa7ff2258434f361ec933bf0eaf03",
-      "name": "Unknown (Pharaoh deployer)",
+      "name": "AutomatedFeeNotifier",
       "protocol": "Pharaoh",
       "category": "dex",
       "type": "other"
@@ -2554,24 +2531,24 @@
     },
     {
       "address": "0xa05405b6340a7f43dc5835351bfc4f5b1f028359",
-      "name": "Unknown (ERC-4337 deployer)",
-      "protocol": "ERC-4337",
-      "category": "infrastructure",
+      "name": "Orbs TWAP Taker (Blackhole)",
+      "protocol": "Orbs",
+      "category": "dex",
       "type": "other"
     },
     {
       "address": "0xcbcd511ccf92da77245c4ae936e574b630ff0001",
-      "name": "Unknown (ERC-4337 deployer)",
-      "protocol": "ERC-4337",
-      "category": "infrastructure",
-      "type": "other"
+      "name": "FireFlyRouter V3",
+      "protocol": "Firefly",
+      "category": "bridge",
+      "type": "router"
     },
     {
       "address": "0x159cfd38deac6bb7b95abff3aa42063651c3c6f9",
-      "name": "Unknown (Chikn deployer)",
+      "name": "Roostr Roost (stake, feed EGG, claim FERT)",
       "protocol": "Chikn",
       "category": "gaming",
-      "type": "other"
+      "type": "staking"
     },
     {
       "address": "0xddc03487658954ee4dbaf16015d423bc29c68f52",
@@ -2607,37 +2584,36 @@
     },
     {
       "address": "0x723a11d37743eeaa2029974ea7c0a030f150867d",
-      "name": "MEV Bot (deployer 0x25b395)",
-      "protocol": "MEV Bot (deployer 0x25b395)",
-      "category": "mev",
-      "type": "other",
-      "subcategory": "arbitrage"
+      "name": "Gas Burner (hash loop)",
+      "protocol": "Gas Burner (0x25b395 deployer)",
+      "category": "other",
+      "type": "other"
     },
     {
       "address": "0xde9d7290959b6060860b983b32f2d65b2701ebc2",
-      "name": "SwapHelper",
-      "protocol": "Infrastructure",
-      "category": "infrastructure",
-      "type": "other"
-    },
-    {
-      "address": "0x6c70f11a949ca1241ed77048067d60bbb935e379",
-      "name": "MassTokenTransferOptimized",
-      "protocol": "Infrastructure",
-      "category": "infrastructure",
-      "type": "other"
-    },
-    {
-      "address": "0xf38709cfd3f89734c231dd8e59ff1d44cacddee8",
-      "name": "SettlementRouter",
-      "protocol": "Infrastructure",
+      "name": "Arena SwapHelper",
+      "protocol": "Arena",
       "category": "dex",
       "type": "router"
     },
     {
+      "address": "0x6c70f11a949ca1241ed77048067d60bbb935e379",
+      "name": "Address Poisoning Batch Transfer (MassTokenTransferOptimized)",
+      "protocol": "Address Poisoning (0x0618f7 deployer)",
+      "category": "other",
+      "type": "bot"
+    },
+    {
+      "address": "0xf38709cfd3f89734c231dd8e59ff1d44cacddee8",
+      "name": "SettlementRouter",
+      "protocol": "Teneo Protocol",
+      "category": "infrastructure",
+      "type": "router"
+    },
+    {
       "address": "0xa8baad3115a133b101ef935cb2e198fd04f1c659",
-      "name": "DestinationBridge",
-      "protocol": "Infrastructure",
+      "name": "Warp DestinationBridge (NXPC, Henesys L1)",
+      "protocol": "MapleStory Universe",
       "category": "bridge",
       "type": "router"
     },
@@ -2650,31 +2626,31 @@
     },
     {
       "address": "0x5e0e90e268bc247cc850c789a0db0d5c7621fb59",
-      "name": "ERC20BridgeToken",
-      "protocol": "Avalanche Bridge",
+      "name": "NXPC",
+      "protocol": "MapleStory Universe",
       "category": "bridge",
       "type": "token"
     },
     {
       "address": "0x29106d08382d3c73bf477a94333c61db1142e1b6",
       "name": "MetaBridge",
-      "protocol": "Infrastructure",
+      "protocol": "MetaMask Bridge",
       "category": "bridge",
       "type": "router"
     },
     {
       "address": "0x9da8b48441583a2b93e2ef8213aad0ec0b392c69",
       "name": "FlashLoanRouter",
-      "protocol": "Infrastructure",
-      "category": "lending",
+      "protocol": "CoW Protocol",
+      "category": "dex",
       "type": "router"
     },
     {
       "address": "0x34768891c11032d6fcc4afbec34b408e6a24442f",
-      "name": "TradingVault",
-      "protocol": "Infrastructure",
-      "category": "derivatives",
-      "type": "vault"
+      "name": "TradingVault (private trading bot)",
+      "protocol": "MEV Bot (0x9444eb deployer)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0x5485a0751a249225d3ba2f6f296551507e22547f",
@@ -2706,8 +2682,8 @@
     },
     {
       "address": "0x757121c9a8259c4d6b6956c283355b2902a6baa2",
-      "name": "Router",
-      "protocol": "Infrastructure",
+      "name": "Pangolin Aggregator Router",
+      "protocol": "Pangolin",
       "category": "dex",
       "type": "router"
     },
@@ -2734,11 +2710,10 @@
     },
     {
       "address": "0xc40da05d24e09a2906fbea2147e6a670aa659939",
-      "name": "MEV Bot (MexV2 trader fleet)",
-      "protocol": "MEV Bot (0x00aa deployer)",
-      "category": "mev",
-      "type": "other",
-      "subcategory": "high-frequency"
+      "name": "MexV2 Order Executor (0x00aa deployer)",
+      "protocol": "MexV2 (0x00aa deployer)",
+      "category": "dex",
+      "type": "router"
     },
     {
       "address": "0x76e3bc265307c8dd654bcac3c001f66f3ddb6583",
@@ -2863,7 +2838,7 @@
       "address": "0x09c1e991870cbc01009a4b49397a4f2a127d3784",
       "name": "sAVAX RewardTimeLock",
       "protocol": "Benqi",
-      "category": "lending",
+      "category": "yield",
       "type": "rewards"
     },
     {
@@ -2945,7 +2920,7 @@
     },
     {
       "address": "0x936385b7aaaf73e089360c571f11e3d39561372f",
-      "name": "Collateral Factory V2 (Coordinator 0xefa4)",
+      "name": "Collateral Factory V2 (Coordinator 0x32b7)",
       "protocol": "Rain",
       "category": "infrastructure",
       "type": "factory"
@@ -3004,8 +2979,8 @@
       "address": "0x03f1a18519abedbef210fa44e13b71fec01b8dfa",
       "name": "AvaxHelper",
       "protocol": "Arena",
-      "category": "token",
-      "type": "other"
+      "category": "dex",
+      "type": "router"
     },
     {
       "address": "0x12d0d71342071effb0e77a408f23ed985026ad94",
@@ -3068,14 +3043,14 @@
       "name": "BarebonesManagerWithMerkleVerification",
       "protocol": "Yield Yak",
       "category": "yield",
-      "type": "vault"
+      "type": "controller"
     },
     {
       "address": "0xac4c6e212a361c968f1725b4d055b47e63f80b75",
       "name": "RedSnwapper",
       "protocol": "SushiSwap",
       "category": "dex",
-      "type": "other"
+      "type": "router"
     },
     {
       "address": "0x3e603c14af37ebdad31709c4f848fc6ad5bec715",
@@ -3126,9 +3101,9 @@
     },
     {
       "address": "0x233c5370ccfb3cd7409d9a3fb98ab94de94cb4cd",
-      "name": "MetaWallet",
-      "protocol": "MetaWallet",
-      "category": "infrastructure",
+      "name": "HOT Bridge Treasury (MetaWallet)",
+      "protocol": "HOT Bridge",
+      "category": "bridge",
       "type": "other"
     },
     {
@@ -3219,16 +3194,16 @@
     },
     {
       "address": "0x7caf521af2969d8cab7b399b68dd7e7c037fc3ff",
-      "name": "Submissions",
-      "protocol": "POPA",
-      "category": "infrastructure",
+      "name": "VAD Miner (PoPA Submissions)",
+      "protocol": "MoveQuest",
+      "category": "gaming",
       "type": "other"
     },
     {
       "address": "0x191adfd519058bf928c925851ab55df7d4d3eab6",
-      "name": "Mining",
-      "protocol": "POPA",
-      "category": "infrastructure",
+      "name": "MINING (stable BMED pool)",
+      "protocol": "MoveQuest",
+      "category": "gaming",
       "type": "other"
     },
     {
@@ -3248,16 +3223,16 @@
     {
       "address": "0x4ec53317186098956956ae9a7092853e218390e2",
       "name": "PumpSpecialRouter",
-      "protocol": "Arena",
+      "protocol": "PumpSpace",
       "category": "dex",
       "type": "router"
     },
     {
       "address": "0xa3a50041beb7ce541fe11c6f0a438b522302e500",
-      "name": "Arena Contract",
-      "protocol": "Arena",
-      "category": "token",
-      "type": "other"
+      "name": "Arena launchpad trading router (unverified)",
+      "protocol": "Unknown (deployer 0x19595b)",
+      "category": "dex",
+      "type": "router"
     },
     {
       "address": "0xf16784dcaf838a3e16bef7711a62d12413c39bd1",
@@ -3305,68 +3280,28 @@
     },
     {
       "address": "0x7773721134c27a33a2c30e02e6b0130900000000",
-      "name": "Uniswap V4 Hook #A",
-      "protocol": "Uniswap",
-      "category": "dex",
-      "type": "pool"
-    },
-    {
-      "address": "0x777e0fc6d730cc42b853dc66e9fa1d8700000000",
-      "name": "Uniswap V4 Hook #B",
-      "protocol": "Uniswap",
-      "category": "dex",
-      "type": "pool"
-    },
-    {
-      "address": "0x04ce218ead72401702dd5f3e56cedb7d2d477777",
-      "name": "Bridge Proxy",
-      "protocol": "Cross-Chain Bridge",
-      "category": "bridge",
+      "name": "MEV Bot (deployer 0xa34ec9) #2",
+      "protocol": "MEV Bot (deployer 0xa34ec9)",
+      "category": "mev",
       "type": "other"
     },
     {
-      "address": "0x8031f70dace67b3c3be210e1b1e3bcf43bc69c5b",
-      "name": "MEV Bot (high-volume arb)",
-      "protocol": "MEV Bot (high-volume arb)",
+      "address": "0x777e0fc6d730cc42b853dc66e9fa1d8700000000",
+      "name": "MEV Bot (deployer 0xa34ec9) #3",
+      "protocol": "MEV Bot (deployer 0xa34ec9)",
       "category": "mev",
-      "type": "other",
-      "subcategory": "arbitrage"
+      "type": "other"
     },
     {
-      "address": "0x6da68bcc6174a889aa7b75740b89536fa5d92dff",
-      "name": "MEV Bot (multi-DEX arb #2)",
-      "protocol": "MEV Bot (multi-DEX arb #2)",
+      "address": "0x04ce218ead72401702dd5f3e56cedb7d2d477777",
+      "name": "Token Sweeper (0x45b4 bot fleet)",
+      "protocol": "MEV Bot (0x45b4 deployer)",
       "category": "mev",
-      "type": "other",
-      "subcategory": "arbitrage"
-    },
-    {
-      "address": "0xe494bca453ff53ade5c135127a40658e59e45b3f",
-      "name": "MEV Bot (sandwich)",
-      "protocol": "MEV Bot (sandwich)",
-      "category": "mev",
-      "type": "other",
-      "subcategory": "sandwich"
-    },
-    {
-      "address": "0xe61f4b0c2f09ae0c6e65b49e0c1e695d96197283",
-      "name": "MEV Bot (backrunner)",
-      "protocol": "MEV Bot (backrunner)",
-      "category": "mev",
-      "type": "other",
-      "subcategory": "backrunner"
-    },
-    {
-      "address": "0x2743ea9beb0f4b8d721cd0faa44f8e46e1e9a81a",
-      "name": "MEV Bot (JIT liquidity)",
-      "protocol": "MEV Bot (JIT liquidity) (0x2743ea)",
-      "category": "mev",
-      "type": "other",
-      "subcategory": "jit"
+      "type": "other"
     },
     {
       "address": "0x80318c852ee7fbde52ce439dec3ae022ba39a536",
-      "name": "Selini Capital MEV Bot V7 (active)",
+      "name": "Selini Capital MEV Bot V7 (retired)",
       "protocol": "Selini Capital",
       "category": "mev",
       "type": "bot"
@@ -3381,27 +3316,27 @@
     },
     {
       "address": "0x70556849f4cfa8c8f0de36faa4b301223df40536",
-      "name": "Yield Strategy Bot (Multi-Protocol)",
-      "protocol": "Yield Strategy Bot (Multi-Protocol)",
-      "category": "yield",
-      "type": "vault",
-      "subcategory": "yield"
+      "name": "MEV Bot (deployer 0xc1413f)",
+      "protocol": "MEV Bot (0xc1413f deployer)",
+      "category": "mev",
+      "type": "bot",
+      "subcategory": "high-frequency"
     },
     {
       "address": "0xe6e428a32428748f08e7ed5a955ec62c805c2ed2",
-      "name": "Market Making Bot (LFJ)",
-      "protocol": "Market Making Bot (LFJ)",
-      "category": "dex",
+      "name": "MEV Bot (LFJ AVAX/USDC swapper)",
+      "protocol": "MEV Bot (0x2e11 deployer)",
+      "category": "mev",
       "type": "other",
-      "subcategory": "market-maker"
+      "subcategory": "arbitrage"
     },
     {
       "address": "0xaab5727377fd14b7aef03528d952891861594ff5",
-      "name": "JIT Liquidity Bot (Pharaoh)",
-      "protocol": "JIT Liquidity Bot (Pharaoh)",
+      "name": "MEV Bot (Blackhole CL LP manager, 0x2bf2)",
+      "protocol": "MEV Bot (0x2bf2 deployer)",
       "category": "mev",
       "type": "other",
-      "subcategory": "jit"
+      "subcategory": "market-maker"
     },
     {
       "address": "0xe61f5e2f1cb759c21cfbebafbcec0ad1bb961d07",
@@ -3413,11 +3348,11 @@
     },
     {
       "address": "0xe44eea4c6c2085d590a4a6bea01cf83e87a37be5",
-      "name": "Yield Strategy Bot (Aave)",
-      "protocol": "Yield Strategy Bot (Aave)",
-      "category": "yield",
-      "type": "vault",
-      "subcategory": "yield"
+      "name": "MEV Bot (deployer 0x36b112)",
+      "protocol": "MEV Bot (0x36b112 deployer)",
+      "category": "mev",
+      "type": "bot",
+      "subcategory": "arbitrage"
     },
     {
       "address": "0xe4947a833cbc708c753082283ffc14fdd4679252",
@@ -3429,18 +3364,18 @@
     },
     {
       "address": "0xa6b9572156147e1ee9f3ccd3d1ad0b8b0c3d064b",
-      "name": "Executor Bot (Airdrop/Batch)",
-      "protocol": "Executor Bot (Airdrop/Batch)",
-      "category": "infrastructure",
-      "type": "other",
+      "name": "MEV Bot (deployer 0x988984)",
+      "protocol": "MEV Bot (0x988984 deployer)",
+      "category": "mev",
+      "type": "bot",
       "subcategory": "executor"
     },
     {
       "address": "0xa04bd7ff587ec08723584a1afe80ffeb4815b627",
-      "name": "Swap Router (Uniswap V4 Pools)",
-      "protocol": "Unknown DEX Aggregator",
-      "category": "dex",
-      "type": "router"
+      "name": "MEV Bot (0x223cb3 flash-loan arb)",
+      "protocol": "MEV Bot (0x223cb3)",
+      "category": "mev",
+      "type": "bot"
     },
     {
       "address": "0x06380c0e0912312b5150364b9dc4542ba0dbbc85",
@@ -4103,17 +4038,17 @@
     },
     {
       "address": "0xd61b3bba7890e662d205d51ba75ecf1ef5eb1280",
-      "name": "AVAX Gpu Mining Game",
+      "name": "HASH Token",
       "protocol": "AVAX Gpu Mining Game",
       "category": "gaming",
-      "type": "other"
+      "type": "token"
     },
     {
       "address": "0xaae6a0cf787ffe4b6e5f3e7e9d3a932001d1649b",
       "name": "Bearly Awesome",
       "protocol": "Bearly Awesome",
       "category": "gaming",
-      "type": "other"
+      "type": "token"
     },
     {
       "address": "0x0ebfebd41e1ea83be5e911cdcd2730a0ccee344d",
@@ -4235,361 +4170,18 @@
       "underlying": "0x5e0e90e268bc247cc850c789a0db0d5c7621fb59"
     },
     {
-      "address": "0xe73009fd3c50e24d2c3e20a976ed1abe1b99c3b4",
-      "name": "Blackhole",
-      "protocol": "Blackhole",
-      "category": "yield",
-      "type": "other"
-    },
-    {
-      "address": "0x0ba8b15e3e2fbc10b5b1cc8ff7ea811f1b9669b4",
-      "name": "ByteSwap",
-      "protocol": "ByteSwap",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x95f0dfaee5a4d2c2b2e8e84b29c7df00dbf5d168",
-      "name": "ByteSwap",
-      "protocol": "ByteSwap",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0xb8d0bb1ae2a82cfab5f2e3e16e3d90b5fc82c44e",
-      "name": "ByteSwap",
-      "protocol": "ByteSwap",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0xb94ff82f8d181ceaa1c805c82db2804c2f2b27fc",
-      "name": "Castle Rush",
-      "protocol": "Castle Rush",
-      "category": "gaming",
-      "type": "other"
-    },
-    {
-      "address": "0x6bbd8ff4e53dbe18e4e33b19cff1f5d50be200e3",
-      "name": "CHAIN REACT",
-      "protocol": "CHAIN REACT",
-      "category": "gaming",
-      "type": "other"
-    },
-    {
-      "address": "0xb37ef5cf74e2c88cf60e64e42d1ea2e09ab5b1f0",
-      "name": "CoqFight.meme",
-      "protocol": "CoqFight.meme",
-      "category": "gaming",
-      "type": "other"
-    },
-    {
-      "address": "0xd95ce987ff0b2a2ffc979dc1ac5b8d31dbfa49d5",
-      "name": "Creatures of Havoc",
-      "protocol": "Creatures of Havoc",
-      "category": "gaming",
-      "type": "other"
-    },
-    {
-      "address": "0xccfaa3cc11b08a64d03e1df5b6a41e8f8b2a9ea6",
-      "name": "Cubik Game",
-      "protocol": "Cubik Game",
-      "category": "gaming",
-      "type": "other"
-    },
-    {
-      "address": "0x70e543c856a40ffc26df3d571f96efdf1bdc1b07",
-      "name": "Curvance",
-      "protocol": "Curvance",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0xf5ec42e2660c68f620c6edfa17a8ed42e8e0e114",
-      "name": "Curvance",
-      "protocol": "Curvance",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0x0b20c6464f6b23e3c3c31f87d3f1c56dd3d37d53",
-      "name": "Defrag Finance",
-      "protocol": "Defrag Finance",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0xb9aad38b14a21f7fa4c8c9d31e0b24ce7ff3db43",
-      "name": "DokdoKey",
-      "protocol": "DokdoKey",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0xc0adbc96e7989a4c54bf8d2c4e4cfb36fe3e7e4a",
-      "name": "EFI Network",
-      "protocol": "EFI Network",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0xaa31abd38e1fbe1b0f85abc8fa5a51b39c8a0c0d",
-      "name": "Ekubo",
-      "protocol": "Ekubo",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0x27b35aa150e10e655dfc31f8fbbca23e0ee45e14",
-      "name": "FarmFun",
-      "protocol": "FarmFun",
-      "category": "gaming",
-      "type": "other"
-    },
-    {
-      "address": "0x82dec6ce7cfa7a22ed0dbe1b7b7c8c1d26bace7a",
-      "name": "Fazz",
-      "protocol": "Fazz",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0x3f36e26d7e5bf50bfce60ac3caf5a22ce2acb0a2",
-      "name": "GoldRush",
-      "protocol": "GoldRush",
-      "category": "gaming",
-      "type": "other"
-    },
-    {
-      "address": "0x44a56ac34aee5c5e4d70eb7abd8b3ce590a6a84a",
-      "name": "Hats Finance",
-      "protocol": "Hats Finance",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0x30f7b06e55a5ed16a6ba4a67780c78c80ff0e48a",
-      "name": "Kokomo Finance",
-      "protocol": "Kokomo Finance",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0x18556da13313f3532c54ccdc3a97bab0c3a3f166",
-      "name": "LFJ (fka Trader Joe)",
-      "protocol": "LFJ (fka Trader Joe)",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x271e6e59a644b8a0e9fd4d0a5d80df1d60087e36",
-      "name": "LFJ (fka Trader Joe)",
-      "protocol": "LFJ (fka Trader Joe)",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x28e395a54a64284dba39652921cd99924f4e3797",
-      "name": "LFJ (fka Trader Joe)",
-      "protocol": "LFJ (fka Trader Joe)",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x1d73a90b68c91bdacdd26f0e0b42e29faf4a7d20",
-      "name": "moats.app",
-      "protocol": "moats.app",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x20dcc5e2b29d2ea78fbc4fbc7f65c1d32e6ed6a0",
-      "name": "moats.app",
-      "protocol": "moats.app",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x48a7a29d613b1a1e15efc06c9ba6c9701e77987a",
-      "name": "moats.app",
-      "protocol": "moats.app",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x7e4e1bc98c480f9405e88e7a93ebc34b83f1ff83",
-      "name": "moats.app",
-      "protocol": "moats.app",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0xf7eb4b67d1083de2f8f12129dc56e44e3d7b3db4",
-      "name": "moats.app",
-      "protocol": "moats.app",
-      "category": "dex",
-      "type": "other"
-    },
-    {
       "address": "0x44771c71250d303d32e638c1c7ca7d00135cd65f",
-      "name": "Pangolin Exchange",
-      "protocol": "Pangolin Exchange",
+      "name": "Pangolin Router (pre-launch, factory 0xcdeea3)",
+      "protocol": "Pangolin",
       "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x0a748364b9aebfc434cb7b039bc13cac57c2b68a",
-      "name": "Pharaoh Exchange",
-      "protocol": "Pharaoh Exchange",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x4b03afc91295ed778320c2824bad5eb5a6e8b422",
-      "name": "Pharaoh Exchange",
-      "protocol": "Pharaoh Exchange",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x8909dc15e40173ff4699343b6eb8132c65e18ec6",
-      "name": "Pharaoh Exchange",
-      "protocol": "Pharaoh Exchange",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0xaaac4a5fa15dc7d3865e7e2e3d73d6b4a1c5c29b",
-      "name": "Pharaoh Exchange",
-      "protocol": "Pharaoh Exchange",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0xc3ab3ed1e20404e9d9f0ff03f3016fecf0181301",
-      "name": "Pharaoh Exchange",
-      "protocol": "Pharaoh Exchange",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x45e7a07fb7cc1ba42d4e9f3f96e0b7c6e8e33c0e",
-      "name": "PumpSpace",
-      "protocol": "PumpSpace",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x3a5a72408a81a05a84b4ab23a8e7d05efe59da84",
-      "name": "Salvor",
-      "protocol": "Salvor",
-      "category": "lending",
-      "type": "other"
-    },
-    {
-      "address": "0x82d7f9c1b5c89b8f4b8ecbab53ec00a77a0e52d5",
-      "name": "Salvor",
-      "protocol": "Salvor",
-      "category": "lending",
-      "type": "other"
-    },
-    {
-      "address": "0xc7575019c79a2b03cb5a6f3bd3e62f73dee7af43",
-      "name": "Salvor",
-      "protocol": "Salvor",
-      "category": "lending",
-      "type": "other"
-    },
-    {
-      "address": "0x7b7c3b47f5a89c97aec95634b00bbfb4bc49e2cf",
-      "name": "SteakHut Liquidity",
-      "protocol": "SteakHut Liquidity",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0x2d70fba0e4e3d88b37e1aad6fe13cc99feab0c28",
-      "name": "Sumer Exchange",
-      "protocol": "Sumer Exchange",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x3a79d2e63e2b1afc3dd90d6a1d4a9c95d24a2543",
-      "name": "Sumer Exchange",
-      "protocol": "Sumer Exchange",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0xfb97f9e8dafee0e33fcabb33e82b070b8e330d8c",
-      "name": "TradeSta",
-      "protocol": "TradeSta",
-      "category": "dex",
-      "type": "other"
-    },
-    {
-      "address": "0x9d8ca1b48b73fa8e70e4a89a5b0e0e2e2c08c456",
-      "name": "Tundra",
-      "protocol": "Tundra",
-      "category": "rwa",
-      "type": "other"
-    },
-    {
-      "address": "0xe6d45c4c5d7c37d2ae16f714a1c02aa53bd78dba",
-      "name": "vMoney",
-      "protocol": "vMoney",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0x8b2c28e3b24c9ce73edd11bd2aef7c7eb98de0f5",
-      "name": "VRG Lab",
-      "protocol": "VRG Lab",
-      "category": "other",
-      "type": "other"
-    },
-    {
-      "address": "0x0029381eff48e9ea963f8095ea204098e1d9d8b7",
-      "name": "Yield Yak",
-      "protocol": "Yield Yak",
-      "category": "yield",
-      "type": "other"
-    },
-    {
-      "address": "0x09c800c6e67693aa3b39e4981a3de773c4945e78",
-      "name": "Yield Yak",
-      "protocol": "Yield Yak",
-      "category": "yield",
-      "type": "other"
+      "type": "router"
     },
     {
       "address": "0x4b946c91c2b1a7d7c40fb3c130cdfbaf8389094d",
-      "name": "Yield Yak",
-      "protocol": "Yield Yak",
-      "category": "yield",
-      "type": "other"
-    },
-    {
-      "address": "0x5917b2eda0badef1c44ed7e55fa41b27b3da0fb4",
-      "name": "Yield Yak",
-      "protocol": "Yield Yak",
-      "category": "yield",
-      "type": "other"
-    },
-    {
-      "address": "0xc7388d98fa86b6639d71a0a3d196f09eae2c7718",
-      "name": "Yield Yak",
-      "protocol": "Yield Yak",
-      "category": "yield",
-      "type": "other"
-    },
-    {
-      "address": "0xe5440c2c3eb04e67ac0cde7e3d2e731c3e474cb4",
-      "name": "Yield Yak",
-      "protocol": "Yield Yak",
-      "category": "yield",
-      "type": "other"
+      "name": "Joe LP sAVAX-WAVAX (JLP)",
+      "protocol": "Trader Joe",
+      "category": "dex",
+      "type": "pool"
     },
     {
       "address": "0x631fca4a73aee699638634479132452ef354b9b8",
