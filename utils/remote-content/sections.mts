@@ -20,13 +20,34 @@ export function getFixedSections(): Section[] {
   ];
 }
 
+type SectionSource = { name: string; listConfigs: () => Promise<FileConfig[]> };
+
+type SectionListing = { sections: Section[]; failures: { name: string; error: string }[] };
+
+/**
+ * Lists each section on its own: a listing that fails leaves out only its own section and comes back in failures, so
+ * the other sections and the pinned pages still run.
+ */
+export async function listSections(sources: SectionSource[]): Promise<SectionListing> {
+  const sections: Section[] = [];
+  const failures: SectionListing['failures'] = [];
+  for (const { name, listConfigs } of sources) {
+    try {
+      sections.push({ name, configs: await listConfigs() });
+    } catch (error) {
+      failures.push({ name, error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+  return { sections, failures };
+}
+
 /**
  * Sections whose file lists come from the GitHub API
  */
-export async function getGitHubSections(): Promise<Section[]> {
-  return [
-    { name: 'ACPs', configs: await getAcpsConfigs() },
-    { name: 'Releases', configs: await getReleasesConfigs() },
-    { name: 'ICM Releases', configs: await getIcmReleasesConfigs() },
-  ];
+export function getGitHubSections(): Promise<SectionListing> {
+  return listSections([
+    { name: 'ACPs', listConfigs: getAcpsConfigs },
+    { name: 'Releases', listConfigs: getReleasesConfigs },
+    { name: 'ICM Releases', listConfigs: getIcmReleasesConfigs },
+  ]);
 }

@@ -112,10 +112,14 @@ describe('pinned docs', () => {
       expect(pageLinksTo(page, pageDir, blobUrl('avalanchego', ref, embedPath)), link).toBe(embeds);
     }
 
-    // embedSections also embeds for an absolute link with no text. A fetch the page then does not use is the safe
-    // side, so only this direction must hold: when embedSections embeds, pageLinksTo is true.
-    const bare = `## Shared Options\n\nSee [](${blobUrl('avalanchego', ref, embedPath)}).\n`;
-    expect(embedSections(bare, '## APIs\n\nShared text.\n', meta)).not.toBe(bare);
-    expect(pageLinksTo(bare, pageDir, blobUrl('avalanchego', ref, embedPath))).toBe(true);
+    // embedSections finds a link from its `](`, so it also embeds for an absolute link with no text or with brackets in
+    // its text, which replaceRelativeLinks leaves alone. A fetch the page then does not use is the safe side, so only
+    // this direction must hold: when embedSections embeds, pageLinksTo is true.
+    const target = blobUrl('avalanchego', ref, embedPath);
+    for (const link of [`[](${target})`, `[a [b] c](${target})`]) {
+      const page = `## Shared Options\n\nSee ${link}.\n`;
+      expect(embedSections(page, '## APIs\n\nShared text.\n', meta), link).not.toBe(page);
+      expect(pageLinksTo(page, pageDir, target), link).toBe(true);
+    }
   });
 });

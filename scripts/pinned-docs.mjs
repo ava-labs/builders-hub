@@ -296,9 +296,10 @@ export function blobDirUrl(product, ref, path) {
   return new URL('.', blobUrl(product, ref, path)).href;
 }
 
-// Every markdown link, also one with no text: replaceRelativeLinks (utils/remote-content/shared.mts) resolves only
-// links with text, but embedSections finds an absolute link to the embedded file whatever its text.
-const MARKDOWN_LINK = /\[[^\]]*\]\(([^)]+)\)/g;
+// Every link destination, found from its `](` as embedSections (utils/remote-content/shared.mts) finds a link to the
+// embedded file, so a link with no text or with brackets in its text counts too. Text that only looks like a link
+// costs one fetch the page does not use, never a missed embed.
+const MARKDOWN_LINK = /\]\(([^)]+)\)/g;
 
 /**
  * @param {string} destination a markdown link destination, maybe in angle brackets

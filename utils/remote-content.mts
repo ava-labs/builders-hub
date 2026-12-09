@@ -25,7 +25,8 @@ async function main(): Promise<void> {
   console.log('🚀 Starting remote content processing...\n');
 
   // Collect all file configurations organized by section
-  const allSections = [...getFixedSections(), ...(await getGitHubSections())];
+  const github = await getGitHubSections();
+  const allSections = [...getFixedSections(), ...github.sections];
 
   // Flatten all configs for gitignore update
   const allConfigs = allSections.flatMap(section => section.configs);
@@ -47,6 +48,10 @@ async function main(): Promise<void> {
 
   // A page left out (usually an upstream repo moved or deleted the file, or a release does not have it) is missing
   // from the site, and the docs sidebar drops its link. leftOutExitCode fails only the nightly run, never a deploy.
+  if (github.failures.length > 0) {
+    console.error(`\n❌ ${github.failures.length} section(s) could not be listed, so none of their pages were written:`);
+    for (const { name, error } of github.failures) console.error(`  ${name}: ${error}`);
+  }
   const leftOut = [...missing, ...pinned.leftOut];
   if (leftOut.length > 0) {
     console.error(`\n❌ ${leftOut.length} remote page(s) left out:`);
@@ -56,7 +61,12 @@ async function main(): Promise<void> {
     console.warn(`\n⚠️ ${pinned.withoutEmbed.length} page(s) published without an embed:`);
     for (const page of pinned.withoutEmbed) console.warn(`  ${page.outputPath} (embed: ${page.sourceUrl})`);
   }
-  process.exitCode = leftOutExitCode(leftOut.length + pinned.withoutEmbed.length, process.env);
+  const problems = github.failures.length + leftOut.length + pinned.withoutEmbed.length;
+  process.exitCode = leftOutExitCode(problems, process.env);
 }
 
-main().catch(console.error);
+main().catch((error) => {
+  console.error(error);
+  // A run that stopped early left pages out too.
+  process.exitCode = leftOutExitCode(1, process.env);
+});
