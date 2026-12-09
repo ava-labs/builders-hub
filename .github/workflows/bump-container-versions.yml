@@ -79,17 +79,26 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             git --no-pager diff -- scripts/versions.json
+          fi
 
-            # A report that fails (GitHub unreachable, say) must not hold the
-            # bump back: the PR body and the status say it did not run instead.
-            if ! {
-              git show HEAD:scripts/versions.json > /tmp/old-versions.json &&
-                node ./scripts/bump-docs-report.mjs /tmp/old-versions.json scripts/versions.json \
-                  /tmp/docs-report.md /tmp/docs-status.json
-            }; then
-              echo "The docs report did not run; see the workflow log, then re-run this workflow." > /tmp/docs-report.md
-              echo '{"state":"failure","description":"Docs report did not run"}' > /tmp/docs-status.json
-            fi
+      # No token: the report needs none, and it handles upstream text. Its
+      # stdout repeats the upstream diffs, and the runner reads a line that
+      # starts with "::" as a workflow command, so stdout goes to /dev/null;
+      # the next steps read the report from /tmp.
+      - name: Report pinned doc changes
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          # A report that fails (GitHub unreachable, say) must not hold the
+          # bump back: the PR body and the status say it did not run instead.
+          # HEAD holds the old pins; the updater changed only the working copy.
+          if ! {
+            git show HEAD:scripts/versions.json > /tmp/old-versions.json &&
+              node ./scripts/bump-docs-report.mjs /tmp/old-versions.json scripts/versions.json \
+                /tmp/docs-report.md /tmp/docs-status.json > /dev/null
+          }; then
+            echo "The docs report did not run; see the workflow log, then re-run this workflow." > /tmp/docs-report.md
+            echo '{"state":"failure","description":"Docs report did not run"}' > /tmp/docs-status.json
           fi
 
       - name: Open or update the bump PR
