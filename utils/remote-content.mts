@@ -32,8 +32,11 @@ async function main(): Promise<void> {
   const allConfigs = allSections.flatMap(section => section.configs);
   const outputs = [...allConfigs, ...PINNED_DOCS];
 
-  console.log(`📝 Updating .gitignore with ${outputs.length} output paths...`);
-  await updateGitignore(outputs);
+  // updateGitignore rebuilds its section from this list, so a failed listing would drop that section's paths.
+  if (github.failures.length === 0) {
+    console.log(`📝 Updating .gitignore with ${outputs.length} output paths...`);
+    await updateGitignore(outputs);
+  }
 
   // Process each section
   const missing: FileConfig[] = [];
