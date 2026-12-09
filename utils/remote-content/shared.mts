@@ -345,18 +345,25 @@ export function writePage(fileConfig: FileConfig, content: string, parser?: Sect
   console.log(`Processed and saved: ${fileConfig.outputPath}`);
 }
 
-/** Writes the page of one remote file. Returns false when no page was written: the source gave no content. */
-export async function processFile(fileConfig: FileConfig, parser?: SectionParser): Promise<boolean> {
+/**
+ * Writes the page of one remote file. Returns false when no page was written: the source gave no content. A parser
+ * error throws (processSection in ./sections.mts leaves that page out).
+ */
+export async function processFile(
+  fileConfig: FileConfig,
+  parser?: SectionParser,
+  fetchText: (url: string) => Promise<string | null> = fetchFileContent,
+): Promise<boolean> {
   // A generated page (the release notes) brings its content and skips the parser.
   if (fileConfig.content) {
     writePage(fileConfig, fileConfig.content);
     return true;
   }
-  const fetched = await fetchFileContent(fileConfig.sourceUrl);
+  const fetched = await fetchText(fileConfig.sourceUrl);
   if (!fetched) return false;
   // A missing embed only warns here: the pages with embeds are pinned, and processPinnedDocs
   // (utils/remote-content/pinned.mts) counts them.
-  const { content } = await applyEmbeds(fetched, fileConfig);
+  const { content } = await applyEmbeds(fetched, fileConfig, fetchText);
   writePage(fileConfig, content, parser);
   return true;
 }

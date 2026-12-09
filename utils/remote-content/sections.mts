@@ -1,4 +1,5 @@
-import type { FileConfig } from './shared.mts';
+import { processFile, type FileConfig } from './shared.mts';
+import { parsers } from './parsers/index.mts';
 import { getCrossChainConfigs } from './cross-chain.mts';
 import { getAvalancheL1sConfigs } from './avalanche-l1s.mts';
 import { getAcpsConfigs } from './acps.mts';
@@ -20,6 +21,8 @@ export function getFixedSections(): Section[] {
   ];
 }
 
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
 type SectionSource = { name: string; listConfigs: () => Promise<FileConfig[]> };
 
 type SectionListing = { sections: Section[]; failures: { name: string; error: string }[] };
@@ -35,7 +38,7 @@ export async function listSections(sources: SectionSource[]): Promise<SectionLis
     try {
       sections.push({ name, configs: await listConfigs() });
     } catch (error) {
-      failures.push({ name, error: error instanceof Error ? error.message : String(error) });
+      failures.push({ name, error: errorMessage(error) });
     }
   }
   return { sections, failures };
@@ -50,4 +53,28 @@ export function getGitHubSections(): Promise<SectionListing> {
     { name: 'Releases', listConfigs: getReleasesConfigs },
     { name: 'ICM Releases', listConfigs: getIcmReleasesConfigs },
   ]);
+}
+
+/**
+ * Writes the pages of one section. Returns the configs that wrote no page: their source gave no content, or the page
+ * threw (an upstream link the parser cannot resolve), which leaves out that page and no other.
+ */
+export async function processSection(
+  section: Section,
+  fetchText?: (url: string) => Promise<string | null>,
+): Promise<FileConfig[]> {
+  console.log(`\n🔄 Processing ${section.name} section (${section.configs.length} files)...`);
+
+  const missing: FileConfig[] = [];
+  for (const fileConfig of section.configs) {
+    try {
+      if (!(await processFile(fileConfig, parsers[section.name], fetchText))) missing.push(fileConfig);
+    } catch (error) {
+      console.warn(`⚠️ Left out ${fileConfig.outputPath}: ${errorMessage(error)} (${fileConfig.sourceUrl})`);
+      missing.push(fileConfig);
+    }
+  }
+
+  console.log(`✅ Completed ${section.name} section`);
+  return missing;
 }

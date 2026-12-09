@@ -1,25 +1,9 @@
 // Main orchestrator script for remote content processing
 import * as fs from 'fs';
 import { PINNED_DOCS, type VersionPins } from '../scripts/pinned-docs.mjs';
-import { updateGitignore, processFile, leftOutExitCode, type FileConfig } from './remote-content/shared.mts';
-import { parsers } from './remote-content/parsers/index.mts';
+import { updateGitignore, leftOutExitCode, type FileConfig } from './remote-content/shared.mts';
 import { processPinnedDocs } from './remote-content/pinned.mts';
-import { getFixedSections, getGitHubSections } from './remote-content/sections.mts';
-
-/**
- * Process files for a specific section. Returns the configs whose source gave no content.
- */
-async function processSection(sectionName: string, configs: FileConfig[]): Promise<FileConfig[]> {
-  console.log(`\n🔄 Processing ${sectionName} section (${configs.length} files)...`);
-
-  const missing: FileConfig[] = [];
-  for (const fileConfig of configs) {
-    if (!(await processFile(fileConfig, parsers[sectionName]))) missing.push(fileConfig);
-  }
-
-  console.log(`✅ Completed ${sectionName} section`);
-  return missing;
-}
+import { getFixedSections, getGitHubSections, processSection } from './remote-content/sections.mts';
 
 async function main(): Promise<void> {
   console.log('🚀 Starting remote content processing...\n');
@@ -38,14 +22,15 @@ async function main(): Promise<void> {
     await updateGitignore(outputs);
   }
 
+  // The pinned pages go first: they read nothing the sections write, so no section can keep them off a deploy.
+  const versions: VersionPins = JSON.parse(fs.readFileSync('scripts/versions.json', 'utf8'));
+  const pinned = await processPinnedDocs(versions);
+
   // Process each section
   const missing: FileConfig[] = [];
   for (const section of allSections) {
-    missing.push(...(await processSection(section.name, section.configs)));
+    missing.push(...(await processSection(section)));
   }
-
-  const versions: VersionPins = JSON.parse(fs.readFileSync('scripts/versions.json', 'utf8'));
-  const pinned = await processPinnedDocs(versions);
 
   console.log(`\n🎉 All sections completed! Processed ${outputs.length} files total.`);
 

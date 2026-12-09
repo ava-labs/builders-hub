@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { listSections } from '@/utils/remote-content/sections.mts';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { listSections, processSection } from '@/utils/remote-content/sections.mts';
 import type { FileConfig } from '@/utils/remote-content/shared.mts';
 
 const page = (name: string): FileConfig => ({
@@ -30,5 +33,37 @@ describe('listSections', () => {
       ],
       failures: [{ name: 'Releases', error: 'Unable to fetch releases from GitHub repository ava-labs/avalanchego' }],
     });
+  });
+});
+
+describe('processSection', () => {
+  // A destination that is no URL (`//exa mple.com/x`) makes the ACP parser throw (replaceRelativeLinks, new URL).
+  it('leaves out a page that throws and still writes the next one', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'remote-section-'));
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const acp = (name: string): FileConfig => ({
+        sourceUrl: `https://raw.githubusercontent.com/avalanche-foundation/ACPs/main/ACPs/${name}/README.md`,
+        outputPath: path.join(dir, `${name}.mdx`),
+        title: name,
+        description: '',
+        contentUrl: `https://github.com/avalanche-foundation/ACPs/blob/main/ACPs/${name}/`,
+      });
+      const [odd, fine] = [acp('1-odd'), acp('2-fine')];
+      const readmes: Record<string, string> = {
+        [odd.sourceUrl]: '# Odd\n\nSee the [spec](//exa mple.com/x).\n',
+        [fine.sourceUrl]: '# Fine\n\nSee the [spec](https://example.com/x).\n',
+      };
+      const missing = await processSection({ name: 'ACPs', configs: [odd, fine] }, async (url) => readmes[url] ?? null);
+      expect(missing).toEqual([odd]);
+      expect(existsSync(odd.outputPath)).toBe(false);
+      expect(existsSync(fine.outputPath)).toBe(true);
+      expect(warn).toHaveBeenCalledTimes(1);
+      for (const part of [odd.outputPath, odd.sourceUrl]) expect(warn.mock.calls[0][0]).toContain(part);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      vi.restoreAllMocks();
+    }
   });
 });
