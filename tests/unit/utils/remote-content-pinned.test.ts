@@ -207,6 +207,24 @@ describe('the fuji copies', () => {
     expect(existsSync(MAINNET_PAGE)).toBe(false);
     expect(run.leftOut).toEqual([{ outputPath: MAINNET_PAGE, sourceUrl: `${RAW}/api/admin/service.md` }]);
   });
+
+  // The parser throws on a link it cannot resolve. Both pages fetch, but only one renders.
+  it.each([
+    ['fuji copy', FUJI_RAW, FUJI_COPY, MAINNET_PAGE],
+    ['mainnet page', RAW, MAINNET_PAGE, FUJI_COPY],
+  ])('no switch when the %s does not render', async (_, brokenRaw, broken, twin) => {
+    const run = await processPinnedDocs(FUJI_WINDOW, {
+      docs: [doc()],
+      fetchText: async (url) => (url.startsWith(brokenRaw) ? '# Admin RPC\n\nSee [x](//a b).\n' : '# Admin RPC\n'),
+    });
+    expect(existsSync(broken)).toBe(false);
+    expect(frontmatterOf(twin)).toMatchObject({ title: 'admin RPC' });
+    expect(frontmatterOf(twin)).not.toHaveProperty('release');
+    expect(run).toEqual({
+      leftOut: [{ outputPath: broken, sourceUrl: `${brokenRaw}/api/admin/service.md` }],
+      withoutEmbed: [],
+    });
+  });
 });
 
 describe('pinnedFileConfig', () => {

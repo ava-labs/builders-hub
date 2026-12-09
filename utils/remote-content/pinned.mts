@@ -19,7 +19,7 @@ import {
 } from '../../scripts/pinned-docs.mjs';
 import type { ReleaseInfo } from '../../lib/docs/release';
 import { parsers } from './parsers/index.mts';
-import { applyEmbeds, fetchFileContent, writePage, type FileConfig } from './shared.mts';
+import { applyEmbeds, fetchFileContent, renderPage, savePage, type FileConfig } from './shared.mts';
 
 /** A page and where it comes from: the raw URL of its file, or of the embed it was published without. */
 type PageSource = { outputPath: string; sourceUrl: string };
@@ -134,12 +134,26 @@ async function fetchPage(
   }
 }
 
-// A parser or write error leaves that page out and nothing else.
-function writeFetched(doc: PinnedDoc, page: FetchedPage, release: ReleaseInfo | undefined): Outcome {
-  const { config, ref } = page;
+// A fetched page rendered with the release block it shows, ready to write.
+type RenderedPage = { fetched: FetchedPage; text: string };
+
+const isRendered = (result: RenderedPage | Outcome): result is RenderedPage => 'text' in result;
+
+// A parser error (a link that does not resolve) leaves that page out and nothing else.
+function renderFetched(doc: PinnedDoc, page: FetchedPage, release: ReleaseInfo | undefined): RenderedPage | Outcome {
   try {
-    writePage({ ...config, release }, page.content, parsers[doc.section]);
-    return { page: pageOf(config), written: true, missingEmbeds: page.missingEmbeds };
+    return { fetched: page, text: renderPage({ ...page.config, release }, page.content, parsers[doc.section]) };
+  } catch (error) {
+    return leaveOut(pageOf(page.config), `${errorMessage(error)} at ${page.ref} (${page.config.sourceUrl})`);
+  }
+}
+
+// A write error leaves that page out and nothing else.
+function writeRendered({ fetched, text }: RenderedPage): Outcome {
+  const { config, ref } = fetched;
+  try {
+    savePage(config.outputPath, text);
+    return { page: pageOf(config), written: true, missingEmbeds: fetched.missingEmbeds };
   } catch (error) {
     return leaveOut(pageOf(config), `${errorMessage(error)} at ${ref} (${config.sourceUrl})`);
   }
@@ -149,21 +163,32 @@ async function processPinnedDoc(doc: PinnedDoc, versions: VersionPins, fetchText
   const networks: DocsNetwork[] = fujiPinDiffers(doc, versions) ? ['mainnet', 'fuji'] : ['mainnet'];
   const results: (FetchedPage | Outcome)[] = [];
   for (const network of networks) results.push(await fetchPage(doc, network, versions, fetchText));
-  const fetched = results.filter(isFetched);
+  const pages = results.filter(isFetched);
+
   // With equal pins a page names its release in the note. While they differ, a page links to its copy on the other
-  // network only when both fetched; without that copy it shows nothing, since "Mainnet and Fuji" would be false.
-  const releaseOf = ({ config }: FetchedPage, twin: FetchedPage | undefined): ReleaseInfo | undefined => {
-    if (networks.length === 1) return config.release;
-    return twin && config.release && {
-      ...config.release,
+  // network when that copy is written too (`written`), and shows nothing without it: "Mainnet and Fuji" would be false.
+  const releaseOf = (page: FetchedPage, written: FetchedPage[]): ReleaseInfo | undefined => {
+    const { release } = page.config;
+    if (networks.length === 1) return release;
+    const twin = written.find((other) => other !== page);
+    return twin && release && {
+      ...release,
       other: { url: docsUrl(doc.outputPath, twin.network), version: twin.version },
     };
   };
-  return results.map((result) => {
-    if (!isFetched(result)) return result;
-    const twin = fetched.find((other) => other !== result);
-    return writeFetched(doc, result, releaseOf(result, twin));
-  });
+
+  // Every page renders before any is written, so no page links to a copy that is not written. A page whose copy does
+  // not render renders again, as a page without that copy.
+  let rendered: (RenderedPage | Outcome)[] = results.map((result) =>
+    isFetched(result) ? renderFetched(doc, result, releaseOf(result, pages)) : result,
+  );
+  const written = rendered.filter(isRendered).map(({ fetched }) => fetched);
+  if (written.length < pages.length) {
+    rendered = rendered.map((result) =>
+      isRendered(result) ? renderFetched(doc, result.fetched, releaseOf(result.fetched, written)) : result,
+    );
+  }
+  return rendered.map((result) => (isRendered(result) ? writeRendered(result) : result));
 }
 
 // Every run writes the Fuji copies afresh, so none outlives its Fuji window or a fetch that now fails.

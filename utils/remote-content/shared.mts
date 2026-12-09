@@ -323,8 +323,11 @@ export async function applyEmbeds(
   return { content: page, missingEmbeds };
 }
 
-/** Formats one remote file with its section's parser, when it has one, and writes its page. */
-export function writePage(fileConfig: FileConfig, content: string, parser?: SectionParser): void {
+/**
+ * The page of one remote file, formatted with its section's parser when it has one. Writes nothing, so a caller can
+ * render several pages before it writes any. Throws when the parser does (a link that does not resolve).
+ */
+export function renderPage(fileConfig: FileConfig, content: string, parser?: SectionParser): string {
   const transformedContent =
     parser && fileConfig.contentUrl
       ? parser(content, {
@@ -338,11 +341,20 @@ export function writePage(fileConfig: FileConfig, content: string, parser?: Sect
         })
       : content;
 
-  fs.mkdirSync(path.dirname(fileConfig.outputPath), { recursive: true });
-
   // Every remote file gets the dead-link rewrites, also the generated release notes that skip the parser.
-  fs.writeFileSync(fileConfig.outputPath, rewriteMovedLinks(transformedContent));
-  console.log(`Processed and saved: ${fileConfig.outputPath}`);
+  return rewriteMovedLinks(transformedContent);
+}
+
+/** Writes a rendered page at its output path. */
+export function savePage(outputPath: string, page: string): void {
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, page);
+  console.log(`Processed and saved: ${outputPath}`);
+}
+
+/** Formats one remote file with its section's parser, when it has one, and writes its page. */
+function writePage(fileConfig: FileConfig, content: string, parser?: SectionParser): void {
+  savePage(fileConfig.outputPath, renderPage(fileConfig, content, parser));
 }
 
 /**
