@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from 'fumadocs-core/source';
+import { remark } from 'remark';
+import remarkMdx from 'remark-mdx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getLLMText } from '@/lib/llm-utils';
+import { remarkPlugins } from '@/lib/mdx-remark-plugins';
 import { remarkPinnedVersions, replaceVersionPlaceholders } from '@/lib/remark-pinned-versions';
 
 const v = JSON.parse(readFileSync('scripts/versions.json', 'utf8'));
@@ -52,6 +55,27 @@ describe('the avalanchego version placeholders', () => {
     expect(
       readFileSync('content/docs/nodes/run-a-node/using-install-script/installing-avalanche-go.mdx', 'utf8'),
     ).not.toMatch(/avalanchego-v\d|download\/v\d/);
+  });
+});
+
+// Every MDX collection and the search index take their remark plugins from this list. The tests above call the plugin
+// directly, so they would still pass if it left the list and the install commands shipped the placeholders.
+describe('the remark plugin list', () => {
+  it('fills both placeholders in code and inline code', async () => {
+    const markdown = [
+      '```bash',
+      'docker run avaplatform/avalanchego:{{avalanchego-version}}',
+      'docker run avaplatform/avalanchego:{{avalanchego-fuji-version}}',
+      '```',
+      '',
+      'Mainnet runs `{{avalanchego-version}}` and Fuji runs `{{avalanchego-fuji-version}}`.',
+    ].join('\n');
+    const output = String(await remark().use(remarkMdx).use(remarkPlugins).process(markdown));
+    expect(output).toContain(
+      `docker run avaplatform/avalanchego:${mainnet}\ndocker run avaplatform/avalanchego:${fuji}`,
+    );
+    expect(output).toContain(`Mainnet runs \`${mainnet}\` and Fuji runs \`${fuji}\`.`);
+    expect(output).not.toContain('{{avalanchego');
   });
 });
 
