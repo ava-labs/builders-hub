@@ -335,9 +335,11 @@ describe('renderDocsReport', () => {
     expect(text).toContain('```diff\n-before\n+after\n```');
     // A moved file with the same text has no diff to show.
     expect(text).not.toContain('<summary>Moved</summary>');
+    // A re-run checks out the commit of the first run, so only a new run from master sees the fixed path.
     expect(text).toContain(
-      'fix the path in `scripts/pinned-docs.mjs` on master in its own PR, then re-run this workflow',
+      'fix the path in `scripts/pinned-docs.mjs` on master in its own PR, then run this workflow again from master (Actions, Run workflow)',
     );
+    expect(text).not.toContain('re-run');
   });
 
   it('fences a diff with more backticks than it holds, so upstream text cannot close the block', () => {

@@ -352,8 +352,10 @@ const REPORT_BUDGET = 60_000;
 /** @type {Record<PinNetwork, string>} */
 const NETWORK_NAMES = { mainnet: 'Mainnet', testnet: 'Fuji' };
 
-// Every run rebuilds the bump branch from master, so a fix pushed to the bump branch would be wiped.
-const MISSING_FIX = 'fix the path in `scripts/pinned-docs.mjs` on master in its own PR, then re-run this workflow';
+// Every run rebuilds the bump branch from master, so a fix pushed to the bump branch would be wiped. A re-run checks
+// out the commit of the first run, so only a new run from master sees the fixed path.
+const MISSING_FIX =
+  'fix the path in `scripts/pinned-docs.mjs` on master in its own PR, then run this workflow again from master (Actions, Run workflow)';
 
 /**
  * @param {Section} section
