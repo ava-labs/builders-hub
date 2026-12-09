@@ -38,6 +38,8 @@ const KNOWN = new Set([...LISTED.map((e) => hexOf(e.address)), ...[...DEX_TOKENS
 const NOT_NAMED = /^(avalanche|infrastructure|unknown dex aggregator)$|\bbot\b|^mev\b/i;
 /** protocols named with a common word, taken only as the name is written: "Curve", not "the curve" */
 const WORDS = new Set(["curve", "relay", "rain", "socket", "arena", "balancer", "spark", "gamma", "steer", "tundra", "agora", "beefy"]);
+/** other names a reader types for a protocol that the registry lists under one name: LFJ was Trader Joe */
+const ALIASES: Record<string, readonly string[]> = { "Trader Joe": ["LFJ"], "Blackhole DEX": ["Blackhole"] };
 /** the contracts our server names for a query (aave_pool, or a list such as vaults), and the table that holds a protocol's contracts */
 const SERVER_NAMES: readonly (readonly [string, readonly string[]])[] = [
   ...Object.entries({ ...LENDING_NAMES, ...FAMILY_NAMES }).flatMap(([name, value]) => (/^unhex\('[0-9a-f]{40}'\)$/.test(value) ? [[name, [value.slice(7, 47)]] as const] : [])),
@@ -47,8 +49,8 @@ const TABLES: Record<string, string> = Object.fromEntries(Object.keys(LENDING_PR
 const ROLE_ORDER = ["pool", "factory", "market", "router", "configurator"];
 const literal = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** each name a reader may type for a protocol, with the protocols it may mean, the one of that name first: "Pharaoh" is
-    also Pharaoh Exchange, and "LFJ" is also Trader Joe, as the registry says */
+/** each name a reader may type for a protocol, with the protocols it may mean, the one of that name first: "Aave" is
+    also Aave V2, and "LFJ" is Trader Joe (ALIASES) */
 let names: { any: RegExp; cased: RegExp; protocols: Map<string, string[]> } | undefined;
 function protocolNames() {
   if (names) return names;
@@ -56,7 +58,7 @@ function protocolNames() {
   const protocols = new Map<string, string[]>();
   for (const protocol of all) {
     const slug = SLUGS[protocol];
-    for (const form of new Set([protocol, protocol.replace(/\s*\(.*\)\s*$/, ""), ...(slug ? [slug, slug.replace(/-/g, " ")] : [])].map((f) => f.trim()))) {
+    for (const form of new Set([protocol, protocol.replace(/\s*\(.*\)\s*$/, ""), ...(ALIASES[protocol] ?? []), ...(slug ? [slug, slug.replace(/-/g, " ")] : [])].map((f) => f.trim()))) {
       if (form.length < 3) continue;
       const key = WORDS.has(form.toLowerCase()) ? form : form.toLowerCase();
       protocols.set(key, [...(protocols.get(key) ?? []), protocol]);
