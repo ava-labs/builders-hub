@@ -296,9 +296,9 @@ export function blobDirUrl(product, ref, path) {
   return new URL('.', blobUrl(product, ref, path)).href;
 }
 
-// The markdown links that replaceRelativeLinks (utils/remote-content/shared.mts) resolves before embedSections
-// looks for a link to the embedded file.
-const MARKDOWN_LINK = /\[[^\]]+\]\(([^)]+)\)/g;
+// Every markdown link, also one with no text: replaceRelativeLinks (utils/remote-content/shared.mts) resolves only
+// links with text, but embedSections finds an absolute link to the embedded file whatever its text.
+const MARKDOWN_LINK = /\[[^\]]*\]\(([^)]+)\)/g;
 
 /**
  * @param {string} destination a markdown link destination, maybe in angle brackets

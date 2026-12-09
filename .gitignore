@@ -282,7 +282,6 @@ content/docs/rpcs/x-chain/api.mdx
 content/docs/rpcs/p-chain/**/*.mdx
 content/docs/rpcs/p-chain/**/meta.json
 !content/docs/rpcs/p-chain/meta.json
-!content/docs/rpcs/p-chain/index.mdx
 !content/docs/rpcs/p-chain/txn-format.mdx
 !content/docs/rpcs/p-chain/api.mdx
 
@@ -290,12 +289,10 @@ content/docs/rpcs/p-chain/**/meta.json
 content/docs/rpcs/c-chain/**/*.mdx
 content/docs/rpcs/c-chain/**/meta.json
 !content/docs/rpcs/c-chain/meta.json
-!content/docs/rpcs/c-chain/index.mdx
 !content/docs/rpcs/c-chain/txn-format.mdx
 
 # Generated X-Chain RPC API documentation (auto-generated from OpenAPI)
 content/docs/rpcs/x-chain/**/*.mdx
 content/docs/rpcs/x-chain/**/meta.json
 !content/docs/rpcs/x-chain/meta.json
-!content/docs/rpcs/x-chain/index.mdx
 !content/docs/rpcs/x-chain/txn-format.mdx

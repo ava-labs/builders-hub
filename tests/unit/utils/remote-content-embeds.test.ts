@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { embedSections } from "@/utils/remote-content/shared.mts";
+import { describe, expect, it, vi } from "vitest";
+import { applyEmbeds, embedSections, type FileConfig } from "@/utils/remote-content/shared.mts";
 
 const META = {
   contentUrl: "https://github.com/ava-labs/avalanchego/blob/master/vms/evm/imp/cchain/",
@@ -64,5 +64,40 @@ describe("embedSections", () => {
   it("leaves a page that doesn't link to the embedded file unchanged", () => {
     const page = "Intro.\n\n## Warp\n\nSee [the docs](https://build.avax.network/docs).\n";
     expect(embedSections(page, EMBEDDED, META)).toBe(page);
+  });
+});
+
+describe("applyEmbeds", () => {
+  const config: FileConfig = {
+    sourceUrl: "https://raw.githubusercontent.com/ava-labs/avalanchego/master/vms/evm/imp/cchain/config.md",
+    outputPath: "content/docs/nodes/chain-configs/primary-network/c-chain.mdx",
+    title: "C-Chain Configs",
+    description: "",
+    contentUrl: META.contentUrl,
+    embeds: [{ sourceUrl: META.embedSourceUrl, contentUrl: META.embedContentUrl }],
+  };
+
+  it("embeds a file the page links to", async () => {
+    const result = await applyEmbeds(PAGE, config, async () => EMBEDDED);
+    expect(result).toEqual({ content: embedSections(PAGE, EMBEDDED, META), missingEmbeds: [] });
+  });
+
+  it("does not fetch an embed the page does not link to", async () => {
+    const urls: string[] = [];
+    const page = "Intro.\n\n## Warp\n\nSee [the docs](https://build.avax.network/docs).\n";
+    const result = await applyEmbeds(page, config, async (url) => {
+      urls.push(url);
+      return EMBEDDED;
+    });
+    expect(urls).toEqual([]);
+    expect(result).toEqual({ content: page, missingEmbeds: [] });
+  });
+
+  it("publishes the page without a missing embed", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const result = await applyEmbeds(PAGE, config, async () => null);
+    expect(result).toEqual({ content: PAGE, missingEmbeds: [META.embedSourceUrl] });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(META.embedSourceUrl));
+    warn.mockRestore();
   });
 });

@@ -8,6 +8,7 @@ import {
   type DefaultMDXOptions,
 } from 'fumadocs-mdx/config';
 import { remarkPlugins } from './lib/mdx-remark-plugins';
+import { releaseSchema } from './lib/docs/release';
 import rehypeKatex from 'rehype-katex';
 import { z } from 'zod';
 import { rehypeCodeDefaultOptions } from 'fumadocs-core/mdx-plugins';
@@ -71,6 +72,7 @@ export const { docs, meta } = defineDocs({
     schema: frontmatterSchema.extend({
       index: z.boolean().default(false),
       edit_url: z.string().optional(),
+      release: releaseSchema.optional(),
     }),
     postprocess: {
       includeProcessedMarkdown: !isDevelopment,

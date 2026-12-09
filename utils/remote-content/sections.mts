@@ -1,7 +1,5 @@
 import type { FileConfig } from './shared.mts';
 import { getCrossChainConfigs } from './cross-chain.mts';
-import { getApisConfigs } from './apis.mts';
-import { getPrimaryNetworkConfigs } from './primary-network.mts';
 import { getAvalancheL1sConfigs } from './avalanche-l1s.mts';
 import { getAcpsConfigs } from './acps.mts';
 import { getReleasesConfigs } from './releases.mts';
@@ -11,13 +9,12 @@ import { getIcmReleasesConfigs } from './icm-releases.mts';
 export type Section = { name: string; configs: FileConfig[] };
 
 /**
- * Sections whose file lists are written in this repo
+ * Sections whose file lists are written in this repo. The pages built from avalanchego and relayer releases are listed
+ * in scripts/pinned-docs.mjs (see ./pinned.mts).
  */
 export function getFixedSections(): Section[] {
   return [
     { name: 'Cross-Chain', configs: getCrossChainConfigs() },
-    { name: 'APIs', configs: getApisConfigs() },
-    { name: 'Primary Network', configs: getPrimaryNetworkConfigs() },
     { name: 'Avalanche L1s', configs: getAvalancheL1sConfigs() },
     // { name: 'SDKS', configs: getSDKSConfigs() },
   ];

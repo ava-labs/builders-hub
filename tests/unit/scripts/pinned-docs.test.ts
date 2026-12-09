@@ -111,5 +111,11 @@ describe('pinned docs', () => {
       const embeds = embedSections(page, '## APIs\n\nShared text.\n', meta) !== page;
       expect(pageLinksTo(page, pageDir, blobUrl('avalanchego', ref, embedPath)), link).toBe(embeds);
     }
+
+    // embedSections also embeds for an absolute link with no text. A fetch the page then does not use is the safe
+    // side, so only this direction must hold: when embedSections embeds, pageLinksTo is true.
+    const bare = `## Shared Options\n\nSee [](${blobUrl('avalanchego', ref, embedPath)}).\n`;
+    expect(embedSections(bare, '## APIs\n\nShared text.\n', meta)).not.toBe(bare);
+    expect(pageLinksTo(bare, pageDir, blobUrl('avalanchego', ref, embedPath))).toBe(true);
   });
 });
