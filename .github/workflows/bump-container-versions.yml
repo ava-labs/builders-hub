@@ -145,8 +145,13 @@ jobs:
             echo "Versions come from GitHub releases; Docker Hub is only checked to confirm the image tag exists. Release candidates are never pinned. Opened by \`.github/workflows/bump-container-versions.yml\`."
           } > /tmp/pr-body.md
 
-          if [ -n "$(gh pr list --repo "$REPO" --head "$BUMP_BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr edit --repo "$REPO" "$BUMP_BRANCH" --body-file /tmp/pr-body.md
+          # --head also matches a fork's branch of the same name, and `gh pr edit`
+          # given a branch name can pick a merged PR, so edit the open same-repo
+          # PR by its number.
+          pr_number=$(gh pr list --repo "$REPO" --head "$BUMP_BRANCH" --base "$BASE" --state open \
+            --json number,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
+          if [ -n "$pr_number" ]; then
+            gh pr edit "$pr_number" --repo "$REPO" --body-file /tmp/pr-body.md
             echo "Updated the existing PR."
           else
             gh pr create --repo "$REPO" \
