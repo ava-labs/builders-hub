@@ -121,7 +121,8 @@ E2E_BASE_URL=http://localhost:3000 npm test
 Do not edit these by hand:
 - `.source/`: written by `fumadocs-mdx` (postinstall). Imported as `@/.source`.
 - The Prisma client: written by `prisma generate` (postinstall).
-- `abi/event-signatures.generated.ts`, `lib/academy/course-stats.generated.ts`, `scripts/versions.json`: written by postinstall scripts. An install can change them; commit them only when the change is intended.
+- `abi/event-signatures.generated.ts`, `lib/academy/course-stats.generated.ts`: written by postinstall scripts. An install can change them; commit them only when the change is intended.
+- `scripts/versions.json`: the release pins the docs and the Console read. Only the bump workflow (`.github/workflows/bump-container-versions.yml`) changes it, through a PR.
 - `next-env.d.ts`: `next dev` adds a `root-params.d.ts` import. Do not commit that line.
 
 ## Environment

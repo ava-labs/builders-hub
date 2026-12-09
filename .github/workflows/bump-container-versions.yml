@@ -1,17 +1,14 @@
 name: Bump container versions
 
-# Keeps scripts/versions.json (the avalanchego / subnet-evm / icm-relayer image
-# pins the Builder Console hands to users) tracking the latest GitHub releases.
+# Keeps scripts/versions.json (the avalanchego / subnet-evm / icm-relayer
+# release pins that the docs and the Builder Console read) tracking the latest
+# GitHub releases.
 #
-# Why this exists: scripts/update_docker_tags.mjs already runs on postinstall,
-# so a fresh `install` quietly rewrites versions.json and prints "please commit
-# the changes" into a wall of install output that nobody reads. The committed
-# pin therefore drifts. That matters because the script keeps the current value
-# whenever an upstream lookup fails, so the committed file is the fallback that
-# real users get.
-#
-# This job runs the same script on a schedule and opens a PR when it moves, so
-# the drift becomes a review instead of a surprise.
+# Why this exists: the build reads the committed pins as they are, and nothing
+# else rewrites them, not even an install. So a deploy never depends on GitHub
+# answering during the install, and only this job moves a pin: it runs
+# scripts/update_docker_tags.mjs directly and opens a PR, so a person reviews
+# every move. It runs daily so a new release reaches that review within a day.
 #
 # The commit is made through the GitHub contents API rather than `git commit`,
 # because commits created via the API are signed by GitHub and show as
@@ -20,10 +17,10 @@ name: Bump container versions
 
 on:
   schedule:
-    # Mondays, 13:00 UTC (09:00 ET). Scheduled runs only fire on the default
+    # Daily, 13:00 UTC (09:00 ET). Scheduled runs only fire on the default
     # branch, and GitHub delays them under load, so treat this as "some time
-    # Monday morning".
-    - cron: '0 13 * * 1'
+    # each morning".
+    - cron: '0 13 * * *'
   workflow_dispatch:
 
 permissions: {}
