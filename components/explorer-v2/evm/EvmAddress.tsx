@@ -61,7 +61,19 @@ export function EvmAddress({
   const base = `/explorer/${network}/${c.chainSlug}`;
   const sym = c.nativeToken ?? "AVAX";
   const me = addr.toLowerCase();
-  const [tab, setTab] = useState<Tab>(() => tabOf(initialTab));
+  const [tab, setTabState] = useState<Tab>(() => {
+    const param = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("tab") ?? initialTab) : initialTab;
+    return tabOf(param);
+  });
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (next === "txs") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", next);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  };
 
   const summary = useEvmData<AddressSummary>(c.chainId, `address/${addr}`, undefined, { retry404Ms: 15_000 });
   const txs = useEvmData<TxListResponse>(c.chainId, `address/${addr}/txs`, { limit: ADDRESS_TX_PAGE }, { retryFailedMs: 5_000 });
