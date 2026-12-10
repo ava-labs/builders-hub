@@ -251,24 +251,34 @@ function getClaimButtonLabel(
   return <ButtonLabel>{idleLabel}</ButtonLabel>;
 }
 
-function EVMFaucetCard({
-  chain,
-  address,
-  onAddressChange,
-  connectedAddress,
-  onUseConnectedWallet,
-}: {
-  chain: L1ListItem;
-  address: string;
-  onAddressChange: (value: string) => void;
-  connectedAddress: string;
-  onUseConnectedWallet: () => void;
-}) {
+function EVMFaucetCard({ chain, connectedAddress }: { chain: L1ListItem; connectedAddress: string }) {
+  const [address, setAddress] = useState(connectedAddress || '');
+  const [hasEditedAddress, setHasEditedAddress] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const dripAmount = chain.faucetThresholds?.dripAmount || 3;
   const trimmedAddress = address.trim();
   const validAddress = isAddress(trimmedAddress) ? trimmedAddress : '';
+
+  useEffect(() => {
+    if (!hasEditedAddress) {
+      setAddress(connectedAddress || '');
+    }
+  }, [connectedAddress, hasEditedAddress]);
+
+  const handleAddressChange = useCallback((value: string) => {
+    setHasEditedAddress(true);
+    setAddress(value);
+    setError(null);
+    setSuccess(false);
+  }, []);
+
+  const handleUseConnectedWallet = useCallback(() => {
+    setHasEditedAddress(false);
+    setAddress(connectedAddress || '');
+    setError(null);
+    setSuccess(false);
+  }, [connectedAddress]);
 
   const { allowed, isLoading, timeUntilReset, checkRateLimit, markRateLimited, getRateLimitMessage } =
     useFaucetRateLimit({
@@ -281,11 +291,6 @@ function EVMFaucetCard({
   const { getBalanceForChain, isLoading: balanceLoading, error: balanceError } = useFaucetBalance();
   const chainBalance = getBalanceForChain(chain.evmChainId);
   const isRequesting = isClaimingEVM[chain.evmChainId] || false;
-
-  useEffect(() => {
-    setError(null);
-    setSuccess(false);
-  }, [address]);
 
   const handleClaim = useCallback(async () => {
     if (!isAddress(trimmedAddress)) {
@@ -334,11 +339,11 @@ function EVMFaucetCard({
         id={`evm-faucet-address-${chain.evmChainId}`}
         label="Recipient address"
         value={address}
-        onChange={onAddressChange}
+        onChange={handleAddressChange}
         placeholder="0x..."
         error={error}
         connectedAddress={connectedAddress}
-        onUseConnectedWallet={onUseConnectedWallet}
+        onUseConnectedWallet={handleUseConnectedWallet}
       />
       <button
         type="button"
@@ -666,14 +671,7 @@ function Faucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
           />
           <div className={cn(GRID, 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3')}>
             {otherEVMChains.map((chain: L1ListItem) => (
-              <EVMFaucetCard
-                key={chain.id}
-                chain={chain}
-                address={evmAddress}
-                onAddressChange={handleEvmAddressChange}
-                connectedAddress={walletEVMAddress}
-                onUseConnectedWallet={handleUseConnectedEvmWallet}
-              />
+              <EVMFaucetCard key={chain.id} chain={chain} connectedAddress={walletEVMAddress} />
             ))}
           </div>
         </Rise>
