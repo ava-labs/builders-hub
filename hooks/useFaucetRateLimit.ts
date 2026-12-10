@@ -19,6 +19,8 @@ interface RateLimitStatus {
 interface UseFaucetRateLimitOptions {
   faucetType: 'pchain' | 'evm';
   chainId?: string | number;
+  address?: string;
+  requireTestnet?: boolean;
   autoRefresh?: boolean;
   refreshInterval?: number; // in milliseconds
 }
@@ -89,7 +91,7 @@ function loadRateLimitFromStorage(faucetType: string, chainId?: string | number)
 }
 
 export const useFaucetRateLimit = (options: UseFaucetRateLimitOptions) => {
-  const { faucetType, chainId, autoRefresh = false, refreshInterval = 60000 } = options;
+  const { faucetType, chainId, address, requireTestnet = true, autoRefresh = false, refreshInterval = 60000 } = options;
   const { data: session } = useSession();
   const { walletEVMAddress, pChainAddress, isTestnet } = useWalletStore();
   
@@ -112,10 +114,11 @@ export const useFaucetRateLimit = (options: UseFaucetRateLimitOptions) => {
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
   const isFetchingRef = useRef(false);
 
-  const destinationAddress = faucetType === 'pchain' ? pChainAddress : walletEVMAddress;
+  const destinationAddress = address !== undefined ? address : faucetType === 'pchain' ? pChainAddress : walletEVMAddress;
+  const networkReady = !requireTestnet || isTestnet;
 
   const checkRateLimit = useCallback(async (forceRefresh = false) => {
-    if (!session?.user || !destinationAddress || !isTestnet) {
+    if (!session?.user || !destinationAddress || !networkReady) {
       setStatus(DEFAULT_STATUS);
       return;
     }
@@ -184,7 +187,7 @@ export const useFaucetRateLimit = (options: UseFaucetRateLimitOptions) => {
     } finally {
       isFetchingRef.current = false;
     }
-  }, [session?.user, destinationAddress, isTestnet, faucetType, chainId]);
+  }, [session?.user, destinationAddress, networkReady, faucetType, chainId]);
 
   // Format time until reset
   const formatTimeUntilReset = useCallback((resetTime: Date): string => {
@@ -234,7 +237,7 @@ export const useFaucetRateLimit = (options: UseFaucetRateLimitOptions) => {
 
   // Auto refresh
   useEffect(() => {
-    if (autoRefresh && session?.user && destinationAddress && isTestnet) {
+    if (autoRefresh && session?.user && destinationAddress && networkReady) {
       checkRateLimit();
       intervalRef.current = setInterval(() => checkRateLimit(true), refreshInterval);
       
@@ -244,14 +247,27 @@ export const useFaucetRateLimit = (options: UseFaucetRateLimitOptions) => {
         }
       };
     }
-  }, [autoRefresh, refreshInterval, session?.user, destinationAddress, isTestnet, checkRateLimit]);
+  }, [autoRefresh, refreshInterval, session?.user, destinationAddress, networkReady, checkRateLimit]);
 
   // Check on mount or when dependencies change
   useEffect(() => {
-    if (session?.user && destinationAddress && isTestnet) {
+    if (session?.user && destinationAddress && networkReady) {
       checkRateLimit();
+    } else if (!destinationAddress) {
+      const stored = loadRateLimitFromStorage(faucetType, chainId);
+      if (stored && stored.reason === 'user_limit_exceeded') {
+        setStatus({
+          ...DEFAULT_STATUS,
+          allowed: false,
+          reason: stored.reason as RateLimitStatus['reason'],
+          resetTime: stored.resetTime,
+          isLoading: false,
+        });
+      } else {
+        setStatus(DEFAULT_STATUS);
+      }
     }
-  }, [session?.user, destinationAddress, isTestnet, faucetType, chainId]);
+  }, [session?.user, destinationAddress, networkReady, faucetType, chainId]);
 
   const getRateLimitMessage = useCallback((): string => {
     if (status.isLoading) return 'Checking...';
@@ -296,6 +312,6 @@ export const useFaucetRateLimit = (options: UseFaucetRateLimitOptions) => {
     checkRateLimit: () => checkRateLimit(true), // Expose force refresh version
     markRateLimited,
     getRateLimitMessage,
-    canClaim: status.allowed && !status.isLoading && !status.error && isTestnet && !!destinationAddress
+    canClaim: status.allowed && !status.isLoading && !status.error && networkReady && !!destinationAddress
   };
 };
