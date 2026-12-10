@@ -22,3 +22,11 @@ test('?tab=holdings opens the Holdings tab', async ({ app, screen }) => {
   await expect(screen.getByRole('tab', 'Transactions')).toHaveAttribute('aria-selected', 'false');
   await expect(screen.getByText(/^balances read from the chain/)).toBeVisible(DATA);
 });
+
+test('?tab=atomic opens the Atomic tab on C-Chain', async ({ app, screen }) => {
+  await app.open(`${ADDRESS}?tab=atomic`);
+  await expect(screen.getByRole('tab', 'Atomic')).toHaveAttribute('aria-selected', 'true', DATA);
+  await expect(screen.getByRole('tab', 'Transactions')).toHaveAttribute('aria-selected', 'false');
+  await expect(screen.getByRole('link', /Full atomic view/)).toBeVisible(DATA);
+  await expect(screen.getByText(/^Imports and exports between the C-Chain/)).toBeVisible(DATA);
+});
