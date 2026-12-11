@@ -1,5 +1,6 @@
 import l1ChainsData from "@/constants/l1-chains.json";
 import type { Recipe } from "./cache";
+import { APPS_FIXED } from "./fixed/apps";
 import { CCHAIN } from "./fixed/cchain";
 import { L1 } from "./fixed/l1";
 import { NETWORK } from "./fixed/network";
@@ -32,7 +33,7 @@ export interface Fixed {
 const norm = (q: string) => q.toLowerCase().replace(/\s+/g, " ").replace(/[?.!\s]+$/, "").trim();
 
 const BY_CHAIN = new Map<number, Map<string, Fixed>>([
-  [43114, new Map(CCHAIN.map((f) => [norm(f.q), f]))],
+  [43114, new Map([...CCHAIN, ...APPS_FIXED].map((f) => [norm(f.q), f]))],
   [1, new Map(PCHAIN.map((f) => [norm(f.q), f]))],
   [NETWORK_ID, new Map(NETWORK.map((f) => [norm(f.q), f]))],
 ]);
