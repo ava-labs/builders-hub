@@ -6,11 +6,11 @@
 // resolved from the ledger-backed API (claimedBy / origin).
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TxsViewSwitch } from "./views";
-import { chainOfId, crossChainTxUrl } from "@/lib/crosschain-links";
+import { crossChainTxUrl } from "@/lib/crosschain-links";
 import { Board, CellLabel, SectionHeader, TxTypePill, idInk, HEAD, ROW, INK, MUTED, LoadMore, Tabs, EmptyRow, RowDoor, RowSkeleton, HashChip, SpecLine, SpecSheet, StatCell, StatStrip, SubjectHeadline, FIG, UNIT } from "@/components/explorer-v2/ui";
 import { Party } from "@/components/explorer-v2/evm/LiveBoards";
 import { usePrice, usdOfWei } from "@/components/explorer-v2/evm/hooks";
@@ -20,6 +20,7 @@ import { FundFlowDiagram, NoFundMovement, hasFundMovement } from "@/components/e
 import { UtxoColumn } from "@/components/explorer-v2/pchain/utxo-ledger";
 import type { AssetAmount, Utxo } from "@/lib/pchain-explorer";
 import { isAddress } from "@/lib/explorer-query/values";
+import { AVAX_IDS, AtomicStatus, type AtomicTxRow, type LineageHop, avaxAmount, chainName, lane, span, sumNano, useClaims } from "./atomic-shared";
 
 function useAtomic<T>(path: string | null): T | null {
   const [data, setData] = useState<T | null>(null);
@@ -33,90 +34,6 @@ function useAtomic<T>(path: string | null): T | null {
     return () => c.abort();
   }, [path]);
   return data;
-}
-
-const trunc = (s: string, n = 16) => (s.length <= n ? s : `${s.slice(0, n)}…`);
-/** nAVAX → AVAX with the ledger's precision: two places when it is money, four when small, a floor for dust */
-function avaxAmount(nano: string): string {
-  const v = Number(nano) / 1e9;
-  if (v === 0) return "0";
-  if (v >= 1000) return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
-  if (v >= 1) return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  if (v >= 0.0001) return v.toFixed(4);
-  return "<0.0001";
-}
-/** the AVAX asset id on mainnet and on Fuji */
-const AVAX_IDS = new Set(["FvwEAhmxKfeiG8SnEvq42hc6whRyY3EFYAvebMqDNDGCgxN5Z", "U8iRqJoiJm8xZHAacmvYyZVwqQx6uDNtQeP3CQ6fcgQk3JqnK"]);
-const sumNano = (amounts: string[]) => amounts.reduce((a, b) => String(BigInt(a) + BigInt(b)), "0");
-/** the lane a transfer travels: source → destination, the C-Chain named as itself */
-function lane(t: { txType: string; sourceChain?: string; destinationChain?: string }): { from: string; to: string } {
-  return t.txType === "ImportTx" ? { from: chainName(t.sourceChain), to: "C-Chain" } : { from: "C-Chain", to: chainName(t.destinationChain) };
-}
-
-
-interface AtomicTxRow {
-  txHash: string; txType: string; blockNumber: number; timestamp: number;
-  sourceChain?: string; destinationChain?: string;
-  evmAddresses: string[]; amounts: string[]; assetIds: string[];
-}
-interface LineageHop { chain: string; txHash: string; timestamp: number; blockNumber: number }
-
-type Claim = LineageHop | null;
-
-/** An export's claim state, read from its detail: the list feed carries no
- *  lineage. undefined while it loads, null while the UTXO sits unclaimed in
- *  shared memory. Imports need no lookup: the import IS the claim. */
-function useClaims(network: string, rows: AtomicTxRow[]): Map<string, Claim> {
-  const [claims, setClaims] = useState<Map<string, Claim>>(new Map());
-  const asked = useRef(new Set<string>());
-  const want = rows.filter((t) => t.txType === "ExportTx" && !asked.current.has(t.txHash)).map((t) => t.txHash);
-  const key = want.join(",");
-  useEffect(() => {
-    if (!key) return;
-    const hashes = key.split(",");
-    hashes.forEach((h) => asked.current.add(h));
-    for (const h of hashes) {
-      fetch(`/api/catomic/${network}/atomic-tx/${h}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d: { exportedUtxos?: { claimedBy?: LineageHop }[] } | null) => {
-          if (!d) return;
-          const hop = (d.exportedUtxos ?? []).find((u) => u.claimedBy)?.claimedBy ?? null;
-          setClaims((m) => new Map(m).set(h, hop));
-        })
-        .catch(() => {});
-    }
-  }, [network, key]);
-  return claims;
-}
-
-/** "3m 32s": the crossing time between an export and its claim */
-function span(secs: number): string {
-  const s = Math.max(0, Math.round(secs));
-  if (s < 60) return `${s}s`;
-  if (s < 3600) return `${Math.floor(s / 60)}m ${s % 60}s`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
-  return `${Math.floor(s / 86400)}d`;
-}
-
-/** where the transfer stands: an import is done on arrival; an export is
- *  done once the destination chain imports its UTXO */
-function AtomicStatus({ t, claim }: { t: AtomicTxRow; claim: Claim | undefined }) {
-  if (t.txType === "ImportTx") return <StatusMark tone="done" label="imported" />;
-  if (claim === undefined) return <span className="h-3 w-16 animate-pulse bg-zinc-100 dark:bg-zinc-900" />;
-  if (claim === null) return <StatusMark tone="open" label="in shared memory" title="exported, not yet imported on the destination chain" />;
-  return <StatusMark tone="done" label={`claimed · ${span(claim.timestamp - t.timestamp)}`} title={`imported on ${claim.chain} ${span(claim.timestamp - t.timestamp)} after the export`} />;
-}
-
-function StatusMark({ tone, label, title }: { tone: "done" | "open"; label: string; title?: string }) {
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-300" title={title}>
-      <span
-        aria-hidden
-        className={cn("size-1.5 shrink-0", tone === "done" ? "bg-zinc-900 dark:bg-zinc-100" : "border border-zinc-400 dark:border-zinc-500")}
-      />
-      <span className="truncate">{label}</span>
-    </span>
-  );
 }
 
 export function AtomicTxsList({ network, chainSlug, address }: { network: string; chainSlug: string; address?: string }) {
@@ -234,7 +151,7 @@ export function AtomicTxsList({ network, chainSlug, address }: { network: string
                 </span>
                 <span className="flex min-w-0 flex-col md:flex-row md:items-center">
                   <CellLabel>Status</CellLabel>
-                  <AtomicStatus t={t} claim={claims.get(t.txHash)} />
+                  <AtomicStatus network={network} t={t} claim={claims.get(t.txHash)} />
                 </span>
                 <span className={cn(MUTED, "col-span-2 md:col-span-1 md:text-right")} title={`${formatTime(t.timestamp)} · block #${formatNumber(t.blockNumber)}`}>
                   <CellLabel>Age</CellLabel>
@@ -261,12 +178,6 @@ export function AtomicTxsList({ network, chainSlug, address }: { network: string
       </section>
     </EvmShell>
   );
-}
-
-function chainName(c?: string): string {
-  if (!c) return "?";
-  // the API returns blockchain ids: name the Primary Network's on every network
-  return chainOfId(c) ?? trunc(c, 10);
 }
 
 export function AtomicTxDetail({ network, chainSlug, txHash }: { network: string; chainSlug: string; txHash: string }) {
