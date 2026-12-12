@@ -14,7 +14,6 @@ import {
   builderHubDeleteNode,
   createDbNode,
   getUserNodes,
-  ManagedTestnetNodeServiceRequestError,
   selectNewestNode,
 } from './service';
 import { getBlockchainInfo } from '../../../components/toolbox/coreViem/utils/glacier';
@@ -23,6 +22,7 @@ import { prisma } from '@/prisma/prisma';
 import { readJsonBody } from '@/lib/api/json-body';
 import { SUBNET_EVM_VM_ID } from '@/constants/console';
 import { reserveDailyProvision, retryAfterSeconds } from '@/server/services/provision-quota';
+import { ManagedServiceError, managedServiceErrorResponse } from '@/lib/managed-nodes/admin';
 
 // Types moved to ./types
 
@@ -162,12 +162,19 @@ async function handleCreateNode(request: NextRequest): Promise<NextResponse> {
         },
       }, 201);
     } else {
-      return jsonError(502, 'No nodes returned from Builder Hub');
+      return managedServiceErrorResponse(
+        new ManagedServiceError(
+          503,
+          'The managed node service answered HTTP 200 with no node. Try again in a few minutes.',
+          'service_error',
+          200,
+        ),
+      );
     }
 
   } catch (error) {
-    if (error instanceof ManagedTestnetNodeServiceRequestError) {
-      return jsonError(error.status, error.message, error);
+    if (error instanceof ManagedServiceError) {
+      return managedServiceErrorResponse(error);
     }
     // the text of an unknown error can hold a query or a host name: log it, and answer with a fixed text
     return jsonError(500, 'Failed to create node', error);
@@ -216,9 +223,9 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
             : 'Node was already deleted / expired in Builder Hub. It is now removed from your account.',
         });
       } catch (hubError) {
-        const status = hubError instanceof ManagedTestnetNodeServiceRequestError ? hubError.status : 500;
+        if (hubError instanceof ManagedServiceError) return managedServiceErrorResponse(hubError);
         const message = hubError instanceof Error ? hubError.message : 'Failed to delete node from Builder Hub.';
-        return jsonError(status, message, hubError);
+        return jsonError(500, message, hubError);
       }
     }
 

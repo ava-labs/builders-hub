@@ -50,7 +50,7 @@ function CreateManagedTestnetNodeBase() {
   const [isConnectingWallet, setIsConnectingWallet] = useState(false);
 
   // Back-up matcher for the case where createNode couldn't return the DB
-  // node directly (legacy responses) — prefer the synchronously-set
+  // node directly (legacy responses). Prefer the synchronously-set
   // createdNode from handleCreate below.
   useEffect(() => {
     if (createdNode) return;
@@ -102,6 +102,8 @@ function CreateManagedTestnetNodeBase() {
       if (response.node) {
         setCreatedNode(response.node);
       }
+    } catch {
+      // notify() already shows the error. Without this catch the rejection is unhandled.
     } finally {
       setIsCreatingNode(false);
       await fetchNodes();

@@ -271,6 +271,8 @@ function CreateManagedTestnetRelayerBase() {
 
       const response = await createRelayerPromise;
       setCreatedRelayerResponse(response);
+    } catch {
+      // notify() already shows the error. Without this catch the rejection is unhandled.
     } finally {
       setIsCreatingRelayer(false);
       await fetchRelayers();

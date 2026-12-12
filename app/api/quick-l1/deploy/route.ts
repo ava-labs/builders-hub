@@ -6,6 +6,7 @@ import { readJsonBody } from '@/lib/api/json-body';
 import { getUserId, rateLimited } from '@/app/api/managed-testnet-nodes/utils';
 import { getAuthSession } from '@/lib/auth/authSession';
 import { withQuickL1WafToken } from '@/lib/quick-l1/waf';
+import { forwardToQuickL1 } from '@/lib/quick-l1/proxy';
 import { reserveDailyProvision, retryAfterSeconds } from '@/server/services/provision-quota';
 
 // validatorMode and precompiles go to the quick-l1 service as sent, so their other keys pass through.
@@ -36,7 +37,7 @@ const deployBodySchema = z.object({
  *
  * Auth:
  *   - Requires a builders-hub session. Unauthenticated calls 401.
- *   - Never trust `userId` from the request body — we overwrite it
+ *   - Never trust `userId` from the request body: we overwrite it
  *     server-side from the session.
  *
  * Behavior:
@@ -48,7 +49,7 @@ const deployBodySchema = z.object({
  *
  * Rate limit: 5 deploys/min per account in prod. Each deploy provisions
  * a managed validator node, deploys ~7 contracts, and (optionally) bridges
- * tokens — this caps abusive bursts while staying well above legitimate
+ * tokens. This caps abusive bursts while staying well above legitimate
  * "I made a typo, retry" use. That limit lives in each instance's memory;
  * the daily cap (QUICK_L1_DAILY_DEPLOYS, server/services/provision-quota.ts)
  * is kept in the database and shared with Studio's Quick L1 launches.
@@ -64,7 +65,7 @@ async function rateLimitIdentifier(): Promise<string> {
 async function handlePost(
   request: NextRequest,
 ): Promise<NextResponse<DeployResponse | { error: string }>> {
-  // Gate the whole endpoint behind builders-hub auth — no deploys for
+  // Gate the whole endpoint behind builders-hub auth: no deploys for
   // anonymous callers. In development `getUserId` falls back to a fixed
   // `'dev-user-id'` when signed out, so local flows keep working.
   const { userId, error } = await getUserId();
@@ -83,7 +84,7 @@ async function handlePost(
     );
   }
   // Mirror avalanchego's CreateChainTx rule (vms/platformvm/txs/create_chain_tx.go):
-  // ASCII letters, digits, and spaces only — no `_`, `-`, `.`, emoji, accents.
+  // ASCII letters, digits, and spaces only (no `_`, `-`, `.`, emoji, accents).
   // Catching this here avoids a round trip to the quick-l1 service
   // (which also re-validates) and gives the user a faster 400.
   const trimmedChainName = clientBody.chainName.trim();
@@ -110,7 +111,7 @@ async function handlePost(
   // quick-l1 service.
   //
   // Note: nested fields on validatorMode (e.g. stakingTokenAddress for
-  // erc20-pos) pass through to the backend untouched — zod handles the
+  // erc20-pos) pass through to the backend untouched: zod handles the
   // 0x regex validation server-side. We deliberately don't re-validate
   // those here so the proxy stays a thin shape-check layer.
   const validatorMode = clientBody.validatorMode ?? { type: 'poa' as const };
@@ -170,7 +171,7 @@ async function handlePost(
         { status: 429, headers: { 'retry-after': retryAfterSeconds(quota.resetAt) } },
       );
     }
-    const res = await fetch(withQuickL1WafToken(`${upstream.replace(/\/$/, '')}/deploy`), {
+    return forwardToQuickL1(withQuickL1WafToken(`${upstream.replace(/\/$/, '')}/deploy`), {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -178,11 +179,6 @@ async function handlePost(
         'x-builder-hub-url': builderHubUrl,
       },
       body: JSON.stringify(body),
-    });
-    const text = await res.text();
-    return new NextResponse(text, {
-      status: res.status,
-      headers: { 'content-type': res.headers.get('content-type') ?? 'application/json' },
     });
   }
 

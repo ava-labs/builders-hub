@@ -249,10 +249,22 @@ export function lookupTxAcrossChainsCached(hash: string, network: PchainNetwork 
 
 /* What the X-Chain API can tell a CB58 id is: tx or genesis asset. There is
    no x-api "search" resource, so the id is probed as a tx first and an
-   asset second — a CreateAssetTx id names an asset that has no tx page. */
+   asset second: a CreateAssetTx id names an asset that has no tx page.
+   "unknown": a probe failed twice (an upstream timeout, a 5xx), so the id may
+   still be an X-Chain tx. Only a 404 from both probes is "none". */
 export interface XchainHit {
-  type: "tx" | "asset" | "none";
+  type: "tx" | "asset" | "none" | "unknown";
   id: string;
+}
+
+type Probe = "yes" | "no" | "unknown";
+
+/** One X-Chain probe: yes on a 2xx, no on a 404, unknown on any other answer. A failed read is asked once more. */
+async function xchainHas(network: string, resource: "tx" | "asset", q: string, retry = true): Promise<Probe> {
+  const res = await fetch(`/api/xchain/${network}/${resource}/${encodeURIComponent(q)}`, SOFT_READ).catch(() => null);
+  if (res && isOk(res)) return "yes";
+  if (res && statusOf(res) === 404) return "no";
+  return retry ? xchainHas(network, resource, q, false) : "unknown";
 }
 
 const XCHAIN_HIT: Record<"tx" | "asset", { icon: EntityHit["icon"]; label: string }> = {
@@ -261,23 +273,35 @@ const XCHAIN_HIT: Record<"tx" | "asset", { icon: EntityHit["icon"]; label: strin
 };
 
 const xchainSearchCache = new Map<string, Promise<XchainHit>>();
-/** One probe pair per id per session, shared by the dropdown row and Enter. */
+/** One probe pair per id per session, shared by the dropdown row and Enter. An unknown answer is not kept: the next
+ *  call asks again. */
 export function xchainSearchCached(network: string, q: string): Promise<XchainHit> {
   const key = `${network}:${q}`;
-  let p = xchainSearchCache.get(key);
-  if (!p) {
-    const has = (resource: "tx" | "asset") =>
-      fetch(`/api/xchain/${network}/${resource}/${encodeURIComponent(q)}`, SOFT_READ).then((res) => isOk(res));
-    p = has("tx")
-      .then(async (tx): Promise<XchainHit> => (tx ? { type: "tx", id: q } : { type: (await has("asset")) ? "asset" : "none", id: q }))
-      .catch(() => ({ type: "none" as const, id: q }));
-    xchainSearchCache.set(key, p);
-  }
-  return p;
+  const kept = xchainSearchCache.get(key);
+  if (kept) return kept;
+  const read = (async (): Promise<XchainHit> => {
+    const tx = await xchainHas(network, "tx", q);
+    if (tx === "yes") return { type: "tx", id: q };
+    const asset = await xchainHas(network, "asset", q);
+    if (asset === "yes") return { type: "asset", id: q };
+    return { type: tx === "no" && asset === "no" ? "none" : "unknown", id: q };
+  })();
+  xchainSearchCache.set(key, read);
+  void read.then((hit) => {
+    if (hit.type === "unknown" && xchainSearchCache.get(key) === read) xchainSearchCache.delete(key);
+  });
+  return read;
 }
+
+/** Whether an X-Chain answer names a page to open. */
+export const xchainFound = (hit: XchainHit): hit is XchainHit & { type: "tx" | "asset" } =>
+  hit.type === "tx" || hit.type === "asset";
 
 /** The X-Chain's answer to a CB58 id as an entity row. */
 export function xchainHit(q: string, network: string, found: XchainHit): EntityHit {
+  if (found.type === "unknown") {
+    return { icon: "tx", label: "Chain ID", id: q, href: null, detail: "The X-Chain did not answer. Try again", status: "notfound" };
+  }
   return found.type === "none"
     ? { icon: "tx", label: "Chain ID", id: q, href: null, detail: "Nothing matched", status: "notfound" }
     : {
@@ -419,9 +443,14 @@ function pchainSearchCached(network: string, q: string): Promise<SearchResult> {
   const key = `${network}:${q}`;
   let p = pchainSearchCache.get(key);
   if (!p) {
-    p = fetch(pchainApiPath(network, "search", { q }))
-      .then((res) => (res.ok ? res.json() : { type: "none", id: q }))
-      .catch(() => ({ type: "none" as const, id: q }));
+    // a failed search reads as "none" for this call, but is not kept: the next call asks again
+    const read: Promise<SearchResult> = fetch(pchainApiPath(network, "search", { q }))
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .catch(() => {
+        if (pchainSearchCache.get(key) === read) pchainSearchCache.delete(key);
+        return { type: "none" as const, id: q };
+      });
+    p = read;
     pchainSearchCache.set(key, p);
   }
   return p;
