@@ -152,7 +152,7 @@ export const ALL_PAGE_ENTRIES = [
   'source.config.ts',
   'scripts/build-remote.mjs',
   'scripts/build-with-typecheck.mjs',
-  'scripts/update_docker_tags.mjs',
+  'utils/remote-content.mts',
   'scripts/generate-event-signatures.mts',
   'scripts/academy/generate-course-stats.mts',
   'utils/update-index.ts',

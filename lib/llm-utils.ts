@@ -1,5 +1,6 @@
 import type { Page } from 'fumadocs-core/source';
 import { readFile } from 'fs/promises';
+import { replaceVersionPlaceholders } from '@/lib/remark-pinned-versions';
 
 // Type assertion for getText method (available when includeProcessedMarkdown is enabled)
 interface PageDataWithText {
@@ -30,5 +31,6 @@ export async function getLLMText(page: Page) {
     }
   }
 
-  return `# ${page.data.title} (${page.url})\n\n${content}`;
+  // Raw text skips the remark plugins, so the install guides' version placeholders are filled here.
+  return `# ${page.data.title} (${page.url})\n\n${replaceVersionPlaceholders(content)}`;
 }

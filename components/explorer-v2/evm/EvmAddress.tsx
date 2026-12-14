@@ -13,11 +13,13 @@ import { EvmContract, useIsContract, useVerifiedContract } from "./EvmContract";
 import { EvmToken } from "./EvmToken";
 import { TokenMark, NativeMark } from "./TokenMark";
 import { TxTable, TransferTable, EmptyRow } from "./AddressTables";
+import { AddressAtomicTable } from "./AddressAtomicTable";
 import { AddressChips, OverviewCards, PillTabs, type Who } from "./AddressOverview";
 import { useAddressBalances } from "./useErc20";
 import { formatPriceUsd, formatTokenAmount, formatUsd, usdOfToken, usdValue, useTokenList, useTokenPrices } from "@/lib/token-list";
 import { useChainContext } from "@/app/(home)/explorer/[network]/[chain]/layout.client";
 import { ADDRESS_TX_PAGE, knownAddress, type AddressSummary, type Transfer, type TxListResponse, type TxSummary, type TransferListResponse } from "@/lib/evm-explorer";
+import { isPchainNetwork } from "@/lib/pchain-explorer";
 import { readRpc } from "@/lib/explorer-rpc";
 
 /* An address, laid out like the Etherscan account page: chips that say
@@ -26,8 +28,8 @@ import { readRpc } from "@/lib/explorer-rpc";
    on. When the address is itself a token contract the page becomes the
    token's. */
 
-type Tab = "txs" | "transfers" | "holdings" | "contract";
-const LABELS: Record<Tab, string> = { txs: "Transactions", transfers: "Token Transfers", holdings: "Holdings", contract: "Contract" };
+type Tab = "txs" | "transfers" | "atomic" | "holdings" | "contract";
+const LABELS: Record<Tab, string> = { txs: "Transactions", transfers: "Token Transfers", atomic: "Atomic", holdings: "Holdings", contract: "Contract" };
 const TABS = Object.keys(LABELS) as Tab[];
 
 /** ?tab= names a view; anything else opens the transactions */
@@ -59,7 +61,19 @@ export function EvmAddress({
   const base = `/explorer/${network}/${c.chainSlug}`;
   const sym = c.nativeToken ?? "AVAX";
   const me = addr.toLowerCase();
-  const [tab, setTab] = useState<Tab>(() => tabOf(initialTab));
+  const [tab, setTabState] = useState<Tab>(() => {
+    const param = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("tab") ?? initialTab) : initialTab;
+    return tabOf(param);
+  });
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (next === "txs") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", next);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  };
 
   const summary = useEvmData<AddressSummary>(c.chainId, `address/${addr}`, undefined, { retry404Ms: 15_000 });
   const txs = useEvmData<TxListResponse>(c.chainId, `address/${addr}/txs`, { limit: ADDRESS_TX_PAGE }, { retryFailedMs: 5_000 });
@@ -112,8 +126,9 @@ export function EvmAddress({
   const loading = summary.loading && !s;
   const error = s ? null : summary.error;
 
-  const tabs: Tab[] = isContract ? TABS : TABS.filter((t) => t !== "contract");
-  const activeTab: Tab = tab === "contract" && !isContract ? "txs" : tab;
+  const hasAtomic = isPchainNetwork(network) && c.chainSlug === "c-chain";
+  const tabs: Tab[] = TABS.filter((t) => (t === "contract" ? isContract : t === "atomic" ? hasAtomic : true));
+  const activeTab: Tab = (tab === "contract" && !isContract) || (tab === "atomic" && !hasAtomic) ? "txs" : tab;
 
   // a fixture with an ABI is a precompile: built in, so nothing to verify
   const who: Who = verified ? "Verified contract" : fixture?.abi ? "Precompile" : isContract ? "Contract" : "Account";
@@ -188,6 +203,8 @@ export function EvmAddress({
                   <TxTable txs={txPages.items} total={s.txCount} rpcUrl={liveRpc} self={addr} base={base} symbol={sym} usd={usd} chainId={c.chainId} tokens={tokens} loading={txs.loading} error={txs.error} retry={txs.retry} more={{ onMore: txPages.more, hasMore: txPages.hasMore, loading: txPages.loadingMore }} />
                 ) : activeTab === "transfers" ? (
                   <TransferTable transfers={transferPages.items} self={addr} base={base} chainId={c.chainId} tokens={tokens} prices={prices} loading={transfers.loading} error={transfers.error} retry={transfers.retry} rpcUrl={readRpc(c.chainId, c.rpcUrl)} more={{ onMore: transferPages.more, hasMore: transferPages.hasMore, loading: transferPages.loadingMore }} />
+                ) : activeTab === "atomic" ? (
+                  <AddressAtomicTable network={network} addr={addr} base={base} usd={usd} />
                 ) : (
                   <Board>
                     <div className={cn(HEAD, "grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_8rem_10rem]")}>

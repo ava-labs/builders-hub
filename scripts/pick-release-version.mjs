@@ -1,6 +1,7 @@
 /**
- * Release selection for scripts/update_docker_tags.mjs. A separate module so a
- * unit test can import it without running the updater.
+ * Release selection for scripts/update_docker_tags.mjs, and the release order
+ * scripts/pinned-docs.mjs resolves paths by. A separate module so a unit test
+ * can import it without running the updater.
  */
 
 const STABLE = /^v(\d+)\.(\d+)\.(\d+)$/;
@@ -63,4 +64,24 @@ export function pickReleaseVersion(releases, { isFuji, prefix = '' }) {
         if (!best || compareKeys(key, best.key) > 0) best = { key, version };
     }
     return best ? best.version : null;
+}
+
+function releaseKey(version) {
+    // A bare version has no release to mark it prerelease, and the testnet rule takes both forms.
+    const key = sortKey({ prerelease: false }, version, true);
+    if (!key) throw new Error(`Not a release version: ${version}`);
+    return key;
+}
+
+/**
+ * Orders two release versions, vX.Y.Z or vX.Y.Z-fuji, as testnet orders them
+ * (vX.Y.Z-fuji sorts below vX.Y.Z): negative when `a` is older, positive when
+ * newer, 0 when equal. Throws for anything else, a release candidate included.
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+export function compareVersions(a, b) {
+    return compareKeys(releaseKey(a), releaseKey(b));
 }

@@ -1,17 +1,25 @@
 name: Bump container versions
 
-# Keeps scripts/versions.json (the avalanchego / subnet-evm / icm-relayer image
-# pins the Builder Console hands to users) tracking the latest GitHub releases.
+# Keeps scripts/versions.json (the avalanchego / subnet-evm / icm-relayer
+# release pins that the docs and the Builder Console read) tracking the latest
+# GitHub releases.
 #
-# Why this exists: scripts/update_docker_tags.mjs already runs on postinstall,
-# so a fresh `install` quietly rewrites versions.json and prints "please commit
-# the changes" into a wall of install output that nobody reads. The committed
-# pin therefore drifts. That matters because the script keeps the current value
-# whenever an upstream lookup fails, so the committed file is the fallback that
-# real users get.
+# Why this exists: the build reads the committed pins as they are, and nothing
+# else rewrites them, not even an install. So a deploy never depends on GitHub
+# answering during the install, and only this job moves a pin: it runs
+# scripts/update_docker_tags.mjs directly and opens a PR, so a person reviews
+# every move. It runs daily so a new release reaches that review within a day.
 #
-# This job runs the same script on a schedule and opens a PR when it moves, so
-# the drift becomes a review instead of a surprise.
+# The PR also carries a docs report (scripts/bump-docs-report.mjs): for each
+# pin that moved, which pinned doc files are unchanged, changed, moved or
+# missing at the new tag, with the diffs, plus a "docs paths" commit status
+# that fails when a file is missing. A PR opened with the workflow token starts
+# no other workflow, so this is the only doc check a bump PR gets.
+#
+# Only a run on the default branch opens or updates the PR: the PR's base is
+# the branch the run is on, and every run rebuilds the shared bump branch from
+# it. A run on another branch writes the docs report to its job summary and
+# stops there.
 #
 # The commit is made through the GitHub contents API rather than `git commit`,
 # because commits created via the API are signed by GitHub and show as
@@ -20,10 +28,10 @@ name: Bump container versions
 
 on:
   schedule:
-    # Mondays, 13:00 UTC (09:00 ET). Scheduled runs only fire on the default
+    # Daily, 13:00 UTC (09:00 ET). Scheduled runs only fire on the default
     # branch, and GitHub delays them under load, so treat this as "some time
-    # Monday morning".
-    - cron: '0 13 * * 1'
+    # each morning".
+    - cron: '0 13 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -40,6 +48,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      statuses: write
     name: Check for new releases
     runs-on: ubuntu-latest
     steps:
@@ -53,8 +62,9 @@ jobs:
         with:
           node-version: '22'
 
-      # No dependency install: the updater is plain Node using only built-in
-      # modules, and skipping install avoids running postinstall side effects.
+      # No dependency install: the updater and the docs report are plain Node
+      # using only built-in modules, and skipping install avoids running
+      # postinstall side effects.
       - name: Check for new releases
         id: check
         env:
@@ -71,8 +81,28 @@ jobs:
             git --no-pager diff -- scripts/versions.json
           fi
 
-      - name: Open or update the bump PR
+      # No token: the report needs none, and it handles upstream text. Its
+      # stdout repeats the upstream diffs, and the runner reads a line that
+      # starts with "::" as a workflow command, so stdout goes to /dev/null;
+      # the next steps read the report from /tmp.
+      - name: Report pinned doc changes
         if: steps.check.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          # A report that fails (GitHub unreachable, say) must not hold the
+          # bump back: the PR body and the status say it did not run instead.
+          # HEAD holds the old pins; the updater changed only the working copy.
+          if ! {
+            git show HEAD:scripts/versions.json > /tmp/old-versions.json &&
+              node ./scripts/bump-docs-report.mjs /tmp/old-versions.json scripts/versions.json \
+                /tmp/docs-report.md /tmp/docs-status.json > /dev/null
+          }; then
+            echo "The docs report did not run; see the workflow log, then re-run this workflow." > /tmp/docs-report.md
+            echo '{"state":"failure","description":"Docs report did not run"}' > /tmp/docs-status.json
+          fi
+
+      - name: Open or update the bump PR
+        if: steps.check.outputs.changed == 'true' && github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -92,21 +122,26 @@ jobs:
               -f ref="refs/heads/$BUMP_BRANCH" -f sha="$base_sha" >/dev/null
           fi
 
-          # Commit via the contents API so the commit is signed by GitHub.
+          # Commit via the contents API so the commit is signed by GitHub. The
+          # docs status goes on this commit.
           file_sha=$(gh api "repos/$REPO/contents/scripts/versions.json?ref=$BUMP_BRANCH" --jq '.sha')
-          gh api --method PUT "repos/$REPO/contents/scripts/versions.json" \
+          commit_sha=$(gh api --method PUT "repos/$REPO/contents/scripts/versions.json" \
             -f message="chore(console): bump container versions to latest releases" \
             -f content="$(base64 -w0 scripts/versions.json)" \
             -f sha="$file_sha" \
-            -f branch="$BUMP_BRANCH" >/dev/null
+            -f branch="$BUMP_BRANCH" \
+            --jq '.commit.sha')
 
-          # Body: the actual pin changes, plus the updater's own output.
+          # Body: the actual pin changes, the docs report, then the updater's
+          # own output.
           {
             echo "New upstream releases are available. Pins updated to match."
             echo
             echo '```'
             git --no-pager diff --unified=0 -- scripts/versions.json | grep -E '^[+-]\s+"' || true
             echo '```'
+            echo
+            cat /tmp/docs-report.md
             echo
             echo "<details><summary>Updater output</summary>"
             echo
@@ -119,8 +154,13 @@ jobs:
             echo "Versions come from GitHub releases; Docker Hub is only checked to confirm the image tag exists. Release candidates are never pinned. Opened by \`.github/workflows/bump-container-versions.yml\`."
           } > /tmp/pr-body.md
 
-          if [ -n "$(gh pr list --repo "$REPO" --head "$BUMP_BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr edit --repo "$REPO" "$BUMP_BRANCH" --body-file /tmp/pr-body.md
+          # --head also matches a fork's branch of the same name, and `gh pr edit`
+          # given a branch name can pick a merged PR, so edit the open same-repo
+          # PR by its number.
+          pr_number=$(gh pr list --repo "$REPO" --head "$BUMP_BRANCH" --base "$BASE" --state open \
+            --json number,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
+          if [ -n "$pr_number" ]; then
+            gh pr edit "$pr_number" --repo "$REPO" --body-file /tmp/pr-body.md
             echo "Updated the existing PR."
           else
             gh pr create --repo "$REPO" \
@@ -128,3 +168,23 @@ jobs:
               --title "chore(console): bump container versions to latest releases" \
               --body-file /tmp/pr-body.md
           fi
+
+          # The details link opens this run's log, which says why a report did
+          # not run.
+          state=$(jq -r '.state' /tmp/docs-status.json)
+          description=$(jq -r '.description' /tmp/docs-status.json)
+          gh api --method POST "repos/$REPO/statuses/$commit_sha" \
+            -f state="$state" \
+            -f context='docs paths' \
+            -f description="$description" \
+            -f target_url="$GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID" >/dev/null
+
+      - name: Write the docs report to the job summary
+        if: steps.check.outputs.changed == 'true' && github.ref_name != github.event.repository.default_branch
+        run: |
+          set -euo pipefail
+          {
+            echo "This run is not on the default branch, so it opened no PR and set no status."
+            echo
+            cat /tmp/docs-report.md
+          } >> "$GITHUB_STEP_SUMMARY"

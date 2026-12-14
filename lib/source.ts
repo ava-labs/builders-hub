@@ -7,7 +7,7 @@ import {
 } from 'fumadocs-core/source';
 import { createElement } from 'react';
 import { icons } from 'lucide-react';
-import { meta, docs, blog as blogs, course, courseMeta, integrations } from '@/.source';
+import { meta, docs, blog as blogs, course, courseMeta, integrations, fujiDocs, fujiMeta } from '@/.source';
 import { openapiPlugin } from 'fumadocs-openapi/server';
 import { filterTreeWithOwnId } from './page-tree-filter';
 
@@ -19,6 +19,14 @@ export const documentation = loader({
   },
   plugins: [openapiPlugin() as any],
   source: createMDXSource(docs, meta as any),
+});
+
+// The Fuji copies of pinned pages, served at /docs/fuji/<same path> while the Fuji pin differs from Mainnet. Only the
+// Fuji route and the raw markdown route read it: search, llms.txt, llms-full.txt and the MCP server read
+// `documentation`, so they never list a copy, and the sidebar shows the Mainnet tree.
+export const fujiDocumentation = loader({
+  baseUrl: '/docs/fuji',
+  source: createMDXSource(fujiDocs, fujiMeta as any),
 });
 
 // Helper function to filter top-level sections only

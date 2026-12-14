@@ -19,7 +19,8 @@ import { generateText } from 'ai';
 import { answerQuestion } from '@/lib/explorer-query/answer';
 import { EXAMPLES, L1_EXAMPLES, NETWORK_EXAMPLES, PCHAIN_EXAMPLES } from '@/lib/explorer-query/examples';
 import { fixedRecipe, fixedRoute } from '@/lib/explorer-query/fixed';
-import { CCHAIN as CCHAIN_FIXED } from '@/lib/explorer-query/fixed/cchain';
+import { APPS_FIXED } from '@/lib/explorer-query/fixed/apps';
+import { CCHAIN as CCHAIN_FIXED_OWN } from '@/lib/explorer-query/fixed/cchain';
 import { L1 as L1_FIXED } from '@/lib/explorer-query/fixed/l1';
 import { NETWORK as NETWORK_FIXED } from '@/lib/explorer-query/fixed/network';
 import { PCHAIN as PCHAIN_FIXED } from '@/lib/explorer-query/fixed/pchain';
@@ -28,6 +29,7 @@ import { collapseMacros } from '@/lib/explorer-query/macros';
 import { NETWORK_ID } from '@/lib/explorer-query/target';
 import { visualSpecSchema } from '@/lib/explorer-query/visual-spec';
 
+const CCHAIN_FIXED = [...CCHAIN_FIXED_OWN, ...APPS_FIXED];
 const CCHAIN = EXAMPLES.flatMap((g) => g.items.map((i) => i.q));
 const PCHAIN = PCHAIN_EXAMPLES.flatMap((g) => g.items.map((i) => i.q));
 const L1 = L1_EXAMPLES.flatMap((g) => g.items.map((i) => i.q));
@@ -63,11 +65,11 @@ describe('the suggested questions', () => {
     }
   });
 
-  it('are in three to six groups a page, which the page filters by, each asked once and each fixed answer suggested', () => {
+  it('are in three to seven groups a page, which the page filters by, each asked once and each fixed answer suggested', () => {
     for (const page of PAGES) {
       const groups = page.examples.map((g) => g.group);
       expect(groups.length, String(page.chainId)).toBeGreaterThanOrEqual(3);
-      expect(groups.length, String(page.chainId)).toBeLessThanOrEqual(6);
+      expect(groups.length, String(page.chainId)).toBeLessThanOrEqual(7);
       expect(new Set(groups).size, String(page.chainId)).toBe(groups.length);
       // a group is known by its colour too
       expect(new Set(page.examples.map((g) => g.hue)).size, String(page.chainId)).toBe(groups.length);

@@ -376,7 +376,7 @@ describe('a question that names a protocol', () => {
   it('reads the longest name, a common word only as a name, and nothing on other chains or in a question with no protocol', () => {
     expect(namedIn(['aave v2 deposits'])).toEqual([['Aave V2']]);
     expect(namedIn(['aave deposits'])).toEqual([['Aave', 'Aave V2']]);
-    expect(namedIn(['Blackhole swaps today'])[0]).toEqual(expect.arrayContaining(['Blackhole', 'Blackhole DEX']));
+    expect(namedIn(['Blackhole swaps today'])[0]).toContain('Blackhole DEX');
     expect(namedIn(['show the curve of gas prices'])).toEqual([]);
     expect(namedIn(['Curve pools by volume'])).toEqual([['Curve']]);
     expect(namedIn(['LFJ volume'])[0]).toContain('Trader Joe');

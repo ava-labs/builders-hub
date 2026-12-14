@@ -6,6 +6,7 @@ import path from 'node:path'
 import { loader } from 'fumadocs-core/source'
 import { generateFiles } from 'fumadocs-openapi'
 import { createOpenAPI } from 'fumadocs-openapi/server'
+import { PINNED_DOCS } from '@/scripts/pinned-docs.mjs'
 import { getFixedSections } from '@/utils/remote-content/sections.mts'
 import { rpcReferenceOptions } from '@/scripts/rpc-reference-options.mts'
 
@@ -80,10 +81,10 @@ describe('docs sidebar coverage', () => {
     ).toEqual([])
   })
 
-  // The ACP and release sections stay out: their file lists come from the GitHub API.
+  // The ACP and release sections stay out: their file lists come from the GitHub API. The pages pinned to releases
+  // (scripts/pinned-docs.mjs) are synced pages too.
   it('publishes every synced upstream page inside a docs sidebar', () => {
-    const synced = getFixedSections()
-      .flatMap((section) => section.configs)
+    const synced = [...getFixedSections().flatMap((section) => section.configs), ...PINNED_DOCS]
       .map((config) => config.outputPath)
       .filter((output) => output.startsWith('content/docs/'))
       .map((output) => path.relative('content/docs', output))

@@ -19,6 +19,11 @@ export interface SidebarActionsProps {
   pageType?: 'docs' | 'academy';
 }
 
+// Pinned docs link to their file at a release tag (a /blob/ URL), which cannot be edited.
+export function sourceButtonLabel(url: string): 'View source on GitHub' | 'Edit on GitHub' {
+  return url.includes('/blob/') ? 'View source on GitHub' : 'Edit on GitHub';
+}
+
 export function SidebarActions({
   editUrl,
   title,
@@ -97,7 +102,7 @@ Page: [${fullPath}](https://build.avax.network${fullPath})
     <div className="flex flex-col gap-3 pb-4 border-t pt-4">
       <p className="text-sm font-medium text-muted-foreground mb-1">Page Actions</p>
       
-      {/* Primary action: Edit on GitHub */}
+      {/* Primary action: the page's source on GitHub */}
       <Button 
         variant="default" 
         size="sm" 
@@ -110,7 +115,7 @@ Page: [${fullPath}](https://build.avax.network${fullPath})
           rel="noreferrer noopener"
         >
           <Github className="size-4" />
-          Edit on GitHub
+          {sourceButtonLabel(editUrl)}
           <ExternalLink className="size-3 ml-auto" />
         </a>
       </Button>

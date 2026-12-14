@@ -1,6 +1,7 @@
 /* The suggested questions on the Query page. The warm job answers
    these ahead of time, so a first click only runs the SQL. */
 
+import { APPS, appQuestion } from "./apps-list";
 import { NETWORK_ID, NETWORK_SLUG, isCChain } from "./target";
 
 /** the shape of chart a suggestion's answer draws, previewed on its card */
@@ -57,6 +58,13 @@ export const EXAMPLES: { group: string; hue: string; items: { q: string; hint: s
     items: [
       { q: "Lending deposits, withdrawals, borrows and repayments per day", hint: "Aave v3 and Benqi, in and out", glyph: "stack" },
       { q: "Liquidations per day over the last 30 days", hint: "Debt repaid, collateral seized", glyph: "bars" },
+    ],
+  },
+  {
+    group: "Apps",
+    hue: "#db2777",
+    items: [
+      ...APPS.flatMap((a) => [{ q: appQuestion(a.name), hint: `Transactions and ${a.source.kind === "accounts" ? "accounts" : "senders"}, week on week`, glyph: a.glyph }, ...(a.details ?? [])]),
     ],
   },
 ];

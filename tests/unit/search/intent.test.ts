@@ -5,6 +5,7 @@ import { createContentHighlighter } from 'fumadocs-core/search';
 import { describe, expect, it } from 'vitest';
 import { TOOLS } from '@/components/toolbox/console/toolbox/tools';
 import { highlightTerms, isQuestion, queryWords, searchIntent, VOCABULARY } from '@/lib/search/intent';
+import { PINNED_DOCS } from '@/scripts/pinned-docs.mjs';
 import { getFixedSections } from '@/utils/remote-content/sections.mts';
 
 const REPO = path.join(__dirname, '../../..');
@@ -136,9 +137,10 @@ const TRACKED = new Set(
   execFileSync('git', ['ls-files', '--', 'content'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean),
 );
 const REMOTE = new Map(
-  getFixedSections()
-    .flatMap((section) => section.configs)
-    .map((config) => [config.outputPath, config.title]),
+  [...getFixedSections().flatMap((section) => section.configs), ...PINNED_DOCS].map((config) => [
+    config.outputPath,
+    config.title,
+  ]),
 );
 
 function frontmatterTitle(file: string): string | undefined {

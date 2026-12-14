@@ -34,7 +34,7 @@
     "blueprints:test": "cd blueprints && forge test",
     "blueprints:audit": "node --require ./scripts/studio/server-only.cjs --import tsx ./scripts/studio/audit-blueprints.ts",
     "studio:audit-fixtures": "node --require ./scripts/studio/server-only.cjs --import tsx ./scripts/studio/build-audit-fixtures.ts",
-    "postinstall": "prisma generate && fumadocs-mdx && node ./scripts/update_docker_tags.mjs && tsx ./scripts/generate-event-signatures.mts && tsx ./scripts/academy/generate-course-stats.mts",
+    "postinstall": "prisma generate && fumadocs-mdx && tsx ./scripts/generate-event-signatures.mts && tsx ./scripts/academy/generate-course-stats.mts",
     "postbuild": "tsx ./utils/update-index.ts",
     "commitlint": "commitlint --edit",
     "prepare": "husky"

@@ -1,5 +1,6 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
+import { fakeAuth } from '../lib/fake-auth';
 import { openAsReturningVisitor } from './helpers';
 
 test('console opens on its dashboard', { tags: ['smoke'] }, async ({ app, screen, browser }) => {
@@ -24,15 +25,78 @@ test('unit converter shows its tool and converts without a wallet', async ({ app
   await expect(wei).toHaveValue('2000000000000000000');
 });
 
-test('faucet asks for a wallet before it shows the tool', async ({ app, screen, browser }) => {
+test('faucet asks for a Builder Hub account without requiring a wallet', async ({ app, screen, browser }) => {
   await openAsReturningVisitor(app, browser, '/console/primary-network/faucet');
-  const gate = browser.locator('[data-console-tool-gate]');
-  await expect(gate.getByRole('heading', 'To use this tool you need:')).toBeVisible();
-  await expect(gate.getByText('Wallet connected')).toBeVisible();
-  await expect(browser.locator('[data-console-tool]')).toHaveCount(0);
+  // useAccountRequirements bypasses the login gate on localhost/dev; production and previews enforce it.
+  const host = app.baseUrl ? new URL(app.baseUrl).hostname : '';
+  if (host !== 'localhost' && host !== '127.0.0.1') {
+    const gate = browser.locator('[data-console-tool-gate]');
+    await expect(gate.getByRole('heading', 'To use this tool you need:')).toBeVisible();
+    await expect(gate.getByText('Builder Hub Account')).toBeVisible();
+    await expect(gate.getByText('Wallet connected')).toHaveCount(0);
+    await expect(browser.locator('[data-console-tool]')).toHaveCount(0);
+  }
   // The Testnet/Mainnet switch renders only with a connected wallet. The header offers the connection.
-  // The gate's own button is named "Connect", so this name finds the header button only.
   await expect(screen.getByRole('button', 'Connect wallet')).toBeVisible();
+});
+
+test('signed-in visitor can paste an address on the faucet without a wallet', async ({ app, browser }) => {
+  const auth = await fakeAuth(app, browser, {
+    signedIn: true,
+    answers: {
+      'POST /api/console-log': { success: true },
+      'GET /api/faucet-balance': {
+        success: true,
+        pChain: { balance: '100', balanceFormatted: '100', faucetAddress: 'P-fuji1faucet' },
+        evmChains: [
+          {
+            chainId: 43113,
+            chainName: 'C-Chain',
+            balance: '100',
+            balanceFormatted: '100',
+            symbol: 'AVAX',
+            faucetAddress: '0x0000000000000000000000000000000000000001',
+          },
+        ],
+      },
+      'GET /api/faucet-rate-limit': {
+        success: true,
+        allowed: true,
+        userClaimsInWindow: 0,
+        destinationClaimsInWindow: 0,
+        maxClaimsPerUser: 1,
+        maxClaimsPerDestination: 2,
+      },
+      'POST /api/evm-chain-faucet': {
+        success: true,
+        txHash: '0x1234567890abcdef',
+        destinationAddress: '0x1111111111111111111111111111111111111111',
+        amount: '0.5',
+        chainId: 43113,
+      },
+    },
+  });
+
+  await openAsReturningVisitor(app, browser, '/console/primary-network/faucet');
+  const tool = browser.locator('[data-console-tool="Testnet Faucet"]');
+  await expect(tool.getByRole('heading', 'Testnet Faucet', { level: 1 })).toBeVisible();
+
+  const cChainInput = tool.getByLabel('Recipient address').first();
+  await expect(cChainInput).toBeVisible();
+  const cChainButton = tool.getByRole('button', 'Request tokens').first();
+  await expect(cChainButton).toBeDisabled();
+
+  await cChainInput.fill('not-an-address');
+  await cChainButton.tap();
+  await expect(tool.getByText('Enter a valid EVM address (0x...).')).toBeVisible();
+
+  await cChainInput.fill('0x1111111111111111111111111111111111111111');
+  await expect(tool.getByText('Enter a valid EVM address (0x...).')).toHaveCount(0);
+  await expect(cChainButton).toBeEnabled();
+  await cChainButton.tap();
+  await expect(tool.getByText('Tokens sent.')).toBeVisible();
+
+  expect(auth.unanswered).toEqual([]);
 });
 
 test('console tool page keeps the site name in its title', async ({ app, browser }) => {
