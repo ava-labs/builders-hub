@@ -49,10 +49,3 @@ export const SubnetStatusResponseSchema = z.object({
   error: z.string().optional(),
   message: z.string().optional()
 });
-
-export const ServiceErrorSchema = z.object({
-  error: z.string().optional(),
-  message: z.string().optional()
-}).passthrough();
-
-

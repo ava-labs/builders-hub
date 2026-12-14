@@ -187,6 +187,31 @@ describe('the owner', () => {
     expect(service.builderHubRestartManagedNode).toHaveBeenCalledWith({ subnetId: SUBNET, nodeIndex: 1 });
   });
 
+  // Cloudflare in front of the site replaces a 502 with its own page, so a failed write or restart is a 503 with JSON.
+  it('gets 503 JSON with the node error and its code when the node service fails', async () => {
+    const { ManagedServiceError } = await import('@/lib/managed-nodes/admin');
+    const blocked = new ManagedServiceError(503, 'A firewall refused the request (HTTP 403).', 'service_blocked', 403);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    service.builderHubWriteUpgradeJson.mockRejectedValueOnce(blocked);
+    const write = await managed.POST(req('/x', { method: 'POST', body: managedBody }));
+    expect(write.status).toBe(503);
+    expect(await write.json()).toMatchObject({ code: 'service_blocked', message: expect.stringContaining('HTTP 403') });
+    service.builderHubRestartManagedNode.mockRejectedValueOnce(blocked);
+    const restarted = await restart.POST(req('/x', { method: 'POST', body: managedBody }));
+    expect(restarted.status).toBe(503);
+    expect(await restarted.json()).toMatchObject({ code: 'service_blocked' });
+  });
+
+  it('shows the summary only when the node error is not from the node service', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    service.builderHubWriteUpgradeJson.mockRejectedValueOnce(new Error('EACCES: /srv/slots/1/upgrade.json'));
+    const write = await managed.POST(req('/x', { method: 'POST', body: managedBody }));
+    expect(write.status).toBe(503);
+    const body = await write.json();
+    expect(body).toMatchObject({ code: 'service_error' });
+    expect(body.message).toBe('Failed to write upgrade.json to 1 managed node(s).');
+  });
+
   it('deletes the node', async () => {
     expect((await node.DELETE(req('/x', { method: 'DELETE' }), nodeParams)).status).toBe(200);
     expect(service.builderHubDeleteNode).toHaveBeenCalledWith(SUBNET, 1);

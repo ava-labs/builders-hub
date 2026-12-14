@@ -46,8 +46,10 @@ function ManagedTestnetNodesBase() {
     try {
       const createPromise = createNode(subnetId, blockchainId);
       notify({ name: 'Managed Testnet Node Creation', type: 'local' }, createPromise);
+      // Close the form only when the node exists, so a failed create keeps the form for a retry.
+      await createPromise;
       setShowCreateForm(false);
-      fetchNodes();
+      await fetchNodes();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       if (errorMessage.includes('Authentication required') || errorMessage.includes('401')) {

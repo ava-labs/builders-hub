@@ -7,6 +7,7 @@ import {
   bech32Pending,
   bech32Rows,
   holdsOf,
+  xchainFound,
   xchainHit,
   xchainSearchCached,
 } from '@/components/explorer-v2/chain-search';
@@ -52,9 +53,38 @@ describe('xchainSearchCached', () => {
     expect((await xchainSearchCached('mainnet', '2oYMBNV4eNHyqk2fjjV5nVQLDbtmNJzq5s3qs3Lo6ftnC6FByM')).type).toBe('none');
   });
 
-  it('answers none when the proxy is unreachable', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('down'))));
-    expect((await xchainSearchCached('mainnet', '2JVSBoinj9C2J33VntvzYtVJNZdN2NKiwwKjcumHUWEb5DbBrm')).type).toBe('none');
+  it('answers unknown when the proxy is unreachable, and asks again on the next call', async () => {
+    const down = vi.fn(async () => Promise.reject(new Error('down')));
+    vi.stubGlobal('fetch', down);
+    const q = '2JVSBoinj9C2J33VntvzYtVJNZdN2NKiwwKjcumHUWEb5DbBrm';
+    expect((await xchainSearchCached('mainnet', q)).type).toBe('unknown');
+    // each probe is asked twice: the tx probe and the asset probe
+    expect(down).toHaveBeenCalledTimes(4);
+    vi.stubGlobal('fetch', fetchReturning(200, 404));
+    expect(await xchainSearchCached('mainnet', q)).toEqual({ type: 'tx', id: q });
+  });
+
+  it('asks a timed-out tx probe once more and claims the tx', async () => {
+    let calls = 0;
+    const fetchMock = vi.fn(async () => {
+      calls += 1;
+      // the first answer is the proxy's soft 504: 200 with the real status in x-status
+      return calls === 1
+        ? new Response('{"error":"upstream timeout"}', { status: 200, headers: { 'x-status': '504' } })
+        : new Response('{}', { status: 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const q = '5ZUur5o2BWQtwuF8xrVevbXHEt7HQGS9tFCka4TCJhEJ2x1Vo';
+    expect(await xchainSearchCached('mainnet', q)).toEqual({ type: 'tx', id: q });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads a soft 404 as a miss, not a failure', async () => {
+    const fetchMock = vi.fn(async () => new Response('{"error":"tx not found"}', { status: 200, headers: { 'x-status': '404' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await xchainSearchCached('mainnet', '3oYMBNV4eNHyqk2fjjV5nVQLDbtmNJzq5s3qs3Lo6ftnC6FByM')).type).toBe('none');
+    // one tx probe and one asset probe, no retry
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('probes each id once per session', async () => {
@@ -91,6 +121,21 @@ describe('xchainHit', () => {
     const hit = xchainHit(X_TX, 'mainnet', { type: 'none', id: X_TX });
     expect(hit.href).toBeNull();
     expect(hit.status).toBe('notfound');
+  });
+
+  it('says the X-Chain did not answer, not that nothing matched, when a probe failed', () => {
+    const hit = xchainHit(X_TX, 'mainnet', { type: 'unknown', id: X_TX });
+    expect(hit.href).toBeNull();
+    expect(hit.detail).toBe('The X-Chain did not answer. Try again');
+  });
+});
+
+describe('xchainFound', () => {
+  it('opens a page for a tx or an asset only', () => {
+    expect(xchainFound({ type: 'tx', id: X_TX })).toBe(true);
+    expect(xchainFound({ type: 'asset', id: X_TX })).toBe(true);
+    expect(xchainFound({ type: 'none', id: X_TX })).toBe(false);
+    expect(xchainFound({ type: 'unknown', id: X_TX })).toBe(false);
   });
 });
 
