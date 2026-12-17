@@ -11,7 +11,7 @@ import { toClientEvmSigner } from "@x402/evm";
 import { statsApi } from "@/lib/stats-api";
 import { runQuery } from "@/lib/explorer-query/clickhouse";
 import { redis } from "@/lib/redis";
-import { DEDICATED_METRICS_CHAINS } from "@/lib/dedicated-stats";
+import { DEDICATED_METRICS_CHAINS, toStatsChainId } from "@/lib/dedicated-stats";
 import type { PchainNetwork } from "@/lib/pchain-explorer";
 
 type L1ChainEntry = {
@@ -701,7 +701,7 @@ export async function getICMFlowData(days: number, network: IcmNetwork = "mainne
   const flows: ICMFlowData[] = [];
   for (const row of crossChainFlows) {
     const src = lookupChain(row.source_chain_id);
-    const dst = lookupChain(row.dest_chain_id);
+    const dst = lookupChain(catalogIdOf(row.dest_chain_id));
     if (!src || !dst || !onNetwork(src, network) || !onNetwork(dst, network)) continue;
 
     flows.push({
@@ -859,11 +859,12 @@ export function icmDaysOf(
   scope: string,
   cutoffSec: number
 ): ICMDataPoint[] {
+  const scopeId = toStatsChainId(scope);
   const inScope = (chainId: number | string) => {
     const id = String(chainId);
     if (scope === "all") return !fujiChainIds.has(id);
     if (scope === "fuji") return fujiChainIds.has(id);
-    return id === scope;
+    return id === scopeId;
   };
 
   // Aggregate incoming + outgoing per day for the scope
