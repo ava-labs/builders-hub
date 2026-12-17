@@ -2702,12 +2702,13 @@
     "chainLogoURI": "/images/kite-ai.jpg",
     "blockchainId": "0x6715950e0aad8a92efaade30bd427599e88c459c2d8e29ec350fc4bfb371a114",
     "subnetId": "LN3HF6L6WMdcjLTAwN9gUstNztNoaB4WhsbB3dKsggmJKXBk3",
-    "slug": "kiteaitestnet-671595",
+    "slug": "kiteai",
     "color": "#615400",
+    "category": "AI",
     "isTestnet": true,
     "isActive": true,
     "isEvm": false,
-    "isIndexed": false
+    "isIndexed": true
   },
   {
     "chainId": "7QjKdSJDN7MKMReG2rLwECfrdzBayVorzzHhoTNLNr6J7XYEU",
