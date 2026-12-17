@@ -15,6 +15,7 @@ import {
 } from "@/components/explorer-v2/ui";
 import { AddToWalletButton } from "@/components/ui/add-to-wallet-button";
 import { CopyButton } from "@/components/explorer/DetailRow";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 import type { L1Chain } from "@/types/stats";
 
 /* The chain's Details tab, as one instrument: identity on the left (what
@@ -113,7 +114,7 @@ export function EvmChainDetails({
   live?: boolean;
 }) {
   const snap = useRpcSnapshot(catalog.rpcUrl);
-  const evmChainId = Number(catalog.chainId);
+  const evmChainId = Number(toStatsChainId(catalog.chainId));
   const token = catalog.networkToken;
   const explorers = catalog.explorers ?? [];
   const genesisRaw = genesisJson ? JSON.stringify(genesisJson, null, 2) : null;
