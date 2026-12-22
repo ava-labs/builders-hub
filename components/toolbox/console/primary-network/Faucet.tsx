@@ -578,7 +578,7 @@ function Faucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
               }
             />
             <FaucetReadings
-              dripAmount={cChain?.faucetThresholds?.dripAmount || 0.5}
+              dripAmount={cChain?.faucetThresholds?.dripAmount || 2}
               dripSymbol={cChain?.coinName || 'AVAX'}
               balance={
                 <FaucetBalanceDisplay
@@ -622,7 +622,7 @@ function Faucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
               }
             />
             <FaucetReadings
-              dripAmount="0.5"
+              dripAmount="2"
               dripSymbol="AVAX"
               balance={
                 <FaucetBalanceDisplay

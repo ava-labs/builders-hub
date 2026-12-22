@@ -107,6 +107,7 @@ describe('GET /api/pchain-faucet', () => {
 
     expect(response.status).toBe(429);
     expect(checkAndReserveFaucetClaim).toHaveBeenCalledOnce();
+    expect(checkAndReserveFaucetClaim).toHaveBeenCalledWith('user-1', 'pchain', DESTINATION, '2');
   });
 
   it('sends nothing and reserves no claim when it cannot read the balance', async () => {
