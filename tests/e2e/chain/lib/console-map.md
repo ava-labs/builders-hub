@@ -12,7 +12,7 @@ Notation:
 - Chain helpers are in `chain/lib/chain.ts`: `waitForPTx`, `pSubnet`, `pIsL1`, `pL1Validator`, `pBalance`, `cHasCode`, `waitForCTx`, `managerValidator`, `managerNodeValidationId`, `managerTotalWeight`, `managerSubnetId`, `managerIsValidatorSetInitialized`, `waitForGlacierSubnet`, `glacierL1Validators`, `initialValidationId`, `ValidatorStatus`. They read past the public API's cache (`freshParams`).
 - The signer records each send in `wallet.signer.sends` (`chain/lib/fixtures.ts`). Take every tx ID and contract address from that record and from the receipts. Where the page shows a full P-Chain tx ID (a Success box: a label, then a link named by the ID to `/explorer/fuji/p-chain/tx/<ID>`), check that the page shows the wallet's ID (`shownPChainTxId` in `chain/lib/validator-steps.ts`). The flow stores in localStorage are a cross-check only.
 - The mock validators come from `chain/lib/mock-validator.ts` (section 3).
-- The shared steps are in `chain/lib/create-l1.ts` (the create flow, sections 2.1 to 2.9) and `chain/lib/validator-steps.ts` (the Warp steps of the validator flows).
+- The shared steps are in `chain/lib/create-l1.ts` (the create flow, sections 2.1 to 2.5) and `chain/lib/validator-steps.ts` (the Warp steps of the validator flows).
 
 ## 1. Facts that apply to every step
 
@@ -24,7 +24,7 @@ A first Console visit opens the dialog 'Welcome to Builder Console' 800 ms after
 
 The provider is an init script (`chain/wallet/provider.ts`, `web({ initScripts })`). It announces EIP-6963 rdns `app.core`, name `Core`. The site has no grant until the user connects (`chain/wallet/bridge.ts`), so wagmi never connects by itself. Each session connects once (`connectCore` in `chain/lib/fixtures.ts`):
 
-1. `button 'Connect wallet'` in the header (its aria-label; below sm the button shows only the wallet icon). A tool page without a wallet also shows the gate `css: [data-console-tool-gate]` with `heading 'To use this tool you need:'` and `button 'Connect'` (`components/toolbox/components/CheckRequirements.tsx`). Both open the RainbowKit modal.
+1. `button 'Connect wallet'` in the header (Create L1 has a second one on its desk: `connectCore(screen, region 'Chain')`; its aria-label; below sm the button shows only the wallet icon). A tool page without a wallet also shows the gate `css: [data-console-tool-gate]` with `heading 'To use this tool you need:'` and `button 'Connect'` (`components/toolbox/components/CheckRequirements.tsx`). Both open the RainbowKit modal.
 2. `dialog 'Connect a Wallet'`. In it, `button /^Core( Recent)?$/`. Fallback: `screen.getByTestId('rk-wallet-option-app.core')`.
 3. Success: the header shows the P-Chain button: `button /P-Chain.*AVAX$/`. It renders only when the Console has the Core client and the P-Chain address.
 
@@ -37,7 +37,7 @@ Rules:
 What the Console asks of the wallet (for the signer owner):
 
 - Before each P-Chain tx: `wallet_getEthereumChain`. It must return `isTestnet: true`, or the Console switches the chain first (`hooks/useSubmitPChainTx.ts`). Then `avalanche_sendTransaction` through the SDK.
-- Deploy Validator Manager: `wallet_addEthereumChain` and `wallet_switchEthereumChain` for 43113 before each deploy.
+- Create L1: `wallet_addEthereumChain` and `wallet_switchEthereumChain` for the manager's chain, only when the wallet is on another chain.
 - Contract calls send `eth_sendTransaction` with a nonce that the page sets to the pending count, and the Warp steps add an `accessList` (`hooks/contracts/useContractActions.ts`).
 - A test can make the wallet answer a request as a user who clicks Reject in Core: `signer.rejectNext(method)` answers the next request of the method with 4001 'User rejected the request.' before the wallet signs or sends anything. `signer.rejectNext(method, { times: Infinity })` answers each request of the method until `cancel()`: tier 1 uses it while it checks that a page sends nothing. The page then shows `alert 'You rejected the request in your wallet. To continue, click the button again and approve the request.'`. Every tool shows this text for an EVM tx and for a P-Chain tx (`WALLET_REJECTED` in `chain/lib/console.ts`). The sends audit fails on a rejection that is still armed.
 
@@ -71,9 +71,9 @@ A serial group shares app state, so localStorage carries from one member to the 
 
 | localStorage key | Holds | Cleared by |
 |---|---|---|
-| `v4-create-l1-flow` | questionnaire answers, step index | 'Start deployment' sets new answers; closing the Finish modal clears it |
-| `v4-create-chain-store-testnet` | `subnetId`, `chainID`, `chainName`, `managerAddress` (the proxy after Proxy Setup), `genesisData`, `evmChainId`, `convertToL1TxId`, and `proxyAdmin` (`{ address, evmChainId, subnetId }`) between the two proxy deploys (null after 'Deploy Proxy') | 'Start deployment' |
-| `v4-toolbox-storage-43113` | `validatorMessagesLibAddress`, `validatorManagerAddress` | 'Start deployment'; 'Redeploy' |
+| `v4-create-l1-run-testnet` | the whole Create L1 run: the answers, each step (`sent` with its tx ID, then `done` with its ID or address), the validators | 'Start a different L1' on the first page |
+| `v4-create-chain-store-testnet` | what the run shares with the other tools: `subnetId`, `chainID`, `chainName`, `managerAddress` (the proxy), `genesisData`, `evmChainId`, `convertToL1TxId` | 'Continue' on the Design stage of a new L1 |
+| `v4-toolbox-storage-43113` | `validatorMessagesLibAddress`, `validatorManagerAddress` | 'Redeploy' |
 | `v4-add-validator-store-testnet` | `subnetIdL1`, validator list, `evmTxHash`, `validatorBalance`, `blsProofOfPossession`, `pChainTxId` | `button 'Start over'` on step 1 |
 | `v4-change-weight-store-testnet` | `subnetIdL1`, `nodeId`, `validationId`, `newWeight`, `evmTxHash`, `pChainTxId` | `button 'Start over'` on step 1 |
 | `v4-remove-validator-store-testnet` | `subnetIdL1`, `nodeId`, `validationId`, `evmTxHash`, `pChainTxId` | `button 'Start over'` on step 1 |
@@ -82,7 +82,7 @@ React state is lost on any reload or remount: signatures, the 'Transaction compl
 
 ### 1.7 Reload or remount
 
-- Every tier 1 step survives a reload: the stores above keep the L1, the tx IDs and the ProxyAdmin. Tier 1 checks two reloads: between the two proxy deploys (2.4) and on the P-Chain Registration step (2.11).
+- Every tier 1 step survives a reload: the stores above keep the L1 and the tx IDs. Tier 1 checks two reloads: after Register (2.2) and on the P-Chain Registration step (2.11).
 - To mount a step fresh with no full load: `link 'Back'`, then `link 'Next: <step title>'` (`remountStep`). The step's React state (a signature, an error) starts fresh. Do not click the initiate button on the way back: its 'Transaction completed' state is gone and it is enabled again.
 - To start a validator flow clean, click `button 'Start over'` on step 1 (it shows only when the store holds an L1). It clears the store and the `?subnetId=` query. Opening step 1 with a `?subnetId=` equal to the saved L1 no longer clears the flow.
 
@@ -92,13 +92,12 @@ None of these reads retries, except the `useVMCAddress` re-read of a 'not an L1'
 
 | Page | Read | Effect of a miss | Node pre-wait |
 |---|---|---|---|
-| Convert to L1 | `SelectSubnet` → Data API `getSubnetById` once | 'Convert to L1' stays disabled | `waitForGlacierSubnet(subnetId)` |
 | Every validator tool | `useVMCAddress` → Glacier subnet `isL1` and `l1ValidatorManagerDetails`, then the manager's blockchain | 'This is not an L1, or it has no Validator Manager. After a conversion, the Data API can take a few minutes to show the L1.' The hook reads the subnet again every 20 s, for up to 5 min after the first read. A 404 or 400 gets 'This L1 is not on Fuji. A new L1 can take a minute to appear. Check that the ID is a Subnet ID, not a blockchain ID.' A 5xx, a 429 or a network error gets 'Could not load the L1 from the Data API.'; the signing steps then show `alert 'Could not load the Validator Manager details: ...'` | `waitForGlacierSubnet(subnetId, { converted: true })` |
 | Change weight, top-up, remove | `SelectValidationID` → `listL1Validators` with inactive validators, weight > 0 | the validator is not in the list; a failed read shows 'Could not load the validators of this L1: ...' under the field | `glacierL1Validators(subnetId, { includeInactive: true })` lists the validator |
 | Disable | `ValidatorSelector` → `listL1Validators`, active only, weight > 0 | 'This L1 has no active validators.' | `glacierL1Validators(subnetId)` lists V0 |
 | Subnet fields (`InputSubnetId`) | Glacier subnet on the wallet's network (L1 Node Setup: the network of the page's Network toggle, through the `isTestnet` prop), 500 ms after each change; the other network once after a 404 or 400. A read-only field (Explorer Setup) does not read Glacier | Under the field: 'This is not a valid Subnet ID. Check that the ID is complete and correct.' for any non-empty value that is not a Subnet ID in form; 'This L1 is not on Fuji. A new L1 can take a minute to appear. Check that the ID is a Subnet ID, not a blockchain ID.' for a 404 or 400 on both networks; 'This L1 is on Mainnet. Switch the wallet to Mainnet.' when only the other network has it. On L1 Node Setup, the texts name the toggle: 'This L1 is on Fuji. Set the Network to Fuji.' when only the other network has it; the not-found text when neither network has it; 'This L1 is not on Mainnet. If it is a Fuji L1, set the Network to Fuji.' when the read of the other network fails, and from the page's own read before the field's check ends. No field text for a 5xx, a 429 or a network error (the caller's text shows; Create Subnet shows 'Could not load the L1 from the Data API.'). Blocks nothing | none |
 
-Initialize Validator Set needs no wait: it takes the conversion tx ID from the store when Glacier does not have it yet.
+The create flow needs no wait: it reads the P-Chain and the C-Chain, not Glacier.
 
 ### 1.9 Warp deliveries and `deliverWithRetry`
 
@@ -106,7 +105,7 @@ Initialize Validator Set needs no wait: it takes the conversion tx ID from the s
 
 | Step | Fresh signature for an attempt | `deliver` waits for | `landed` |
 |---|---|---|---|
-| Initialize Validator Set | `button 'Aggregate Signatures'` (busy 'Aggregating...'), then 'Signature aggregated'. A retry clicks `button 'Re-aggregate signatures'`: it drops the signature and starts a new aggregation at once, so do not click 'Aggregate Signatures' after it | 'Validator set initialized' or the error box | `managerIsValidatorSetInitialized(proxy)` |
+| Create L1, Convert | the page collects them by itself after the conversion. When the contract refused them, `button 'Try again'` collects new ones | the tx on the C-Chain, or `button 'Try again'` (the page stopped) | `managerIsValidatorSetInitialized(proxy)` |
 | Add validator, P-Chain Registration | `button 'Sign and submit to P-Chain'` aggregates and sends. After a failure the button comes back: click it again | the label 'RegisterL1ValidatorTx ID' with `link <tx ID>`; or an error box that starts 'P-Chain transaction failed:' (the submission) or 'Signature aggregation failed:' (the aggregation; a mapped text starts 'Signature aggregation reached' or 'Signature aggregation could not') | `pL1Validator(validationId) !== null` |
 | Complete Registration, Complete Weight Change, Complete Removal | each click aggregates again. After a failure or a reverted tx the button is enabled again: click it again | 'Registration completed', 'Success! The validator weight has been updated successfully.', 'Validator removal completed', or the error box | status `Active`; `receivedNonce === sentNonce`; status `Completed` |
 | Change weight and remove, P-Chain step | `button 'Aggregate signatures'` (busy 'Aggregating signatures…'), then 'Signatures aggregated'. After a failed submission the step keeps its signature and shows `button 'Re-aggregate signatures'`; the test remounts the step for a retry | the step 'Submit to the P-Chain' shows Status 'Confirmed' and the Field 'P-Chain tx' with a HashChip of the tx (18 characters, '…', the last 4; the title holds the whole ID; `hashChip` in `chain/lib/validator-steps.ts`), or 'P-Chain submission failed:' | `pL1Validator` weight 12, or weight 0 after removal |
@@ -136,13 +135,7 @@ Before each send, read the chain (and the ledger). If the effect is already ther
 
 | Step | "Already landed" check | Where the page takes the ID |
 |---|---|---|
-| Create Subnet | `pSubnet(subnetId)` exists | `textbox 'Already have a Subnet ID?'` |
-| Deploy Validator Manager | `cHasCode(address)` for each contract | per card, the 'Already deployed? Enter the address' toggle and its address field |
-| Proxy Setup | `cHasCode(proxy)` and the EIP-1967 slots | the page keeps a ProxyAdmin that it deployed (store `proxyAdmin`); after a reload 'Deploy Proxy' is the only deploy button |
-| Initialize Validator Manager | `managerSubnetId(proxy)` is the subnet | none needed |
-| Create Chain | `waitForPTx(chainId)` | none. Convert does not need the chain ID for a C-Chain manager |
-| Convert to L1 | `pIsL1(subnetId)` | Initialize Validator Set: `textbox 'Conversion Tx ID (P-Chain)'` |
-| Initialize Validator Set | `managerIsValidatorSetInitialized(proxy)` | none needed |
+| Create L1, each stage | none: the page keeps each step and never sends it twice (`create-l1/room/runner.ts`) | the run in localStorage; `button 'Try again'` or 'Continue' goes on from the first step that is not done |
 | Add validator, initiate | `managerNodeValidationId(proxy, v1.nodeID)` is not zero | P-Chain step: `textbox 'initiateValidatorRegistration transaction hash'` |
 | Add validator, P-Chain | `pL1Validator(validationId)` exists | Complete step: `textbox 'P-Chain transaction ID'` |
 | Change weight, initiate | `managerValidator(...).weight === 12n` | P-Chain step: `textbox 'initiateValidatorWeightUpdate Transaction Hash'` |
@@ -158,9 +151,9 @@ Before each send, read the chain (and the ledger). If the effect is already ther
 
 ## 2. Steps
 
-The create flow for PoA, manager on the C-Chain, Docker hosting has 8 steps (`components/toolbox/console/create-l1/generateSteps.ts`): `/console/create-l1/create-subnet`, `deploy-validator-manager`, `proxy-setup`, `initialize-manager`, `create-chain`, `docker-setup`, `convert-to-l1`, `init-validator-set`. `chain/lib/create-l1.ts` runs them for tier 1 and for the PoS file; tier 1 also runs the page checks of `uxChecks`.
+The create flow has one page for each stage (`components/toolbox/console/create-l1/room/`): `/console/create-l1/design`, `register`, `nodes`, `manager`, `convert`, and `staking` for PoS. This is the order for a manager on the C-Chain. `chain/lib/create-l1.ts` runs them for tier 1 and for the PoS file; tier 1 also runs the page checks of `uxChecks`.
 
-A step URL with no stored answers redirects to `/console/create-l1`. Run the questionnaire first in the same session. Move between steps with `link 'Next: <next step title>'`.
+One click starts a stage. The page then asks the wallet for each tx of the stage in order, and waits for each one on the chain before the next. So follow the wallet's record (`sendStage`), not the page, and start from the place of the last tx: the page can send the next tx before the test has read the last one.
 
 ### 2.0 C/P bridge
 
@@ -175,115 +168,53 @@ A step URL with no stored answers redirects to `/console/create-l1`. Run the que
 - Gotcha: a pending import from an earlier run shows 'Pending import', 'Exported earlier, not yet imported to <chain>' and `button /^Import .* AVAX to /`. Click it before a new export. The error box is `role 'alert'`; the test reads its message by text.
 - Anyone can export a UTXO to the key's address. The page imports only the key's own unlocked AVAX, and gives the SDK exactly the UTXOs that it selects (`selectImport` and `toSdkUtxos` in `components/toolbox/utils/sharedMemoryImport.ts`). A UTXO enters only when it holds more than the fee of its own input (`inputGas` times the price that the page reads first). One import takes the largest of these first, as many as fit in its gas limit (`importGasLimit`): 100,000 gas on the C-Chain (coreth's gas limit for an atomic tx), and half the P-Chain's maxCapacity on the P-Chain (`maxPImportGas`; the SDK refuses a P-Chain import above the current capacity). So a UTXO that the key cannot import alone (locked, another asset, more owners) has no effect on the import or its fee, and a dust flood cannot raise the fee above the export. When the selection cannot pay its fee (dust), the page imports nothing on that side. The page shows one line with the count of the UTXOs that it leaves, and keeps Export. It reads each side page by page (`readSharedMemory`, at most 10 pages of 1,024 UTXOs), and shows 'Shared memory holds more UTXOs than this page reads.' when a side holds more. The test reads and sorts shared memory with the same rules (`atomicUtxos` and `importSelection` in `chain/lib/atomic.ts`, at the page's prices from `pageImportRule` in `chain/lib/bridge-cp.ts`), records the dust and does not wait for it (`importProblems`, `LeftUtxos`), and checks that each import it clicks spends exactly the page's selection (`importPending`).
 
-### 2.1 Questionnaire
+### Controls of every stage
 
-- Route: `/console/create-l1`. Gate: wallet connected. One page (`create-l1/CreateL1Questionnaire.tsx`): `heading 'Launch your own Avalanche L1.'` (level 1) and two path cards, then, after the Advanced card, every question at once.
-- The path cards are buttons. Their names run together the eyebrow, the title, the description and the chips. The Basic card's name starts 'One click · Fuji Recommended One-click L1' and goes straight to `/console/create-l1/basic`. The Advanced card: `button /^Advanced · Fuji or mainnet Configure it yourself /`, with `aria-expanded`.
-- Each question is a `radiogroup` named by its title (the title is a `<p>`, not a heading). Each option is a `radio`. Its name is 'Recommended' on a recommended option, then the title and the description. The picked option has `aria-checked="true"`. There is no 'Continue'.
-- Controls, in order:
-  1. `button /^Advanced · Fuji or mainnet Configure it yourself /`.
-  2. `radiogroup 'Validators'`: `radio /^Proof of Authority /` (PoS ERC20: `radio /^Proof of Stake, ERC20 /`). Pick it before the next question: picking a validator type resets the manager location.
-  3. `radiogroup 'Validator Manager'`: `radio /^On the C-Chain /` (recommended for PoS ERC20: `/^Recommended On the C-Chain /`).
-  4. `radiogroup 'Interoperability'` (shown only for the C-Chain): `radio /^Recommended Cross-chain messaging /`.
-  5. `radiogroup 'Ownership'` (PoA on the C-Chain only): `radio /^Recommended Single wallet /`.
-  6. `radiogroup 'Infrastructure'`: `radio /^Docker /` (on Fuji the Managed option is the recommended one; on mainnet Docker is).
-  7. The board 'Your deployment' (`role 'complementary'`, its label is a `<p>`) lists the steps as `listitem`s, each with its number: '1 Create Subnet', '2 Deploy Validator Manager', '3 Proxy Setup', '4 Initialize Validator Manager', '5 Create Chain', '6 Docker Node Setup', '7 Convert to L1', '8 Initialize Validator Set'. `button 'Start deployment'` is on the board.
-- Success: the URL becomes `/console/create-l1/create-subnet`. 'Start deployment' cleared the create stores.
-- Gotchas:
-  - A stored flow shows 'You have a deployment in progress. Pick up at <step>.' with `button 'Resume'` on the first screen. Do not click 'Resume'. `button 'Discard the deployment in progress'` clears it.
-  - The notice "You're on mainnet. Start on Fuji testnet while you build: switch networks from the top bar." shows when the wallet is on mainnet. Fail the test if it shows after the P-Chain header button is there.
+- The room has five instruments: `region 'Chain'`, 'Nodes', 'Validators', 'Token and fees', 'Messaging'. `heading <L1 name>` (level 1) is above them, with 'Stage <n> of <count> on Fuji'.
+- The open stage has `heading <title>` (level 2), one main button and `link 'Back'`. `navigation 'Stages'` holds a link for each stage; the open one has `aria-current="step"`.
+- Each step is a button whose name starts with its title. A done step ends with its ID or address, cut to 6 characters, an ellipsis and 4 characters (`rowShows`). A click on it opens 'Under the hood'.
+- While the page works, the main button is disabled and says 'Confirm in Core' or 'Working'. An error is an `alert`, and the button says 'Try again'. A stage that is done has another title and `button 'Continue'`; the last one has `button 'Finish'`.
 
-### 2.2 Create Subnet (P-Chain)
+### 2.1 Design (no tx)
 
-- Route: `/console/create-l1/create-subnet`. Tool title 'Create Subnet'.
-- Control: `button 'Create Subnet'` (`layer-1/create/CreateSubnet.tsx`). Busy names 'Creating...', then 'Confirming...'.
-- Success: the label 'Subnet ID (CreateSubnetTx)' and `link <subnet ID>` to `/explorer/fuji/p-chain/tx/<subnet ID>`. The button is then disabled.
-- Error: 'Subnet ID (CreateSubnetTx, not confirmed)' with the issued ID, and an error box with the issued-tx text (section 1.5).
-- Chain check: the subnet ID is the CreateSubnetTx ID from the signer's record; the page's link shows the same ID. `pSubnet(subnetId)` shows the wallet's P address as the only control key, threshold 1.
+- Route: `/console/create-l1`, `heading 'Create an L1'`. Connect, then `link 'Configure it yourself'` goes to `/console/create-l1/design`, `heading 'Design your L1'`.
+- Name: `getByLabel('Name')`, with a random name. Letters, digits and spaces only.
+- Each question is a `radiogroup`; each answer is a `radio` with `aria-checked`:
+  1. 'Who can validate': 'You choose' (PoA), '<token> stakers', 'ERC20 stakers'. Answer it first: it resets the next one.
+  2. 'Where the manager lives': 'Your L1', 'C-Chain'.
+  3. 'Who controls it' (PoA on the C-Chain only): 'Wallet', 'Safe'.
+  4. 'Where they run': 'Your servers', 'Hosted by us'.
+  5. 'ICM contract': 'On', 'Off'.
+- The text '9 signatures: 3 on the P-Chain, 6 on the C-Chain' (PoS ERC20: 15, 3 and 12) counts the txs of the run.
+- `button 'Continue'` goes to Register.
 
-### 2.3 Deploy Validator Manager (C-Chain, 2 deploys)
+### 2.2 Register (P-Chain, 2 txs)
 
-- Route: `/console/create-l1/deploy-validator-manager`. Tool title 'Deploy Validator Contracts'.
-- Controls:
-  1. `button 'Deploy Library'`.
-  2. `button 'Deploy Contract'`. Disabled until the library has an address.
-- Success: each card shows the full address in a `code` element, and `button 'Redeploy library'` or `button 'Redeploy manager'`.
-- Error: `alert` under the cards.
-- Chain check: take both addresses from the receipts (`contractAddress`) in send order. `cHasCode` for each.
-- Gotchas:
-  - Each deploy first calls `wallet_addEthereumChain` and `wallet_switchEthereumChain` for 43113.
-  - 'Redeploy' clears the stored addresses. Do not click it.
+- `heading 'Register the chain'`, `button 'Register the chain'`. Txs: CreateSubnetTx, CreateChainTx. Rows: 'Create the ID', 'Create the chain'.
+- Success: `heading '<name> is registered'`.
+- Chain check: each ID is the tx ID of the signer's record. `pSubnet(subnetId)` shows the wallet's P address as the only control key, threshold 1. `platform.getTx` of the chain shows the run's subnet, the name and the subnet-evm VM ID.
+- Page checks (tier 1): 'Use a Subnet ID I already have' with a wrong ID says 'This is not a Subnet ID. Check every character.'. A reload shows both IDs again and no 'Register the chain' button.
 
-### 2.4 Proxy Setup (C-Chain, 2 deploys)
+### 2.3 Nodes (no tx) with mock validator V0
 
-- Route: `/console/create-l1/proxy-setup`. Tool title 'Proxy Setup'.
-- Controls:
-  1. On the C-Chain the section 'Deploy New Proxy' opens by itself once the wallet chain is known. `textbox 'Proxy Address'` starts empty on the C-Chain.
-  2. ProxyAdmin: `button 'Deploy ProxyAdmin'`. It is disabled while the page checks a ProxyAdmin that it saved earlier.
-  3. Proxy: `button 'Deploy Proxy'`. Disabled until the ProxyAdmin has an address. `textbox 'Implementation address'` holds the ValidatorManager address. A string name is exact, so 'Deploy Proxy' does not match 'Deploy ProxyAdmin'.
-- After the ProxyAdmin deploy: the ProxyAdmin column shows a check and the address cut to 10 characters, and its button is gone. The store keeps `proxyAdmin` (`{ address, evmChainId: 43113, subnetId }`). A reload shows the same, and 'Deploy Proxy' is the only deploy button (tier 1 checks this).
-- Success: the upgrade card shows 'Proxy is up to date'. The store's `managerAddress` is the proxy, and `proxyAdmin` is null.
-- Errors: `alert` texts that start 'This page does not use the ProxyAdmin that it deployed earlier' (the saved ProxyAdmin has another owner, no code, or is not a ProxyAdmin) or 'Could not check the ProxyAdmin that this page deployed earlier'.
-- Chain check: `cHasCode(proxyAdmin)`, `cHasCode(proxy)`. The EIP-1967 implementation slot of the proxy holds the ValidatorManager address, and the admin slot holds the ProxyAdmin.
+- `heading 'Run a node'`. No node runs, so there is no RPC address. With the default role the page asks for one: open `button 'Node settings'` and pick `radio 'Validator'` in `radiogroup 'Role'`.
+- `button 'My node already runs'`, `textbox 'Reply from the node'` with `nodeCredentialsJson(v0)`, `button 'Add node'`.
+- Success: `heading 'Your node is ready'` and the full NodeID.
 
-### 2.5 Initialize Validator Manager (C-Chain)
+### 2.4 Validator Manager (C-Chain, 5 txs)
 
-- Route: `/console/create-l1/initialize-manager`. Tool title 'Initialize Validator Manager'.
-- Fields: `textbox 'Subnet ID'` (from the store), `textbox 'ValidatorManager Address'`, `textbox 'Admin Address'`, `spinbutton 'Churn Period (sec)'`, `spinbutton 'Max Churn %'`, `button 'Check status'`. Defaults: admin = the wallet's C address, churn period 0 s, maximum churn 20 %.
-- Wait for: 'Ready to initialize'.
-- Control: `button 'Initialize Contract'`. Disabled until 'Ready to initialize'.
-- Success: the label 'Contract initialized. Transaction hash:' and the tx hash in a `code` element (a C-Chain hash is not a link). A later visit shows 'Contract already initialized'.
-- Chain check: `managerSubnetId(proxy)` equals the new subnet ID. `owner()` is the wallet's C address.
-- Gotcha: Initialize binds the manager to the subnet for good. Check `textbox 'Subnet ID'` before you click.
+- `heading 'Set up the Validator Manager'`, `button 'Set up the manager'`. Txs in order: ValidatorMessages, ValidatorManager, ProxyAdmin, TransparentUpgradeableProxy, `initialize()`. Rows: 'Deploy the message library', 'Deploy the manager', 'Deploy the proxy admin', 'Deploy the proxy', 'Set its owner and limits'.
+- Success: `heading 'The Validator Manager is ready'`.
+- Chain check: the addresses are in the receipts. The EIP-1967 implementation slot of the proxy holds the ValidatorManager address, and the admin slot holds the ProxyAdmin. `managerSubnetId(proxy)` is the subnet, and `managerOwner(proxy)` is the wallet.
+- Page check (tier 1): the wallet rejects the first request (`signer.rejectNext`). The page shows `alert` with `WALLET_REJECTED`, and `button 'Try again'` runs the stage.
 
-### 2.6 Create Chain (P-Chain)
+### 2.5 Convert (P-Chain 1 tx, C-Chain 1 tx; the Primary Network signs)
 
-- Route: `/console/create-l1/create-chain`. Tool title 'Create Chain'.
-- The genesis builds by itself from the defaults: Subnet-EVM, a random EVM chain ID, the wallet as the first allocation and the PoA owner, Warp and the ICM messenger on. `textbox 'Chain Name'` holds a random name.
-- Control: `button 'Create Chain'`. It shows only after the genesis is valid. Busy names 'Creating Chain...', then 'Confirming...'.
-- Success: the label `Chain "<name>" created (CreateChainTx ID)` and `link <chain ID>`. The button is then disabled.
-- Chain check: the chain ID is the CreateChainTx ID from the signer's record. `platform.getTx` shows the run's subnet and the subnet-evm VM ID.
-
-### 2.7 Docker Node Setup (skipped)
-
-- Route: `/console/create-l1/docker-setup`. Tool title 'L1 Node Setup with Docker'.
-- Control: `link 'Next: Convert to L1'`. Nothing gates it.
-
-### 2.8 Convert to L1 (P-Chain) with mock validator V0
-
-- Route: `/console/create-l1/convert-to-l1`. Tool title 'Convert Subnet to L1'.
-- Before you open it: `waitForGlacierSubnet(subnetId)`. The page reads the subnet once (section 1.8).
-- Wait for:
-  - `textbox 'Subnet'` holds the subnet ID.
-  - The helper 'A Validator Manager exists at this address on the C-Chain, so the C-Chain is selected.' Then `textbox 'Manager Chain ID'` holds the Fuji C-Chain ID and `textbox 'Manager Contract Address'` holds the proxy.
-  - 'Checking the manager address on the C-Chain...' is gone.
-- Controls (`addValidatorFromJson` in `chain/lib/create-l1.ts`):
-  1. `tab 'API Response'`.
-  2. `textbox /^Paste the JSON response/`, `fill(nodeCredentialsJson(v0))`. The Manual tab has `textbox 'Node ID'` (exact), `textbox 'BLS Public Key'`, `textbox 'BLS Proof of Possession'`.
-  3. `button 'Add Validator'`. The validator card opens: its header is `button <NodeID>` with `aria-expanded="true"`. `button 'Remove validator <NodeID>'` removes it.
-  4. `spinbutton 'Consensus Weight'`: keep the default 100.
-  5. `spinbutton 'Validator Balance (P-Chain AVAX)'`: `fill('0.02')`. Use `fill`, not typed keys: the field converts each value to nAVAX at once.
-  6. `button 'Convert to L1'`. Busy names 'Converting...', then 'Waiting for P-Chain confirmation...'.
-- Success: the label 'ConvertSubnetToL1Tx ID' and `link <tx ID>`, and `button 'Converted to L1'`, disabled.
-- Error: `status` with a list of problems above the button, or `alert` under it.
-- Chain check: `pIsL1(subnetId)` is true; `pSubnet` shows manager chain = the C-Chain and manager address = the proxy. `pL1Validator(initialValidationId(subnetId, 0))` shows V0's NodeID, weight 100, a balance near 0.02 AVAX, and the wallet's P address as remaining-balance owner and deactivation owner.
-- Gotcha: the default validator balance is 0.1 AVAX. Change it. The conversion is permanent.
-
-### 2.9 Initialize Validator Set (C-Chain; the Primary Network signs)
-
-- Route: `/console/create-l1/init-validator-set`. Tool title 'Initialize Validator Set'.
-- The page fills `textbox 'L1 Subnet ID'` from the store, and `textbox 'Conversion Tx ID (P-Chain)'` from Glacier or, before Glacier has it, from the store.
-- Controls:
-  1. `button 'Aggregate Signatures'`. Needs a conversion tx ID. Busy name 'Aggregating...'.
-  2. Wait for 'Signature aggregated'. The text 'subnet: <signing subnet>' next to it starts with the Primary Network ID.
-  3. `button 'Initialize Validator Set'`.
-- Success: 'Validator set initialized'.
-- Error: `alert` under the second card. Mapped texts come from `parseAggregationError` and `parseInitValidatorSetError`.
-- Chain check: `managerIsValidatorSetInitialized(proxy)` is true. `managerTotalWeight(proxy)` is 100. `managerNodeValidationId(proxy, v0.nodeID)` equals `initialValidationId(subnetId, 0)` as hex. `managerValidator(...).status` is `ValidatorStatus.Active`.
-- Page check (tier 1): a blockchain ID in `textbox 'L1 Subnet ID'` gets 'This L1 is not on Fuji. A new L1 can take a minute to appear. Check that the ID is a Subnet ID, not a blockchain ID.' and no wallet request. The subnet ID again brings the conversion tx ID back.
-- Gotchas:
-  - Retry: `button 'Re-aggregate signatures'` (section 1.9).
-  - Do not click 'Finish' unless the test covers the end modal. Closing the modal clears `v4-create-l1-flow`.
+- `heading 'Convert to an L1'`. `button 'Edit'` opens the fields of V0: `getByLabel('Weight')` (100) and `getByLabel('Balance (AVAX)')`. Set 0.02: the default is 0.1. The conversion is permanent.
+- `button 'Convert to an L1'` sends the ConvertSubnetToL1Tx, collects the signatures with no wallet request, and sends `initializeValidatorSet()`. Rows: 'Convert', 'Collect validator signatures', 'Load the first validators'.
+- Retry: right after the conversion the contract can refuse the signatures. The page then stops with `button 'Try again'`, which collects new ones. `deliverWithRetry` clicks it up to 3 times.
+- Success: `heading '<name> is an L1'`. PoA: `button 'Finish'` opens `/console/create-l1/done` with `heading '<name> is live'` (level 1).
+- Chain check: `pIsL1(subnetId)`; `pSubnet` shows manager chain = the C-Chain and manager address = the proxy. `pL1Validator(initialValidationId(subnetId, 0))` shows V0's NodeID, weight 100, a balance near 0.02 AVAX, and the wallet's P address as both owners. `managerIsValidatorSetInitialized(proxy)`, `managerTotalWeight(proxy)` is 100, and the status of V0 is `Active`.
 
 ### 2.10 Initiate V2 only (carry-over seed for remove-expired, M2; not in the test yet)
 
@@ -406,7 +337,7 @@ Gotcha: if a removal went out earlier and the P-Chain step failed, the initiate 
 
 ### 2.17 PoS-ERC20 (`chain/pos-erc20-cchain.e2e.ts`)
 
-The PoS file runs 2.1 to 2.9 with `radio /^Proof of Stake, ERC20 /`, then the six PoS steps of the create flow. Each `link 'Next: <title>'` names the next step: 'Deploy ERC20 Token (Optional)', 'Deploy ERC20 Staking Manager', 'Deploy Reward Calculator', 'Initialize Staking Manager', 'Enable Minting', 'Transfer Ownership → Staking Manager'. The staking pages differ from the PoA pages here:
+The PoS file runs 2.1 to 2.5 with 'ERC20 stakers', then the Staking stage: `heading 'Turn on staking'`, `button 'Turn on staking'`. Set `getByLabel('Minimum duration (days)')` to 0, so the test can remove V1 at once. Txs in order: ExampleERC20Mintable, ERC20TokenStakingManager, ExampleRewardCalculator, `initialize()`, `grantRole(MINTER_ROLE)`, `transferOwnership()`. Success: `heading 'Staking is on'`, then `button 'Finish'`. The staking pages differ from the PoA pages here:
 
 - Badge 'PoS · ERC20' (`waitForPosErc20Badge`). The staking part of 'Validator Manager Details' has the header 'Staking', an em dash, 'ERC20 Token' (`stakingDetailsHeader`).
 - Add validator, Initiate (`stake/InitiateValidatorRegistration.tsx`): the two buttons are in numbered steps and have no number. `button 'Approve 1 <symbol>'` (busy 'Approving…'), then 'Approved 1 <symbol>'. `button 'Initiate validator registration'` (busy 'Initiating…'). The helper texts 'Min: 1', an em dash, 'Max: 1000000', 'Min: 100 bips (1%)' and 'Min: 0s' show the contract minimums.
@@ -450,7 +381,7 @@ Plan for one night: V0 (convert, weight 100, 0.02 AVAX), V1 (add, weight 10, 0.0
 
 Each item names the file and line in this worktree at base `7ddcb814a` (paths under `components/toolbox` unless the path says otherwise). Severity: A = blocks or misleads a user, B = accessibility, C = text or consistency.
 
-Status on 2026-10-05: the UX fix rounds of this branch address findings 1 to 32, 34, 35, 37 and 38; sections 1 and 2 give the fixed names and behavior. Finding 4 is partly fixed: `useVMCAddress` reads a 'not an L1' result again every 20 s for 5 min, and the 404 text says that a new L1 can take a minute to appear. The other pages still read Glacier once. Findings 33 and 36 are open. The items below keep their first text as the record of what the live runs found. The findings F-01 to F-29 of the Console bug hunt (`tests/e2e/explore/console/`) are in the last table.
+Status on 2026-10-05: the UX fix rounds of this branch address findings 1 to 32, 34, 35, 37 and 38; sections 1 and 2 give the fixed names and behavior. Finding 4 is partly fixed: `useVMCAddress` reads a 'not an L1' result again every 20 s for 5 min, and the 404 text says that a new L1 can take a minute to appear. The other pages still read Glacier once. Findings 33 and 36 are open. The items below keep their first text as the record of what the live runs found. The items about the create-L1 pages (the questionnaire, Create Subnet to Initialize Validator Set as steps of a flow) are history: the room replaced those pages in 2026-12. The findings F-01 to F-29 of the Console bug hunt (`tests/e2e/explore/console/`) are in the last table.
 
 ### A: behavior
 

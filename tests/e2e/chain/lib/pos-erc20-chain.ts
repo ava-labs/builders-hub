@@ -10,7 +10,7 @@
 
 import { createPublicClient, custom, encodePacked, getAddress, keccak256, toHex, type Address, type Hex } from 'viem';
 import { avalancheFuji } from 'viem/chains';
-import { FUJI, jsonRpc, pollUntil, throttledFetch, validationIdToHex, type PollOptions } from './chain.ts';
+import { FUJI, jsonRpc, validationIdToHex } from './chain.ts';
 
 /** One token of the test ERC20 (18 decimals). The staking settings use the same unit. */
 export const ONE_TOKEN = 10n ** 18n;
@@ -306,38 +306,4 @@ export async function rewardBasisPoints(calculator: Address): Promise<bigint> {
 /** The runtime code at an address, as lower-case hex ('0x' when there is none). */
 export async function cCode(address: Address): Promise<Hex> {
   return ((await client.getCode({ address })) ?? '0x').toLowerCase() as Hex;
-}
-
-/**
- * The blockchain IDs that Glacier lists for a subnet, or null while Glacier does not know the subnet as an L1 with a
- * Validator Manager. The Console takes the first one as the uptime chain of a staking manager (hooks/useVMCAddress.ts,
- * `subnetInfo.blockchains?.[0]`), and falls back to the manager's own chain (the C-Chain) while the list is empty.
- */
-async function glacierL1Chains(subnetId: string): Promise<string[] | null> {
-  const res = await throttledFetch(`${FUJI.glacier}/subnets/${subnetId}`, {
-    headers: { accept: 'application/json', 'cache-control': 'no-cache' },
-  });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Glacier /subnets/${subnetId}: HTTP ${res.status}`);
-  const subnet = (await res.json()) as {
-    isL1?: boolean;
-    l1ValidatorManagerDetails?: unknown;
-    blockchains?: { blockchainId?: string }[];
-  };
-  if (!subnet.isL1 || !subnet.l1ValidatorManagerDetails) return null;
-  return (subnet.blockchains ?? []).map((b) => b.blockchainId ?? '').filter(Boolean);
-}
-
-/** Waits until Glacier lists the chain as the first chain of the L1. Returns the wait, for the ledger. */
-export async function waitForGlacierL1Chain(
-  subnetId: string,
-  blockchainId: string,
-  options: PollOptions = {},
-): Promise<{ waitedMs: number }> {
-  const { waitedMs } = await pollUntil(
-    `Glacier lists chain ${blockchainId} first on L1 ${subnetId}`,
-    async () => (await glacierL1Chains(subnetId))?.[0] === blockchainId,
-    { timeoutMs: 15 * 60_000, intervalMs: 5_000, ...options },
-  );
-  return { waitedMs };
 }

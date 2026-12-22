@@ -27,11 +27,11 @@ export function toolHeading(screen: Screen, title: string): Locator {
   return screen.getByRole('heading', title, { level: 1 });
 }
 
-// The text of the tool card, for an error message: a failed wait names what the card showed, whatever the error
+// The text of the tool card, or of the Create L1 room, for an error message: a failed wait names what the card showed, whatever the error
 // looks like (an Alert, a field error, a helper text).
 export async function toolText(browser: Browser): Promise<string> {
   const text = await browser.evaluate(() => {
-    const tools = Array.from(document.querySelectorAll<HTMLElement>('[data-console-tool]'));
+    const tools = Array.from(document.querySelectorAll<HTMLElement>('[data-console-tool], [data-create-l1]'));
     return tools.map((tool) => tool.innerText).join('\n---\n');
   });
   const compact = text.replace(/\n{2,}/g, '\n').trim();
