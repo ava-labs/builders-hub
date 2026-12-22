@@ -622,7 +622,7 @@ function Faucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
               }
             />
             <FaucetReadings
-              dripAmount="0.5"
+              dripAmount="2"
               dripSymbol="AVAX"
               balance={
                 <FaucetBalanceDisplay
