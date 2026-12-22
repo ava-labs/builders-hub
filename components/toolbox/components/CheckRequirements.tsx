@@ -5,6 +5,7 @@ import { useWalletRequirements, WalletRequirementsConfigKey } from '../hooks/use
 import { useAccountRequirements, AccountRequirementsConfigKey } from '../hooks/useAccountRequirements';
 import { ConnectedWalletProvider } from '../contexts/ConnectedWalletContext';
 import type { Requirement } from '../types/requirements';
+import { USE_A_COMPUTER, isPhone } from '@/lib/console/phone';
 
 /**
  * Fills what's visible of the console pane (its height less its padding, the gap and the footer) and centres the
@@ -183,6 +184,9 @@ export const CheckRequirements = ({ children, toolRequirements }: CheckRequireme
 
             if (actionableRequirements.length === 0) {
               return null;
+            }
+            if (hasWalletRequirements && isPhone()) {
+              return <p className="px-5 py-4 text-[13px] text-zinc-600 dark:text-zinc-300">{USE_A_COMPUTER}</p>;
             }
 
             return (

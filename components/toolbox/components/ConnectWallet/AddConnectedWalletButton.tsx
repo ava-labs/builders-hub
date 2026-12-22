@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Wallet } from 'lucide-react';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { isPhone } from '@/lib/console/phone';
+import { useConnectWallet } from '@/components/toolbox/hooks/useConnectWallet';
 import { useWalletStore } from '@/components/toolbox/stores/walletStore';
 import { Button } from '../Button';
 
@@ -67,6 +69,7 @@ function useAddOrConnect({
   onAddAddress: (address: string) => void;
 }) {
   const { openConnectModal } = useConnectModal();
+  const connectWallet = useConnectWallet();
   const pendingAddRef = useRef(false);
 
   useEffect(() => {
@@ -81,8 +84,8 @@ function useAddOrConnect({
       return;
     }
     pendingAddRef.current = true;
-    if (openConnectModal) {
-      openConnectModal();
+    if (openConnectModal || isPhone()) {
+      connectWallet();
       return;
     }
     // Outside the RainbowKit provider tree (e.g. embedded docs tools) fall

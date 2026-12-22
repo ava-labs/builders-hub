@@ -2,7 +2,7 @@ import { useMemo, useCallback } from 'react';
 import { useWalletStore, type WalletType } from '../stores/walletStore';
 import { Wallet, Coins, Network } from 'lucide-react';
 import { useWalletSwitch } from './useWalletSwitch';
-import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { useConnectWallet } from './useConnectWallet';
 import { OPEN_CONSOLE_WALLETS_EVENT } from '@/lib/console-wallets/core-provider';
 import type {
   RequirementAction,
@@ -243,7 +243,7 @@ export function useWalletRequirements(configKey: WalletRequirementsConfigKey | W
   allRequirementsMet: boolean;
   unmetRequirements: Requirement[];
   handleAction: (requirement: Requirement) => void;
-  connectWallet: () => Promise<void>;
+  connectWallet: () => void;
   handleSwitchToTestnet: () => Promise<void>;
 } {
   // Subscribe to each state individually to ensure reactivity
@@ -260,10 +260,7 @@ export function useWalletRequirements(configKey: WalletRequirementsConfigKey | W
   const walletType = useWalletStore((s) => s.walletType);
 
   const { safelySwitch } = useWalletSwitch();
-  const { openConnectModal } = useConnectModal();
-  const connectWallet = async () => {
-    openConnectModal?.();
-  };
+  const connectWallet = useConnectWallet();
 
   // Create wallet state object to pass to requirement status functions (memoized to prevent excessive re-renders)
   const walletState: WalletState = useMemo(

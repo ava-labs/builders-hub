@@ -1,9 +1,9 @@
 'use client';
 
 import { useAccount } from 'wagmi';
-import { useConnectModal } from '@rainbow-me/rainbowkit';
 import { useCreateL1Run } from '@/components/toolbox/stores/createL1RunStore';
 import { useWalletStore } from '@/components/toolbox/stores/walletStore';
+import { useConnectWallet } from '@/components/toolbox/hooks/useConnectWallet';
 import { useConnectedWalletName } from '@/components/toolbox/components/ConnectedWalletIcon';
 
 export const FLOW = '/console/create-l1';
@@ -17,7 +17,7 @@ export function useRoom() {
   const pBalance = useWalletStore((w) => w.balances.pChain);
   const canSignP = useWalletStore((w) => Boolean(w.coreWalletClient));
   const walletName = useConnectedWalletName();
-  const { openConnectModal } = useConnectModal();
+  const connect = useConnectWallet();
   const { status } = useAccount();
   const connected = Boolean(owner);
   return {
@@ -32,7 +32,7 @@ export function useRoom() {
     // The wallet store says mainnet until a wallet connects. A visitor without one starts on Fuji.
     isTestnet: connected ? Boolean(testnet) : true,
     walletName: walletName || 'your wallet',
-    connect: () => openConnectModal?.(),
+    connect,
   };
 }
 export type RoomState = ReturnType<typeof useRoom>;
