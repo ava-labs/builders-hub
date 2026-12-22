@@ -38,7 +38,7 @@ export default function TerraformMonitoring() {
             href={AVALANCHE_DEPLOY_REPO}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
+            className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
           >
             avalanche-deploy
           </a>{' '}
@@ -50,7 +50,7 @@ export default function TerraformMonitoring() {
             href="/docs/tooling/avalanche-deploy/deploy-l1"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
+            className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
           >
             Avalanche Deploy L1 guide
           </a>{' '}
@@ -78,9 +78,9 @@ export default function TerraformMonitoring() {
               type="button"
               aria-pressed={cloud === c.value}
               onClick={() => setCloud(c.value)}
-              className={`p-3 rounded-xl border-2 text-left transition-all ${
+              className={`p-3 border-2 text-left transition-all ${
                 cloud === c.value
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                  ? 'border-zinc-900 bg-zinc-50 dark:bg-zinc-900/20 dark:border-zinc-100'
                   : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
               }`}
             >
@@ -132,7 +132,7 @@ export default function TerraformMonitoring() {
             href="/docs/tooling/avalanche-deploy/operations"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
+            className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
           >
             Avalanche Deploy operations guide
           </a>

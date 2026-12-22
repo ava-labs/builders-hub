@@ -174,7 +174,7 @@ export function AddConnectedWalletButtonSimple({
       type="button"
       onClick={handleClick}
       disabled={isDisabled}
-      className={`px-3 py-1.5 bg-zinc-600 hover:bg-zinc-700 text-white text-sm rounded-md disabled:opacity-50 transition-colors font-medium flex items-center gap-1.5 ${className}`}
+      className={`px-3 py-1.5 bg-zinc-600 hover:bg-zinc-700 text-white text-sm disabled:opacity-50 transition-colors font-medium flex items-center gap-1.5 ${className}`}
       title={
         isDisabled
           ? 'Address already added'

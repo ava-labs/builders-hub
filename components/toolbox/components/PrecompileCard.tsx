@@ -7,12 +7,6 @@ import { PrecompileRoleBadge, type PrecompileRole } from './PrecompileRoleBadge'
 import { cn } from '../lib/utils';
 
 export interface PrecompileCardProps {
-  /** Lucide icon component to render in the header */
-  icon: React.ComponentType<{ className?: string }>;
-  /** Tailwind classes for the icon's tinted background pill */
-  iconWrapperClass: string;
-  /** Tailwind classes for the icon color */
-  iconClass: string;
   title: string;
   subtitle?: string;
   /** Precompile contract address — shown as monospace label */
@@ -38,13 +32,10 @@ export interface PrecompileCardProps {
  * PrecompileCard
  *
  * Shared shell for precompile UIs in /console — matches the validator-manager
- * `ReadContract` layout: square hairline panel, header with icon + title + role badge
+ * `ReadContract` layout: square hairline panel, header with title + role badge
  * + copyable contract address, optional tab strip, scrollable body, and footer.
  */
 export function PrecompileCard({
-  icon: Icon,
-  iconWrapperClass,
-  iconClass,
   title,
   subtitle,
   precompileAddress,
@@ -74,14 +65,11 @@ export function PrecompileCard({
       )}
     >
       {/* Header */}
-      <div className="shrink-0 border-b border-zinc-200 bg-zinc-50/60 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/40">
+      <div className="shrink-0 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
         <div className="flex items-start gap-3">
-          <div className={cn('shrink-0 rounded-none p-2', iconWrapperClass)}>
-            <Icon className={cn('h-4 w-4', iconClass)} />
-          </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <h3 className="truncate text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">{title}</h3>
+              <h3 className="truncate text-[17px] font-medium text-zinc-900 dark:text-zinc-100">{title}</h3>
               <PrecompileRoleBadge
                 precompileAddress={precompileAddress}
                 minimumRole={minimumRole}
@@ -90,11 +78,11 @@ export function PrecompileCard({
                 compact
               />
             </div>
-            {subtitle && <p className="mt-0.5 text-[12px] text-zinc-500 dark:text-zinc-400">{subtitle}</p>}
+            {subtitle && <p className="mt-1 text-[13.5px] text-zinc-500 dark:text-zinc-400">{subtitle}</p>}
             <button
               type="button"
               onClick={copyAddress}
-              className="mt-2 inline-flex items-center gap-1.5 border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] text-zinc-600 transition-colors hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+              className="mt-2 inline-flex max-w-full items-center gap-1.5 break-all text-left font-mono text-[12px] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
               title="Copy address"
             >
               {copied ? (
@@ -119,7 +107,7 @@ export function PrecompileCard({
                 key={tab.id}
                 onClick={() => onTabChange?.(tab.id)}
                 className={cn(
-                  '-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-4 py-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] transition-colors',
+                  '-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-4 py-2.5 text-[13px] font-medium transition-colors',
                   isActive
                     ? 'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100'
                     : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
@@ -134,7 +122,7 @@ export function PrecompileCard({
       )}
 
       {/* Body */}
-      <div className="flex-1 p-4 space-y-4">{children}</div>
+      <div className="flex-1 space-y-4 p-5">{children}</div>
 
       {footer && (
         <div className="shrink-0 border-t border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
@@ -213,9 +201,7 @@ export function StateGroup({
           className="group/grp flex w-full items-center justify-between bg-zinc-50/60 px-3 py-2 transition-colors dark:bg-zinc-900/40"
         >
           <div className="text-left">
-            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-              {title}
-            </span>
+            <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{title}</span>
             {description && <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">{description}</p>}
           </div>
           {open ? (
@@ -226,9 +212,7 @@ export function StateGroup({
         </button>
       ) : (
         <div className="border-b border-zinc-200 bg-zinc-50/60 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/40">
-          <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            {title}
-          </span>
+          <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{title}</span>
           {description && <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">{description}</p>}
         </div>
       )}

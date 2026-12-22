@@ -226,10 +226,7 @@ const Field = ({
   suffix?: string;
 }) => (
   <div className="space-y-1 text-[13px]">
-    <label
-      className="flex items-center font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-      htmlFor={id}
-    >
+    <label className="flex items-center text-[13px] font-medium text-zinc-500 dark:text-zinc-400" htmlFor={id}>
       {label}
       {tooltipField && <FieldTooltip field={tooltipField} />}
     </label>
@@ -250,7 +247,7 @@ const Field = ({
         autoComplete="off"
       />
       {suffix && (
-        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-zinc-400">
           {suffix}
         </span>
       )}
@@ -277,9 +274,7 @@ const PresetSelector = ({ selected, onSelect }: { selected: PresetType; onSelect
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-1">
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          Configuration Preset
-        </span>
+        <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Configuration Preset</span>
         <FieldTooltip field="preset" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -326,11 +321,11 @@ const PresetSelector = ({ selected, onSelect }: { selected: PresetType; onSelect
                 >
                   <span className="truncate">{isCustom ? 'Custom' : preset!.name}</span>
                   {isComingSoon ? (
-                    <span className="flex-shrink-0 whitespace-nowrap border border-zinc-200 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
+                    <span className="flex-shrink-0 whitespace-nowrap border border-zinc-200 px-1.5 py-0.5 text-[13px] font-medium text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
                       Coming Soon
                     </span>
                   ) : isBlueprint ? (
-                    <span className="flex-shrink-0 whitespace-nowrap border border-zinc-200 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                    <span className="flex-shrink-0 whitespace-nowrap border border-zinc-200 px-1.5 py-0.5 text-[13px] font-medium text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                       Blueprint
                     </span>
                   ) : null}
@@ -641,7 +636,7 @@ function FeeConfigBase({
 
   // Common slider class
   const sliderClass =
-    'h-1 w-full cursor-pointer appearance-none bg-zinc-200 dark:bg-zinc-800 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-zinc-900 [&::-webkit-slider-thumb]:bg-white dark:[&::-webkit-slider-thumb]:border-zinc-100 dark:[&::-webkit-slider-thumb]:bg-zinc-950 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-zinc-900 [&::-moz-range-thumb]:bg-white';
+    'h-1 w-full cursor-pointer appearance-none bg-zinc-200 dark:bg-zinc-950 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-zinc-900 [&::-webkit-slider-thumb]:bg-white dark:[&::-webkit-slider-thumb]:border-zinc-100 dark:[&::-webkit-slider-thumb]:bg-zinc-950 [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:rounded-none [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-zinc-900 [&::-moz-range-thumb]:bg-white';
 
   // Format large numbers for display
   const formatNumber = (num: number) => {
@@ -660,9 +655,7 @@ function FeeConfigBase({
         {/* Header with live metrics */}
         <div className="border-b border-zinc-200 bg-zinc-50/60 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/40">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h4 className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-              Core Parameters
-            </h4>
+            <h4 className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Core Parameters</h4>
             <div className="flex items-center gap-2">
               <span
                 className={`border px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] ${
@@ -682,10 +675,7 @@ function FeeConfigBase({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <label
-                  className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-                  htmlFor="gasLimit"
-                >
+                <label className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400" htmlFor="gasLimit">
                   Gas Limit per Block
                 </label>
                 <FieldTooltip field="gasLimit" />
@@ -752,10 +742,7 @@ function FeeConfigBase({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <label
-                  className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-                  htmlFor="minBaseFee"
-                >
+                <label className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400" htmlFor="minBaseFee">
                   Minimum Base Fee
                 </label>
                 <FieldTooltip field="minBaseFee" />
@@ -820,10 +807,7 @@ function FeeConfigBase({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <label
-                  className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-                  htmlFor="targetGas"
-                >
+                <label className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400" htmlFor="targetGas">
                   Target Gas (10s window)
                 </label>
                 <FieldTooltip field="targetGas" />
@@ -918,7 +902,7 @@ function FeeConfigBase({
       <button
         type="button"
         onClick={() => setShowAdvanced(!showAdvanced)}
-        className="group/adv flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+        className="group/adv flex items-center gap-2 text-[13px] font-medium text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
       >
         <Settings2 className="h-4 w-4" />
         {showAdvanced ? 'Hide' : 'Show'} Advanced Fee Settings
@@ -932,7 +916,7 @@ function FeeConfigBase({
       {/* Advanced Settings */}
       {showAdvanced && (
         <div className="space-y-4 border border-zinc-200 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
-          <div className="flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+          <div className="flex items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
             <Settings2 className="h-4 w-4" />
             Dynamic Fee Adjustment Parameters
           </div>

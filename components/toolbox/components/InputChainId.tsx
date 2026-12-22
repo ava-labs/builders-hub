@@ -1,3 +1,4 @@
+import { shortId } from '@/components/console/room/parts';
 import { Input, type Suggestion } from './Input';
 import { useL1ListStore } from '../stores/l1ListStore';
 import { useCreateChainStore } from '../stores/createChainStore';
@@ -36,9 +37,9 @@ export default function InputChainId({
       !(hidePrimaryNetwork && PRIMARY_NETWORK_CHAIN_IDS.includes(createChainStorechainID))
     ) {
       result.push({
-        title: `${createChainStoredChainName} (${createChainStorechainID})`,
+        title: createChainStoredChainName || 'Your last created chain',
         value: createChainStorechainID,
-        description: 'The ID of the blockchain you have created in the "Create Chain" tool',
+        description: shortId(createChainStorechainID),
       });
     }
 
@@ -48,9 +49,9 @@ export default function InputChainId({
       }
 
       result.push({
-        title: `${l1.name} (${l1.id})`,
+        title: l1.name,
         value: l1.id,
-        description: l1.description || 'A chain that was added to your L1 list.',
+        description: shortId(l1.id),
       });
     }
 

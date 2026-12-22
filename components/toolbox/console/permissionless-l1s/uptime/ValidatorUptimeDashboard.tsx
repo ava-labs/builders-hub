@@ -54,14 +54,14 @@ function uptimePercentage(uptimeSeconds: number, startTimestamp?: number): strin
 }
 
 function uptimeBarColor(pct: number): string {
-  if (pct >= 95) return 'bg-green-500';
-  if (pct >= 80) return 'bg-yellow-500';
+  if (pct >= 95) return 'bg-emerald-500';
+  if (pct >= 80) return 'bg-amber-500';
   return 'bg-red-500';
 }
 
 function uptimeTextColor(pct: number): string {
-  if (pct >= 95) return 'text-green-600 dark:text-green-400';
-  if (pct >= 80) return 'text-yellow-600 dark:text-yellow-400';
+  if (pct >= 95) return 'text-emerald-600 dark:text-emerald-400';
+  if (pct >= 80) return 'text-amber-600 dark:text-amber-400';
   return 'text-red-600 dark:text-red-400';
 }
 
@@ -258,10 +258,10 @@ export default function ValidatorUptimeDashboard({
   // ── Node URL required ──
   if (needsNodeUrl) {
     return (
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         <div className="p-5 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="shrink-0 w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+            <div className="shrink-0 w-10 h-10 bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
               <Server className="w-5 h-5 text-zinc-500" />
             </div>
             <div>
@@ -282,7 +282,7 @@ export default function ValidatorUptimeDashboard({
                 Full RPC URL or base node URL of your L1.{' '}
                 <Link
                   href="/docs/rpcs/subnet-evm#validatorsgetcurrentvalidators"
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-zinc-900 dark:text-zinc-100 underline underline-offset-4"
                 >
                   Docs
                 </Link>
@@ -310,7 +310,7 @@ export default function ValidatorUptimeDashboard({
 
   // ── Validator list ──
   return (
-    <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+    <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
       {/* Header */}
       <div className="px-5 py-3.5 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between">
         <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
@@ -352,7 +352,7 @@ export default function ValidatorUptimeDashboard({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <div
-                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${v.connected !== false ? 'bg-green-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${v.connected !== false ? 'bg-emerald-500' : 'bg-zinc-300 dark:bg-zinc-600'}`}
                     />
                     <code className="text-xs font-mono text-zinc-700 dark:text-zinc-300 truncate block">
                       {v.nodeID}
@@ -360,7 +360,7 @@ export default function ValidatorUptimeDashboard({
                     <span
                       className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
                         v.isPoS
-                          ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'
+                          ? 'bg-zinc-50 dark:bg-zinc-900/20 text-zinc-900 dark:text-zinc-100'
                           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
                       }`}
                     >
@@ -418,10 +418,10 @@ export default function ValidatorUptimeDashboard({
                     <button
                       type="button"
                       onClick={() => handleSubmitProof(v)}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors"
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors"
                     >
-                      <Check className="w-3 h-3 text-green-600 dark:text-green-400" />
-                      <span className="text-[11px] font-medium text-green-700 dark:text-green-300">
+                      <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                      <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                         {state.message}
                       </span>
                     </button>
@@ -429,7 +429,7 @@ export default function ValidatorUptimeDashboard({
                     <button
                       type="button"
                       onClick={() => handleSubmitProof(v)}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
                     >
                       <AlertCircle className="w-3 h-3 text-red-500" />
                       <span className="text-[11px] font-medium text-red-700 dark:text-red-300">Retry</span>
@@ -439,7 +439,7 @@ export default function ValidatorUptimeDashboard({
                       type="button"
                       onClick={() => handleSubmitProof(v)}
                       disabled={state.status === 'loading'}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
                     >
                       {state.status === 'loading' ? (
                         <span className="text-[11px] font-medium">Signing...</span>

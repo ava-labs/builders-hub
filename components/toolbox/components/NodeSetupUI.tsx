@@ -9,8 +9,8 @@ import { cn } from '@/lib/utils';
  * Console primitives shared by the Docker node setup tools (Primary Network and L1) and the helpers they render.
  */
 
-export const EYEBROW = 'font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400';
-export const COUNT = 'font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400 dark:text-zinc-500';
+export const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
+export const COUNT = 'text-[13px] tabular-nums text-zinc-400 dark:text-zinc-500';
 export const NOTE = 'text-[12.5px] leading-relaxed text-zinc-500 dark:text-zinc-400';
 export const LINK =
   'text-zinc-700 underline decoration-zinc-300 underline-offset-2 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:decoration-zinc-600 dark:hover:text-zinc-100';
@@ -24,7 +24,7 @@ export const INPUT =
 export const CHECKBOX = 'h-3.5 w-3.5 shrink-0 cursor-pointer accent-zinc-900 dark:accent-zinc-100';
 
 const BTN =
-  'group/btn inline-flex h-9 shrink-0 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'group/btn inline-flex h-9 shrink-0 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 export const PRIMARY_BTN = cn(
   BTN,
   'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 disabled:hover:bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:disabled:hover:bg-zinc-100',
@@ -117,7 +117,7 @@ export function Choice({
       {compact ? (
         <span
           className={cn(
-            'font-mono text-[11px] font-bold uppercase tracking-[0.12em]',
+            'text-[13px] font-medium',
             selected
               ? 'text-zinc-900 dark:text-zinc-50'
               : 'text-zinc-500 group-hover/opt:text-zinc-900 dark:text-zinc-400 dark:group-hover/opt:text-zinc-100',
@@ -204,7 +204,7 @@ export function Port({
         <span className="font-mono text-lg tabular-nums text-zinc-900 dark:text-zinc-50">{port}</span>
         <span
           className={cn(
-            'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
+            'inline-flex items-center gap-1.5 text-[13px] font-medium',
             required ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400',
           )}
         >
@@ -239,7 +239,7 @@ export function KeyFile({
           {label}
         </span>
         {secret && (
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-red-700 dark:text-red-400">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-red-700 dark:text-red-400">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-red-500" />
             Secret
           </span>
@@ -256,7 +256,7 @@ export function DocLink({ href, children }: { href: string; children: ReactNode 
   return (
     <a
       href={href}
-      className="group/doc inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-300 dark:hover:text-zinc-100"
+      className="group/doc inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-700 underline-offset-4 transition-colors hover:text-zinc-900 underline underline-offset-4 dark:text-zinc-300 dark:hover:text-zinc-100"
     >
       {children}
       <ArrowRight className="h-3 w-3 -translate-x-1 text-[#E6212F] opacity-0 transition-all group-hover/doc:translate-x-0 group-hover/doc:opacity-100" />

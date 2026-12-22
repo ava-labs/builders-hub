@@ -103,7 +103,7 @@ export default function ValidatorSelector({ subnetId, onSelect, selectedValidato
         <button
           onClick={fetchValidators}
           disabled={isLoading || !subnetId}
-          className="text-xs text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1 disabled:opacity-50"
+          className="text-xs text-zinc-900 hover:text-zinc-900 dark:text-zinc-100 dark:hover:text-zinc-100 flex items-center gap-1 disabled:opacity-50"
         >
           <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
           Refresh
@@ -114,12 +114,12 @@ export default function ValidatorSelector({ subnetId, onSelect, selectedValidato
       {selectedValidator && !isExpanded && (
         <button
           onClick={() => setIsExpanded(true)}
-          className="w-full text-left p-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors"
+          className="w-full text-left p-3 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors"
         >
           <div className="flex items-center justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-500" />
+                <Check className="w-4 h-4 text-emerald-500" />
                 <span className="font-mono text-sm">{selectedValidator.nodeId}</span>
               </div>
               <div className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -133,7 +133,7 @@ export default function ValidatorSelector({ subnetId, onSelect, selectedValidato
 
       {/* Validator List */}
       {isExpanded && (
-        <div className="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden">
+        <div className="border border-zinc-200 dark:border-zinc-700 overflow-hidden">
           {/* Search */}
           <div className="p-2 border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50">
             <div className="relative">
@@ -144,7 +144,7 @@ export default function ValidatorSelector({ subnetId, onSelect, selectedValidato
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search by Node ID or Validation ID..."
                 aria-label="Search validators"
-                className="w-full pl-8 pr-3 py-1.5 text-sm rounded-md border border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-8 pr-3 py-1.5 text-sm border border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-zinc-900"
               />
             </div>
           </div>
@@ -172,7 +172,7 @@ export default function ValidatorSelector({ subnetId, onSelect, selectedValidato
                   key={validator.validationId}
                   onClick={() => handleSelect(validator)}
                   className={`w-full text-left p-3 border-b border-zinc-100 dark:border-zinc-700 last:border-b-0 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 transition-colors ${
-                    selectedValidator?.validationId === validator.validationId ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+                    selectedValidator?.validationId === validator.validationId ? 'bg-zinc-50 dark:bg-zinc-900/20' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -202,7 +202,7 @@ export default function ValidatorSelector({ subnetId, onSelect, selectedValidato
                       )}
                     </div>
                     {selectedValidator?.validationId === validator.validationId && (
-                      <Check className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                      <Check className="w-4 h-4 text-zinc-900 flex-shrink-0 dark:text-zinc-100" />
                     )}
                   </div>
                 </button>

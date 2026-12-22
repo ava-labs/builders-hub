@@ -326,8 +326,6 @@ export default function StepFlow({
     return step.type === 'single' ? step.key : step.options[0].key;
   };
 
-  const stepTitle = (s: StepDefinition) =>
-    s.type === 'single' ? s.title : (s.options.find((o) => o.key === selectedBranchOption?.key)?.label ?? s.title);
   const nextStep = atLast ? null : steps[currentIndex + 1];
   const nextTitle = nextStep ? (nextStep.type === 'single' ? nextStep.title : nextStep.options[0].label) : null;
   const goTo = (step: StepDefinition) => onNavigate?.(getStepNavKey(step));
@@ -345,7 +343,7 @@ export default function StepFlow({
   const leaveWithNext = () => markDone(currentStep.key);
 
   const BTN =
-    'inline-flex h-10 items-center gap-2 border px-3 sm:px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors';
+    'inline-flex min-h-11 items-center gap-2.5 border px-4 sm:px-5 font-mono text-[12px] font-bold uppercase tracking-[0.08em] transition-colors';
   const BTN_GHOST =
     'border-zinc-300 text-zinc-700 hover:border-zinc-900 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50';
   const BTN_INK =
@@ -355,45 +353,9 @@ export default function StepFlow({
     <motion.div className={className} variants={sectionContainer} initial="hidden" animate="visible" data-console-flow>
       <motion.nav
         aria-label="Steps"
-        className={cn('nav-plain flex flex-col', compact ? 'mb-4 gap-2' : 'mb-8 gap-3')}
+        className={cn('nav-plain flex flex-col', compact ? 'mb-5 gap-2' : 'mb-8 gap-3')}
         variants={sectionItem}
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="min-w-0 flex-1 truncate font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-            Step <span className="text-zinc-900 dark:text-zinc-50">{currentIndex + 1}</span> of {totalSteps}
-            <span className="mx-2 text-zinc-300 dark:text-zinc-700">/</span>
-            <span className="text-zinc-900 dark:text-zinc-50">{stepTitle(currentStep)}</span>
-          </p>
-          {navTrailing && <div className="shrink-0">{navTrailing}</div>}
-        </div>
-
-        {/* One segment per step: done in ink, current in red, passed-but-unfinished in amber, the rest grey. */}
-        <div className="-my-2 flex gap-1" aria-hidden>
-          {steps.map((s, i) => {
-            const status = statusOf(s, i);
-            return (
-              // The colour sits on an inner span: the nav's plain-link reset clears backgrounds on its anchors.
-              <NavEl key={s.key} stepKey={getStepNavKey(s)} className="group/seg block flex-1">
-                {/* The padding gives the thin bar a finger-sized tap area. */}
-                <span className="block py-2">
-                  <span
-                    className={cn(
-                      'block h-1 transition-colors',
-                      status === 'done' &&
-                        'bg-zinc-900 group-hover/seg:bg-zinc-600 dark:bg-zinc-100 dark:group-hover/seg:bg-zinc-400',
-                      status === 'active' && 'bg-[#E6212F]',
-                      status === 'skipped' && 'bg-amber-400 group-hover/seg:bg-amber-500 dark:bg-amber-500/80',
-                      status === 'upcoming' &&
-                        'bg-zinc-200 group-hover/seg:bg-zinc-300 dark:bg-zinc-800 dark:group-hover/seg:bg-zinc-700',
-                    )}
-                  />
-                </span>
-                <span className="sr-only">{stepTitle(s)}</span>
-              </NavEl>
-            );
-          })}
-        </div>
-
         {!compact && currentStep.type === 'branch' && (
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:hidden">
             {currentStep.options.map((o, i) => (
@@ -418,17 +380,14 @@ export default function StepFlow({
           </div>
         )}
 
-        {!compact && (
-          // Phones read the step from the line above; the full list returns from sm up.
+        <div className="flex items-center gap-4 border-b border-zinc-200 dark:border-zinc-800">
           <ol
             ref={stepListRef}
-            className="-mx-1 hidden gap-x-5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex"
+            className={cn('flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]', compact ? 'gap-5' : 'gap-7')}
           >
             {steps.map((s, stepIdx) => {
               const status = statusOf(s, stepIdx);
-              const isDoneStep = status === 'done';
               const isActiveStep = status === 'active';
-              const isSkipped = status === 'skipped';
               const items =
                 s.type === 'single'
                   ? [{ key: s.key, label: s.title }]
@@ -437,49 +396,35 @@ export default function StepFlow({
                 <li
                   key={s.key}
                   data-active={isActiveStep || undefined}
-                  className="flex shrink-0 items-baseline gap-1.5"
-                  title={isSkipped ? SKIPPED_TITLE : undefined}
+                  className={cn(
+                    '-mb-px flex h-11 shrink-0 items-center gap-1.5 border-b-2',
+                    isActiveStep ? 'border-[#e6212f]' : 'border-transparent',
+                  )}
+                  title={status === 'skipped' ? SKIPPED_TITLE : undefined}
                 >
-                  <span
-                    className={cn(
-                      'font-mono text-[10px] font-bold tabular-nums',
-                      isActiveStep
-                        ? 'text-[#E6212F]'
-                        : isDoneStep
-                          ? 'text-zinc-900 dark:text-zinc-100'
-                          : isSkipped
-                            ? 'text-amber-500'
-                            : 'text-zinc-400 dark:text-zinc-600',
-                    )}
-                  >
-                    {isDoneStep ? (
-                      <Check className="inline h-3 w-3 -translate-y-px" aria-label="Completed" />
-                    ) : isSkipped ? (
-                      <AlertTriangle className="inline h-3 w-3 -translate-y-px" aria-label="Not completed" />
-                    ) : (
-                      String(stepIdx + 1).padStart(2, '0')
-                    )}
-                  </span>
+                  {status === 'done' && (
+                    <Check className="h-3.5 w-3.5 text-zinc-700 dark:text-zinc-300" aria-label="Completed" />
+                  )}
+                  {status === 'skipped' && (
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-500" aria-label="Not completed" />
+                  )}
                   {items.map((it, i) => {
                     const on = isActiveStep && (s.type === 'single' || selectedBranchOption?.key === it.key);
                     return (
                       <React.Fragment key={it.key}>
-                        {i > 0 && <span className="text-[12px] text-zinc-400">or</span>}
+                        {i > 0 && <span className="text-[13px] text-zinc-400">or</span>}
                         {/* The span keeps the link out of the global `nav li > a` hover colour, so its own applies. */}
                         <span>
                           <NavEl
                             stepKey={it.key}
                             current={on}
                             className={cn(
-                              'whitespace-nowrap text-[12.5px] decoration-current/40 transition-colors',
+                              'whitespace-nowrap text-[14px] transition-colors',
                               on
                                 ? 'font-medium text-zinc-900 dark:text-zinc-50'
-                                : isDoneStep
-                                  ? 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50'
-                                  : isSkipped
-                                    ? 'text-amber-700 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200'
-                                    : 'text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200',
-                              s.optional && 'italic',
+                                : status === 'done'
+                                  ? 'text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50'
+                                  : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50',
                             )}
                           >
                             {it.label}
@@ -488,16 +433,18 @@ export default function StepFlow({
                       </React.Fragment>
                     );
                   })}
+                  {s.optional && <span className="text-[13px] text-zinc-400 dark:text-zinc-500">optional</span>}
                 </li>
               );
             })}
           </ol>
-        )}
+          {navTrailing && <div className="shrink-0">{navTrailing}</div>}
+        </div>
       </motion.nav>
 
       {aboveBody && (
         <motion.div
-          className={cn('border-t border-zinc-200 dark:border-zinc-800', compact ? 'py-4' : 'py-6')}
+          className={compact ? 'pb-4' : 'pb-6'}
           variants={sectionItem}
         >
           {aboveBody}

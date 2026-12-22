@@ -218,7 +218,7 @@ export function PublishSite({
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-w-0 truncate font-mono text-[12.5px] text-[#0061E2] hover:underline dark:text-[#5f9dff]"
+                      className="min-w-0 truncate font-mono text-[12.5px] text-[#0061E2] underline underline-offset-4 dark:text-[#5f9dff]"
                     >
                       {url.replace(/^https?:\/\//, '')}
                     </a>

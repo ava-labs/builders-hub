@@ -76,7 +76,7 @@ export const Success = ({ label, value, isTestnet = true, xpChain = 'P', confirm
         <div className="min-w-0 flex-1 space-y-1">
           <span
             className={cn(
-              'block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]',
+              'block text-[13px] font-medium',
               isConfirmed ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400',
             )}
           >
@@ -88,7 +88,7 @@ export const Success = ({ label, value, isTestnet = true, xpChain = 'P', confirm
                 href={explorerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group/link flex flex-1 items-center gap-1 break-all font-mono text-[12px] text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+                className="group/link flex flex-1 items-center gap-1 break-all font-mono text-[12px] text-zinc-900 underline-offset-4 underline underline-offset-4 dark:text-zinc-100"
               >
                 {value}
                 <ExternalLink className="h-3 w-3 shrink-0 text-zinc-400 transition-colors group-hover/link:text-[#E6212F]" />

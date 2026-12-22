@@ -93,15 +93,15 @@ function DeployStakingManager({ initialTokenType = 'native' }: DeployStakingMana
 
   return (
     <div className="space-y-4">
-      <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4 border border-zinc-200 dark:border-zinc-700">
+      <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4 border border-zinc-200 dark:border-zinc-700">
         <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-3">Select Token Type</h3>
         <div className="flex gap-3">
           <button
             onClick={() => setTokenType('native')}
             disabled={isDeploying || !!contractAddress}
-            className={`flex-1 px-4 py-3 rounded-lg border-2 transition-all ${
+            className={`flex-1 px-4 py-3 border-2 transition-all ${
               tokenType === 'native'
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                ? 'border-zinc-900 bg-zinc-50 dark:bg-zinc-900/20 dark:border-zinc-100'
                 : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
             } ${isDeploying || contractAddress ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >
@@ -113,9 +113,9 @@ function DeployStakingManager({ initialTokenType = 'native' }: DeployStakingMana
           <button
             onClick={() => setTokenType('erc20')}
             disabled={isDeploying || !!contractAddress}
-            className={`flex-1 px-4 py-3 rounded-lg border-2 transition-all ${
+            className={`flex-1 px-4 py-3 border-2 transition-all ${
               tokenType === 'erc20'
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                ? 'border-zinc-900 bg-zinc-50 dark:bg-zinc-900/20 dark:border-zinc-100'
                 : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
             } ${isDeploying || contractAddress ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           >

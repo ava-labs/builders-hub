@@ -66,7 +66,7 @@ export const DialogContent: React.FC<DialogContentProps> = ({
   return (
     <Dialog.Content
       className={cn(
-        'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-zinc-900 p-6 rounded-xl shadow-lg focus:outline-none w-[90vw] max-w-md max-h-[80vh] overflow-y-auto z-[10000]',
+        'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-zinc-900 p-6 shadow-lg focus:outline-none w-[90vw] max-w-md max-h-[80vh] overflow-y-auto z-[10000]',
         className,
       )}
       {...props}

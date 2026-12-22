@@ -10,7 +10,7 @@ export interface CliDownload {
 }
 
 const HEADER_LINK =
-  'inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100';
+  'inline-flex shrink-0 items-center gap-1 text-[13px] text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100';
 
 /** The CLI a command runs in, named after its first word. */
 const TOOLS = {
@@ -64,7 +64,7 @@ export function CliAlternative({ command, download }: { command: string; downloa
   return (
     <div className="border border-zinc-200 bg-white/80 dark:border-zinc-800 dark:bg-zinc-950/80">
       <div className="flex min-h-9 items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-50/80 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-900/40">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 dark:text-zinc-400">
+        <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
           Or with {tool.name}
         </p>
         <span className="flex items-center gap-4">

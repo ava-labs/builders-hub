@@ -572,8 +572,8 @@ export default function QueryPoSValidatorSet() {
       description="Query validators and delegations for Proof-of-Stake L1s. View staking periods, time remaining, and delegation details."
       githubUrl="https://github.com/ava-labs/builders-hub/edit/master/components/toolbox/console/permissionless-l1s/QueryPoSValidatorSet.tsx"
     >
-      <div className="bg-white dark:bg-zinc-900 rounded-lg shadow-sm p-4 border border-zinc-200 dark:border-zinc-800 relative overflow-visible">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/30 to-transparent dark:from-blue-900/10 dark:to-transparent pointer-events-none rounded-lg"></div>
+      <div className="bg-white dark:bg-zinc-900 shadow-sm p-4 border border-zinc-200 dark:border-zinc-800 relative overflow-visible">
+        <div className="absolute inset-0 bg-gradient-to-br from-zinc-200/30 to-transparent dark:from-zinc-800/10 dark:to-transparent pointer-events-none"></div>
 
         <div className="relative">
           <div className="mb-3">
@@ -606,19 +606,19 @@ export default function QueryPoSValidatorSet() {
           {/* Show if this is a PoS L1 */}
           {subnetId && validatorManagerDetails.ownerType && (
             <div
-              className={`mt-3 p-3 rounded-lg border ${
+              className={`mt-3 p-3 border ${
                 isPoSL1
-                  ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                  : 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800'
+                  ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800'
+                  : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
               }`}
             >
               {isPoSL1 ? (
-                <div className="flex items-center text-sm text-green-700 dark:text-green-300">
+                <div className="flex items-center text-sm text-emerald-700 dark:text-emerald-300">
                   <Check className="h-4 w-4 mr-2" />
                   This is a PoS L1 - staking details will be fetched from the StakingManager contract.
                 </div>
               ) : (
-                <div className="flex items-center text-sm text-yellow-700 dark:text-yellow-300">
+                <div className="flex items-center text-sm text-amber-700 dark:text-amber-300">
                   <AlertCircle className="h-4 w-4 mr-2" />
                   This L1 uses {validatorManagerDetails.ownerType} (not PoS). Some features may be limited.
                 </div>
@@ -631,10 +631,10 @@ export default function QueryPoSValidatorSet() {
             disabled={
               isLoading || !subnetId.trim() || !!validatorManagerDetails.error || validatorManagerDetails.isLoading
             }
-            className={`w-full py-2 px-4 rounded-md text-sm font-medium flex items-center justify-center mt-4 ${
+            className={`w-full py-2 px-4 text-sm font-medium flex items-center justify-center mt-4 ${
               isLoading || !subnetId.trim() || !!validatorManagerDetails.error || validatorManagerDetails.isLoading
                 ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-sm hover:shadow transition-all duration-200'
+                : 'bg-gradient-to-r from-zinc-200 to-zinc-200 hover:from-zinc-200 hover:to-zinc-200 text-white shadow-sm hover:shadow transition-all duration-200'
             }`}
           >
             {isLoading ? (
@@ -656,7 +656,7 @@ export default function QueryPoSValidatorSet() {
 
       {/* Error display */}
       {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800 mt-4 animate-fadeIn">
+        <div className="bg-red-50 dark:bg-red-900/20 p-3 border border-red-200 dark:border-red-800 mt-4 animate-fadeIn">
           <div className="flex items-center">
             <AlertCircle className="h-4 w-4 text-red-400 mr-2" />
             <p className="text-sm font-medium text-red-700 dark:text-red-400">{error}</p>
@@ -666,12 +666,12 @@ export default function QueryPoSValidatorSet() {
 
       {/* RPC URL error with manual input option */}
       {rpcUrlError && (
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800 mt-4">
+        <div className="bg-amber-50 dark:bg-amber-900/20 p-4 border border-amber-200 dark:border-amber-800 mt-4">
           <div className="flex items-start mb-3">
-            <AlertCircle className="h-4 w-4 text-yellow-500 mr-2 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-amber-500 mr-2 mt-0.5" />
             <div>
-              <p className="text-sm font-medium text-yellow-700 dark:text-yellow-400">{rpcUrlError}</p>
-              <p className="text-xs text-yellow-600 dark:text-yellow-500 mt-1">
+              <p className="text-sm font-medium text-amber-700 dark:text-amber-400">{rpcUrlError}</p>
+              <p className="text-xs text-amber-600 dark:text-amber-500 mt-1">
                 Enter the L1&apos;s RPC URL below to fetch staking details:
               </p>
             </div>
@@ -682,7 +682,7 @@ export default function QueryPoSValidatorSet() {
               value={l1RpcUrl || ''}
               onChange={(e) => setL1RpcUrl(e.target.value)}
               placeholder="https://your-l1-rpc-url.com/ext/bc/.../rpc"
-              className="flex-1 px-3 py-2 text-sm bg-white dark:bg-zinc-800 border border-yellow-300 dark:border-yellow-700 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="flex-1 px-3 py-2 text-sm bg-white dark:bg-zinc-950 border border-amber-300 dark:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
             <Button
               onClick={() => {
@@ -692,7 +692,7 @@ export default function QueryPoSValidatorSet() {
                 }
               }}
               disabled={!l1RpcUrl}
-              className="px-4 py-2 text-sm bg-yellow-500 hover:bg-yellow-600 text-white rounded-md disabled:opacity-50"
+              className="px-4 py-2 text-sm bg-amber-500 hover:bg-amber-600 text-white disabled:opacity-50"
             >
               Retry
             </Button>
@@ -702,21 +702,21 @@ export default function QueryPoSValidatorSet() {
 
       {/* Tabs and Results */}
       {enrichedValidators.length > 0 && (
-        <div className="bg-white dark:bg-zinc-900 rounded-lg p-4 border border-zinc-200 dark:border-zinc-800 mt-4 shadow-sm">
+        <div className="bg-white dark:bg-zinc-900 p-4 border border-zinc-200 dark:border-zinc-800 mt-4 shadow-sm">
           {/* Tab Navigation */}
           <div className="flex border-b border-zinc-200 dark:border-zinc-700 mb-4">
             <button
               onClick={() => setActiveTab('validators')}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === 'validators'
-                  ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                  ? 'border-zinc-900 text-zinc-900 dark:text-zinc-100 dark:border-zinc-100'
                   : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
               }`}
             >
               <div className="flex items-center">
                 <Users className="h-4 w-4 mr-2" />
                 Validators
-                <span className="ml-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-xs font-medium px-2 py-0.5 rounded-full">
+                <span className="ml-2 bg-zinc-100 dark:bg-zinc-900/30 text-zinc-900 dark:text-zinc-100 text-xs font-medium px-2 py-0.5 rounded-full">
                   {enrichedValidators.length}
                 </span>
               </div>
@@ -726,7 +726,7 @@ export default function QueryPoSValidatorSet() {
                 onClick={() => setActiveTab('delegations')}
                 className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === 'delegations'
-                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                    ? 'border-zinc-900 text-zinc-900 dark:text-zinc-100 dark:border-zinc-100'
                     : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                 }`}
               >
@@ -734,7 +734,7 @@ export default function QueryPoSValidatorSet() {
                   <Coins className="h-4 w-4 mr-2" />
                   My Delegations
                   {delegations.length > 0 && (
-                    <span className="ml-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-medium px-2 py-0.5 rounded-full">
+                    <span className="ml-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-medium px-2 py-0.5 rounded-full">
                       {delegations.length}
                     </span>
                   )}
@@ -758,16 +758,16 @@ export default function QueryPoSValidatorSet() {
                 value={searchTerm}
                 onChange={handleSearch}
                 placeholder={activeTab === 'validators' ? 'Search validators...' : 'Search delegations...'}
-                className="pl-9 w-full py-1.5 px-3 rounded-md text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-600 focus:border-transparent text-zinc-800 dark:text-zinc-200"
+                className="pl-9 w-full py-1.5 px-3 text-sm bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-800 focus:border-transparent text-zinc-800 dark:text-zinc-200"
               />
             </div>
           </div>
 
           {/* Loading PoS info indicator */}
           {isLoadingPoSInfo && (
-            <div className="flex items-center justify-center py-4 mb-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500 mr-2"></div>
-              <p className="text-sm text-blue-600 dark:text-blue-400">Loading PoS staking details...</p>
+            <div className="flex items-center justify-center py-4 mb-4 bg-zinc-50 dark:bg-zinc-900/20">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-zinc-900 mr-2 dark:border-zinc-100"></div>
+              <p className="text-sm text-zinc-900 dark:text-zinc-100">Loading PoS staking details...</p>
             </div>
           )}
 
@@ -776,11 +776,11 @@ export default function QueryPoSValidatorSet() {
             <>
               {isLoading ? (
                 <div className="flex flex-col items-center justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mb-2"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-900 mb-2 dark:border-zinc-100"></div>
                   <p className="text-zinc-500 dark:text-zinc-400 text-sm">Loading validators...</p>
                 </div>
               ) : filteredValidators.length > 0 ? (
-                <div className="rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700">
+                <div className="overflow-hidden border border-zinc-200 dark:border-zinc-700">
                   <div className="overflow-x-auto">
                     <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-700">
                       <thead>
@@ -825,11 +825,11 @@ export default function QueryPoSValidatorSet() {
                                 </span>
                                 <button
                                   onClick={() => copyToClipboard(validator.nodeId)}
-                                  className="ml-1.5 p-0.5 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                                  className="ml-1.5 p-0.5 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
                                 >
                                   <Tooltip content={copiedId === validator.nodeId ? 'Copied!' : 'Copy Node ID'}>
                                     {copiedId === validator.nodeId ? (
-                                      <Check size={12} className="text-green-500" />
+                                      <Check size={12} className="text-emerald-500" />
                                     ) : (
                                       <Copy size={12} className="text-zinc-500 dark:text-zinc-400" />
                                     )}
@@ -838,7 +838,7 @@ export default function QueryPoSValidatorSet() {
                               </div>
                             </td>
                             <td className="px-3 py-3 whitespace-nowrap text-sm text-zinc-800 dark:text-zinc-200">
-                              <span className="font-medium text-blue-600 dark:text-blue-400">
+                              <span className="font-medium text-zinc-900 dark:text-zinc-100">
                                 {validator.stakeValue
                                   ? `${parseFloat(validator.stakeValue).toFixed(2)} tokens`
                                   : formatWeight(validator.weight)}
@@ -857,7 +857,7 @@ export default function QueryPoSValidatorSet() {
                             {isPoSL1 && (
                               <td className="px-3 py-3 whitespace-nowrap text-sm">
                                 {validator.isGenesisValidator ? (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-900/30 text-zinc-900 dark:text-zinc-100">
                                     <Shield className="h-3 w-3 mr-1" />
                                     Genesis Validator
                                   </span>
@@ -865,8 +865,8 @@ export default function QueryPoSValidatorSet() {
                                   <span
                                     className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                                       validator.canBeRemoved
-                                        ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                                        : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
+                                        ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
+                                        : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
                                     }`}
                                   >
                                     <Timer className="h-3 w-3 mr-1" />
@@ -881,7 +881,7 @@ export default function QueryPoSValidatorSet() {
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                                   validator.validatorInfo?.status === 2
-                                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                                    ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
                                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
                                 }`}
                               >
@@ -894,7 +894,7 @@ export default function QueryPoSValidatorSet() {
                               <Button
                                 variant="secondary"
                                 onClick={() => setSelectedValidator(validator)}
-                                className="text-xs py-1 px-2 bg-white hover:bg-zinc-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-600 shadow-sm hover:shadow-md transition-all duration-200"
+                                className="text-xs py-1 px-2 bg-white hover:bg-zinc-50 dark:bg-zinc-950 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-600 shadow-sm hover:shadow-md transition-all duration-200"
                               >
                                 Details
                               </Button>
@@ -906,13 +906,13 @@ export default function QueryPoSValidatorSet() {
                   </div>
                 </div>
               ) : searchTerm ? (
-                <div className="flex flex-col items-center justify-center py-8 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
+                <div className="flex flex-col items-center justify-center py-8 bg-zinc-50 dark:bg-zinc-800/50">
                   <Search className="h-6 w-6 text-zinc-400 mb-2" />
                   <p className="text-zinc-600 dark:text-zinc-400 text-sm font-medium mb-1">No matching validators</p>
                   <p className="text-zinc-500 dark:text-zinc-500 text-xs">Try a different search term</p>
                 </div>
               ) : (
-                <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
+                <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-800/50">
                   <Users className="h-6 w-6 text-zinc-400 mx-auto mb-2" />
                   <p className="text-zinc-600 dark:text-zinc-400 text-sm font-medium mb-1">No validators found</p>
                   <p className="text-zinc-500 dark:text-zinc-500 text-xs">This L1 may not have any active validators</p>
@@ -926,11 +926,11 @@ export default function QueryPoSValidatorSet() {
             <>
               {isLoadingDelegations ? (
                 <div className="flex flex-col items-center justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mb-2"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-900 mb-2 dark:border-zinc-100"></div>
                   <p className="text-zinc-500 dark:text-zinc-400 text-sm">Loading your delegations...</p>
                 </div>
               ) : !walletEVMAddress ? (
-                <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
+                <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-800/50">
                   <AlertCircle className="h-6 w-6 text-zinc-400 mx-auto mb-2" />
                   <p className="text-zinc-600 dark:text-zinc-400 text-sm font-medium mb-1">Wallet not connected</p>
                   <p className="text-zinc-500 dark:text-zinc-500 text-xs">
@@ -938,7 +938,7 @@ export default function QueryPoSValidatorSet() {
                   </p>
                 </div>
               ) : filteredDelegations.length > 0 ? (
-                <div className="rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700">
+                <div className="overflow-hidden border border-zinc-200 dark:border-zinc-700">
                   <div className="overflow-x-auto">
                     <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-700">
                       <thead>
@@ -979,10 +979,10 @@ export default function QueryPoSValidatorSet() {
                                 </span>
                                 <button
                                   onClick={() => copyToClipboard(delegation.delegationID)}
-                                  className="ml-1.5 p-0.5 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                                  className="ml-1.5 p-0.5 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
                                 >
                                   {copiedId === delegation.delegationID ? (
-                                    <Check size={12} className="text-green-500" />
+                                    <Check size={12} className="text-emerald-500" />
                                   ) : (
                                     <Copy size={12} className="text-zinc-500 dark:text-zinc-400" />
                                   )}
@@ -997,7 +997,7 @@ export default function QueryPoSValidatorSet() {
                               </span>
                             </td>
                             <td className="px-3 py-3 whitespace-nowrap text-sm text-zinc-800 dark:text-zinc-200">
-                              <span className="font-medium text-blue-600 dark:text-blue-400">
+                              <span className="font-medium text-zinc-900 dark:text-zinc-100">
                                 {delegation.stakeValue
                                   ? `${parseFloat(delegation.stakeValue).toFixed(4)} tokens`
                                   : formatWeight(delegation.weight)}
@@ -1008,8 +1008,8 @@ export default function QueryPoSValidatorSet() {
                                 <span
                                   className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                                     delegation.canBeRemoved
-                                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                                      : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
+                                      ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
+                                      : 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
                                   }`}
                                 >
                                   <Timer className="h-3 w-3 mr-1" />
@@ -1023,7 +1023,7 @@ export default function QueryPoSValidatorSet() {
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                                   delegation.status === 2
-                                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                                    ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
                                     : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
                                 }`}
                               >
@@ -1034,7 +1034,7 @@ export default function QueryPoSValidatorSet() {
                               <Button
                                 variant="secondary"
                                 onClick={() => setSelectedDelegation(delegation)}
-                                className="text-xs py-1 px-2 bg-white hover:bg-zinc-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-600 shadow-sm hover:shadow-md transition-all duration-200"
+                                className="text-xs py-1 px-2 bg-white hover:bg-zinc-50 dark:bg-zinc-950 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-600 shadow-sm hover:shadow-md transition-all duration-200"
                               >
                                 Details
                               </Button>
@@ -1046,7 +1046,7 @@ export default function QueryPoSValidatorSet() {
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
+                <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-800/50">
                   <Coins className="h-6 w-6 text-zinc-400 mx-auto mb-2" />
                   <p className="text-zinc-600 dark:text-zinc-400 text-sm font-medium mb-1">No delegations found</p>
                   <p className="text-zinc-500 dark:text-zinc-500 text-xs">
@@ -1061,7 +1061,7 @@ export default function QueryPoSValidatorSet() {
 
       {/* Validator Details Modal */}
       {selectedValidator && (
-        <div className="bg-white dark:bg-zinc-900 rounded-lg p-4 border border-zinc-200 dark:border-zinc-800 mt-4 shadow-sm animate-fadeIn">
+        <div className="bg-white dark:bg-zinc-900 p-4 border border-zinc-200 dark:border-zinc-800 mt-4 shadow-sm animate-fadeIn">
           <div className="flex items-center justify-between mb-4">
             <div className="flex flex-col">
               <h3 className="text-base font-semibold text-zinc-800 dark:text-white">Validator Details</h3>
@@ -1078,13 +1078,13 @@ export default function QueryPoSValidatorSet() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Basic Information */}
-            <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 rounded-lg border border-zinc-200 dark:border-zinc-700">
+            <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 border border-zinc-200 dark:border-zinc-700">
               <h4 className="text-sm font-semibold mb-3 text-zinc-700 dark:text-zinc-300 flex items-center">
-                <Users className="h-4 w-4 text-blue-500 dark:text-blue-400 mr-2" />
+                <Users className="h-4 w-4 text-zinc-900 dark:text-zinc-100 mr-2" />
                 Node Information
               </h4>
               <div className="space-y-3">
-                <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Node ID</p>
                   <div className="flex items-center">
                     <p className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
@@ -1092,17 +1092,17 @@ export default function QueryPoSValidatorSet() {
                     </p>
                     <button
                       onClick={() => copyToClipboard(selectedValidator.nodeId)}
-                      className="ml-1 p-0.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                      className="ml-1 p-0.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                     >
                       {copiedId === selectedValidator.nodeId ? (
-                        <Check size={12} className="text-green-500" />
+                        <Check size={12} className="text-emerald-500" />
                       ) : (
                         <Copy size={12} className="text-zinc-500" />
                       )}
                     </button>
                   </div>
                 </div>
-                <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Validation ID</p>
                   <div className="flex items-center">
                     <p className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
@@ -1110,10 +1110,10 @@ export default function QueryPoSValidatorSet() {
                     </p>
                     <button
                       onClick={() => copyToClipboard(selectedValidator.validationId)}
-                      className="ml-1 p-0.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                      className="ml-1 p-0.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                     >
                       {copiedId === selectedValidator.validationId ? (
-                        <Check size={12} className="text-green-500" />
+                        <Check size={12} className="text-emerald-500" />
                       ) : (
                         <Copy size={12} className="text-zinc-500" />
                       )}
@@ -1121,7 +1121,7 @@ export default function QueryPoSValidatorSet() {
                   </div>
                 </div>
                 {selectedValidator.posInfo?.owner && (
-                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                     <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Owner Address</p>
                     <div className="flex items-center">
                       <p className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
@@ -1129,10 +1129,10 @@ export default function QueryPoSValidatorSet() {
                       </p>
                       <button
                         onClick={() => copyToClipboard(selectedValidator.posInfo!.owner)}
-                        className="ml-1 p-0.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                        className="ml-1 p-0.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                       >
                         {copiedId === selectedValidator.posInfo.owner ? (
-                          <Check size={12} className="text-green-500" />
+                          <Check size={12} className="text-emerald-500" />
                         ) : (
                           <Copy size={12} className="text-zinc-500" />
                         )}
@@ -1145,21 +1145,21 @@ export default function QueryPoSValidatorSet() {
 
             {/* Staking Information */}
             <div className="space-y-4">
-              <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 rounded-lg border border-zinc-200 dark:border-zinc-700">
+              <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 border border-zinc-200 dark:border-zinc-700">
                 <h4 className="text-sm font-semibold mb-3 text-zinc-700 dark:text-zinc-300 flex items-center">
-                  <Coins className="h-4 w-4 text-blue-500 dark:text-blue-400 mr-2" />
+                  <Coins className="h-4 w-4 text-zinc-900 dark:text-zinc-100 mr-2" />
                   Staking Information
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                     <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Stake</p>
-                    <p className="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400">
+                    <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                       {selectedValidator.stakeValue
                         ? `${parseFloat(selectedValidator.stakeValue).toFixed(4)}`
                         : formatWeight(selectedValidator.weight)}
                     </p>
                   </div>
-                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                     <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">P-Chain Balance</p>
                     <p className="font-mono text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                       {formatAvaxBalance(parseFloat(selectedValidator.remainingBalance))}
@@ -1167,13 +1167,13 @@ export default function QueryPoSValidatorSet() {
                   </div>
                   {selectedValidator.posInfo && (
                     <>
-                      <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                      <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                         <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Delegation Fee</p>
                         <p className="font-mono text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                           {(selectedValidator.posInfo.delegationFeeBips / 100).toFixed(2)}%
                         </p>
                       </div>
-                      <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                      <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                         <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Min Stake Duration</p>
                         <p className="font-mono text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                           {Math.floor(Number(selectedValidator.posInfo.minStakeDuration) / 86400)}d
@@ -1185,13 +1185,13 @@ export default function QueryPoSValidatorSet() {
               </div>
 
               {/* Time Information */}
-              <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 rounded-lg border border-zinc-200 dark:border-zinc-700">
+              <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 border border-zinc-200 dark:border-zinc-700">
                 <h4 className="text-sm font-semibold mb-3 text-zinc-700 dark:text-zinc-300 flex items-center">
-                  <Clock className="h-4 w-4 text-blue-500 dark:text-blue-400 mr-2" />
+                  <Clock className="h-4 w-4 text-zinc-900 dark:text-zinc-100 mr-2" />
                   Time Information
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                     <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Started At</p>
                     <p className="font-medium text-sm text-zinc-800 dark:text-zinc-200">
                       {selectedValidator.validatorInfo?.startTime
@@ -1199,16 +1199,16 @@ export default function QueryPoSValidatorSet() {
                         : formatTimestamp(selectedValidator.creationTimestamp)}
                     </p>
                   </div>
-                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                  <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                     <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Time Remaining</p>
                     {selectedValidator.isGenesisValidator ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-900/30 text-zinc-900 dark:text-zinc-100">
                         <Shield className="h-3 w-3 mr-1" />
                         Genesis Validator
                       </span>
                     ) : (
                       <p
-                        className={`font-medium text-sm ${selectedValidator.canBeRemoved ? 'text-green-600 dark:text-green-400' : 'text-yellow-600 dark:text-yellow-400'}`}
+                        className={`font-medium text-sm ${selectedValidator.canBeRemoved ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}
                       >
                         {selectedValidator.timeRemaining || 'Unknown'}
                       </p>
@@ -1216,7 +1216,7 @@ export default function QueryPoSValidatorSet() {
                   </div>
                 </div>
                 {selectedValidator.posInfo?.uptimeSeconds !== undefined && (
-                  <div className="mt-3 p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                  <div className="mt-3 p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                     <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Uptime</p>
                     <p className="font-medium text-sm text-zinc-800 dark:text-zinc-200">
                       {Math.floor(Number(selectedValidator.posInfo.uptimeSeconds) / 3600)}h{' '}
@@ -1232,7 +1232,7 @@ export default function QueryPoSValidatorSet() {
 
       {/* Delegation Details Modal */}
       {selectedDelegation && (
-        <div className="bg-white dark:bg-zinc-900 rounded-lg p-4 border border-zinc-200 dark:border-zinc-800 mt-4 shadow-sm animate-fadeIn">
+        <div className="bg-white dark:bg-zinc-900 p-4 border border-zinc-200 dark:border-zinc-800 mt-4 shadow-sm animate-fadeIn">
           <div className="flex items-center justify-between mb-4">
             <div className="flex flex-col">
               <h3 className="text-base font-semibold text-zinc-800 dark:text-white">Delegation Details</h3>
@@ -1248,10 +1248,10 @@ export default function QueryPoSValidatorSet() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 rounded-lg border border-zinc-200 dark:border-zinc-700">
+            <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 border border-zinc-200 dark:border-zinc-700">
               <h4 className="text-sm font-semibold mb-3 text-zinc-700 dark:text-zinc-300">Delegation Info</h4>
               <div className="space-y-3">
-                <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Delegation ID</p>
                   <div className="flex items-center">
                     <p className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
@@ -1259,17 +1259,17 @@ export default function QueryPoSValidatorSet() {
                     </p>
                     <button
                       onClick={() => copyToClipboard(selectedDelegation.delegationID)}
-                      className="ml-1 p-0.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                      className="ml-1 p-0.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                     >
                       {copiedId === selectedDelegation.delegationID ? (
-                        <Check size={12} className="text-green-500" />
+                        <Check size={12} className="text-emerald-500" />
                       ) : (
                         <Copy size={12} className="text-zinc-500" />
                       )}
                     </button>
                   </div>
                 </div>
-                <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Validator</p>
                   <p className="font-mono text-xs break-all text-zinc-800 dark:text-zinc-200">
                     {selectedDelegation.nodeId || selectedDelegation.validationID}
@@ -1278,35 +1278,35 @@ export default function QueryPoSValidatorSet() {
               </div>
             </div>
 
-            <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 rounded-lg border border-zinc-200 dark:border-zinc-700">
+            <div className="bg-zinc-50 dark:bg-zinc-800/70 p-4 border border-zinc-200 dark:border-zinc-700">
               <h4 className="text-sm font-semibold mb-3 text-zinc-700 dark:text-zinc-300">Staking Info</h4>
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Amount</p>
-                  <p className="font-mono text-sm font-semibold text-blue-600 dark:text-blue-400">
+                  <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {selectedDelegation.stakeValue
                       ? parseFloat(selectedDelegation.stakeValue).toFixed(4)
                       : formatWeight(selectedDelegation.weight)}
                   </p>
                 </div>
-                <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Status</p>
                   <p
-                    className={`font-medium text-sm ${selectedDelegation.status === 2 ? 'text-green-600' : 'text-zinc-600'}`}
+                    className={`font-medium text-sm ${selectedDelegation.status === 2 ? 'text-emerald-600' : 'text-zinc-600'}`}
                   >
                     {DelegatorStatusNames[selectedDelegation.status]}
                   </p>
                 </div>
-                <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Started At</p>
                   <p className="font-medium text-sm text-zinc-800 dark:text-zinc-200">
                     {formatTimestamp(Number(selectedDelegation.startTime))}
                   </p>
                 </div>
-                <div className="p-2.5 bg-white dark:bg-zinc-900/80 rounded-md border border-zinc-200 dark:border-zinc-700">
+                <div className="p-2.5 bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-700">
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Time Remaining</p>
                   <p
-                    className={`font-medium text-sm ${selectedDelegation.canBeRemoved ? 'text-green-600' : 'text-yellow-600'}`}
+                    className={`font-medium text-sm ${selectedDelegation.canBeRemoved ? 'text-emerald-600' : 'text-amber-600'}`}
                   >
                     {selectedDelegation.timeRemaining || 'Unknown'}
                   </p>
@@ -1317,7 +1317,7 @@ export default function QueryPoSValidatorSet() {
         </div>
       )}
 
-      <div className="flex items-center justify-center text-xs text-zinc-500 dark:text-zinc-400 italic p-2 bg-zinc-100/50 dark:bg-zinc-800/50 rounded-md shadow-sm mt-4">
+      <div className="flex items-center justify-center text-xs text-zinc-500 dark:text-zinc-400 italic p-2 bg-zinc-100/50 dark:bg-zinc-800/50 shadow-sm mt-4">
         <Info className="h-3 w-3 mr-1" />
         <span>Validator data from AvaCloud API. Staking details from on-chain contracts.</span>
       </div>

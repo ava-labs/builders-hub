@@ -78,7 +78,10 @@ export default function DockerMonitoring() {
             This is a Builder Console managed testnet node. Managed nodes expose only their chain RPC URL. Their{' '}
             <code>/ext/metrics</code> is not reachable, so Grafana monitoring can't be set up against them. To get full
             node metrics, run your own node with{' '}
-            <Link href="/console/layer-1/l1-node-setup" className="text-blue-500 hover:underline">
+            <Link
+              href="/console/layer-1/l1-node-setup"
+              className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
+            >
               L1 Node Setup
             </Link>{' '}
             and monitor that instead.
@@ -118,7 +121,7 @@ export default function DockerMonitoring() {
                 href="https://github.com/ava-labs/avalanche-monitoring"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-500 hover:underline"
+                className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
               >
                 avalanche-monitoring
               </a>{' '}
@@ -203,7 +206,7 @@ export default function DockerMonitoring() {
                           href="/docs/nodes/maintain/monitoring"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-blue-500 hover:underline"
+                          className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
                         >
                           node monitoring docs
                         </a>{' '}
@@ -249,7 +252,7 @@ export default function DockerMonitoring() {
                     href="/docs/nodes/maintain/monitoring"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-500 hover:underline"
+                    className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
                   >
                     node monitoring docs
                   </a>{' '}
@@ -258,7 +261,7 @@ export default function DockerMonitoring() {
                     href="/docs/nodes/maintain/recommended-metrics"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-500 hover:underline"
+                    className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
                   >
                     recommended metrics &amp; alert thresholds
                   </a>

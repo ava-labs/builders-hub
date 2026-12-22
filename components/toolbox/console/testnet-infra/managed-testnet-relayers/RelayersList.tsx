@@ -4,7 +4,7 @@ import { Loader2, Plus, Radio } from 'lucide-react';
 import { Board, BoardHeader, Rise, RowSkeleton } from '@/components/explorer-v2/ui';
 import { Relayer } from '@/components/toolbox/console/testnet-infra/managed-testnet-relayers/types';
 import RelayerCard from '@/components/toolbox/console/testnet-infra/managed-testnet-relayers/RelayerCard';
-import { BTN_PRIMARY, HoverArrow, Notice } from './ui';
+import { BTN_PRIMARY, Notice } from './ui';
 
 interface RelayersListProps {
   relayers: Relayer[];
@@ -46,7 +46,7 @@ export default function RelayersList({
   if (relayers.length === 0) {
     return (
       <Board divide={false} className="flex flex-col items-start gap-3 border-x border-t px-5 py-8 md:px-6">
-        <p className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
+        <p className="flex items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
           <Radio className="h-3.5 w-3.5" />
           No relayers
         </p>
@@ -56,7 +56,6 @@ export default function RelayersList({
         <button type="button" onClick={onShowCreateForm} className={`${BTN_PRIMARY} mt-2`}>
           <Plus className="h-3.5 w-3.5" />
           Set up your first relayer
-          <HoverArrow />
         </button>
       </Board>
     );
@@ -66,12 +65,12 @@ export default function RelayersList({
     <div className="flex flex-col gap-6">
       {relayersError && (
         <Notice tone="error">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em]">Couldn&apos;t load relayers</p>
+          <p className="text-[13px] font-medium">Couldn&apos;t load relayers</p>
           <p className="mt-1">{relayersError}</p>
           <button
             type="button"
             onClick={onRefresh}
-            className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] underline underline-offset-4 hover:no-underline"
+            className="mt-2 text-[13px] underline underline-offset-4 hover:no-underline"
           >
             Try again
           </button>

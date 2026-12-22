@@ -82,7 +82,7 @@ export default function CreateRelayerForm({ onClose, onSubmit, l1List, isCreatin
             type="button"
             onClick={onClose}
             aria-label="Cancel"
-            className="-m-1.5 inline-flex items-center gap-1.5 p-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="-m-1.5 inline-flex items-center gap-1.5 p-1.5 text-[13px] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             <X className="h-3.5 w-3.5" />
             Cancel

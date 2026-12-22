@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from './Button';
-import { CheckCircle2, XCircle, Wallet, Loader2, CircleMinus, CircleHelp, AlertCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, Loader2, CircleMinus, CircleHelp, AlertCircle } from 'lucide-react';
 import { useWalletRequirements, WalletRequirementsConfigKey } from '../hooks/useWalletRequirements';
 import { useAccountRequirements, AccountRequirementsConfigKey } from '../hooks/useAccountRequirements';
 import { ConnectedWalletProvider } from '../contexts/ConnectedWalletContext';
@@ -29,8 +29,8 @@ interface RequirementsState {
   error: string | null;
 }
 
-const EYEBROW = 'font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400';
-const PANEL = 'w-full max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950';
+const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
+const PANEL = 'w-full max-w-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950';
 
 // Type guard to check if a key is a WalletRequirementsConfigKey
 function isWalletRequirementKey(key: RequirementsConfigKey): key is WalletRequirementsConfigKey {
@@ -133,17 +133,9 @@ export const CheckRequirements = ({ children, toolRequirements }: CheckRequireme
       <div className={`not-prose ${GATE_FRAME}`} data-console-tool-gate>
         <div className={PANEL}>
           {/* Header */}
-          <div className="flex items-center gap-3.5 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-              <Wallet className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
-            </span>
-            <div className="min-w-0">
-              <p className={EYEBROW}>Requirements</p>
-              <h2 className="mt-1 text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-                To use this tool you need:
-              </h2>
-            </div>
-          </div>
+          <h2 className="border-b border-zinc-200 px-5 py-4 text-[17px] text-zinc-900 dark:border-zinc-800 dark:text-zinc-50">
+            To use this tool you need:
+          </h2>
 
           {/* Requirements List */}
           <ul className="divide-y divide-zinc-200 border-b border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
@@ -243,10 +235,7 @@ export const CheckRequirements = ({ children, toolRequirements }: CheckRequireme
                     return (
                       <>
                         {mainActions.map((actionGroup, index) => (
-                          <div
-                            key={index}
-                            className="flex items-center justify-between gap-4 border border-zinc-200 bg-zinc-50/60 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40"
-                          >
+                          <div key={index} className="flex items-center justify-between gap-4 py-1.5">
                             <div className="min-w-0 flex-1">
                               <p className="text-[13px] font-medium text-zinc-900 dark:text-zinc-50">
                                 {actionGroup.action.title}
@@ -255,7 +244,7 @@ export const CheckRequirements = ({ children, toolRequirements }: CheckRequireme
                                 {actionGroup.action.description}
                               </p>
                               {actionGroup.relatedRequirements.length > 1 && (
-                                <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-zinc-400 dark:text-zinc-500">
+                                <p className="mt-1 text-[13px] text-zinc-400 dark:text-zinc-500">
                                   For: {actionGroup.relatedRequirements.join(', ')}
                                 </p>
                               )}
@@ -275,7 +264,7 @@ export const CheckRequirements = ({ children, toolRequirements }: CheckRequireme
                           <>
                             <div className="flex items-center gap-4 py-2">
                               <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-                              <h4 className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                              <h4 className="text-[13px] font-medium text-zinc-400 dark:text-zinc-500">
                                 Or, just testing?
                               </h4>
                               <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
@@ -283,10 +272,7 @@ export const CheckRequirements = ({ children, toolRequirements }: CheckRequireme
 
                             <div className="space-y-2">
                               {alternativeActions.map((actionGroup, index) => (
-                                <div
-                                  key={`alt-${index}`}
-                                  className="flex items-center justify-between gap-4 border border-zinc-200 px-4 py-2.5 dark:border-zinc-800"
-                                >
+                                <div key={`alt-${index}`} className="flex items-center justify-between gap-4 py-1.5">
                                   <div className="min-w-0 flex-1">
                                     <p className="text-[13px] font-medium text-zinc-900 dark:text-zinc-50">
                                       {actionGroup.action.title}
@@ -295,7 +281,7 @@ export const CheckRequirements = ({ children, toolRequirements }: CheckRequireme
                                       {actionGroup.action.description}
                                     </p>
                                     {actionGroup.relatedRequirements.length > 1 && (
-                                      <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-zinc-400 dark:text-zinc-500">
+                                      <p className="mt-1 text-[13px] text-zinc-400 dark:text-zinc-500">
                                         For: {actionGroup.relatedRequirements.join(', ')}
                                       </p>
                                     )}

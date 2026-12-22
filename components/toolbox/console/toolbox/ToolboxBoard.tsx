@@ -10,8 +10,8 @@ import { Board, BoardHeader, Rise, SectionHeader } from '@/components/explorer-v
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { TOOLS, CATEGORY_ORDER, categoryAnchor, type ToolCard } from './tools';
 
-const EYEBROW = 'font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400';
-const COUNT = 'font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400 dark:text-zinc-500';
+const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
+const COUNT = 'text-[13px] tabular-nums text-zinc-400 dark:text-zinc-500';
 /** Cells draw their right and bottom edges; the grid draws the top and left, so neighbours share one hairline. */
 const GRID = 'grid border-l border-t border-zinc-200 dark:border-zinc-800';
 const CELL = 'border-b border-r border-zinc-200 dark:border-zinc-800';
@@ -361,7 +361,7 @@ export default function ToolboxBoard() {
                 onClick={toggleSubSteps}
                 aria-pressed={includeSubSteps}
                 className={cn(
-                  'inline-flex h-11 shrink-0 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors',
+                  'inline-flex h-11 shrink-0 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors',
                   includeSubSteps
                     ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
                     : 'border-zinc-300 text-zinc-600 hover:border-zinc-900 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:text-zinc-50',
@@ -388,7 +388,7 @@ export default function ToolboxBoard() {
               <a
                 key={category}
                 href={`#${categoryAnchor(category)}`}
-                className="group/area inline-flex items-baseline gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+                className="group/area inline-flex items-baseline gap-1.5 text-[13px] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
               >
                 {category}
                 <span className="text-zinc-300 group-hover/area:text-[#E6212F] dark:text-zinc-600">
@@ -429,7 +429,7 @@ export default function ToolboxBoard() {
                 <button
                   type="button"
                   onClick={toggleSubSteps}
-                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+                  className="text-[13px] text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
                 >
                   Search sub-steps too
                 </button>

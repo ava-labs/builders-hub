@@ -167,7 +167,7 @@ function RemoveLegacyValidators({ onSuccess }: BaseConsoleToolProps) {
       {validators && !isLoading && (
         <>
           {/* Warp signing weight breakdown */}
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 space-y-3">
+          <div className="border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-zinc-500" />
@@ -221,7 +221,7 @@ function RemoveLegacyValidators({ onSuccess }: BaseConsoleToolProps) {
 
           {/* Owner authorization */}
           {subnetInfo && (
-            <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
+            <div className="border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-zinc-500" />
                 <h4 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Subnet Owner</h4>
@@ -237,7 +237,7 @@ function RemoveLegacyValidators({ onSuccess }: BaseConsoleToolProps) {
                       key={key}
                       className={`text-xs font-mono p-2 rounded ${
                         isMine
-                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800'
+                          ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                           : 'bg-zinc-100 dark:bg-zinc-700/50 text-zinc-600 dark:text-zinc-400'
                       }`}
                     >
@@ -266,7 +266,7 @@ function RemoveLegacyValidators({ onSuccess }: BaseConsoleToolProps) {
                 const txHash = removedTxs[v.nodeID];
                 const isPending = pendingNodeId === v.nodeID;
                 return (
-                  <div key={v.nodeID} className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-3 space-y-2">
+                  <div key={v.nodeID} className="border border-zinc-200 dark:border-zinc-700 p-3 space-y-2">
                     <div className="flex items-start justify-between gap-3 flex-wrap">
                       <div className="min-w-0">
                         <div className="text-xs font-mono break-all text-zinc-900 dark:text-zinc-100">{v.nodeID}</div>
@@ -276,7 +276,7 @@ function RemoveLegacyValidators({ onSuccess }: BaseConsoleToolProps) {
                         </div>
                       </div>
                       {txHash ? (
-                        <div className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
+                        <div className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
                           <CheckCircle2 className="w-4 h-4" />
                           Removed
                         </div>

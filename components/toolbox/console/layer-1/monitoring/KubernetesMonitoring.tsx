@@ -15,7 +15,7 @@ export default function KubernetesMonitoring() {
             href={AVALANCHE_DEPLOY_REPO}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
+            className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
           >
             avalanche-deploy
           </a>{' '}
@@ -28,7 +28,7 @@ export default function KubernetesMonitoring() {
             href="/docs/tooling/avalanche-deploy/deploy-l1-kubernetes"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
+            className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
           >
             Avalanche Deploy Kubernetes guide
           </a>{' '}

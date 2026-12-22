@@ -63,13 +63,16 @@ const metadata: ConsoleToolMetadata = {
   description: (
     <>
       Schedule{' '}
-      <Link href="/docs/avalanche-l1s/upgrade/precompile-upgrades" className="text-primary hover:underline">
+      <Link
+        href="/docs/avalanche-l1s/upgrade/precompile-upgrades"
+        className="text-primary underline underline-offset-4"
+      >
         precompile upgrades
       </Link>{' '}
       and state upgrades for a running L1 via <code className="text-xs">upgrade.json</code>. Unlike{' '}
       <Link
         href="/docs/avalanche-l1s/evm-configuration/customize-avalanche-l1"
-        className="text-primary hover:underline"
+        className="text-primary underline underline-offset-4"
       >
         genesis configuration
       </Link>
@@ -414,8 +417,8 @@ function UpgradeJsonBuilderInner() {
   if (!selection.subnetId || !selection.blockchainId) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4">
-        <div className="p-4 rounded-full bg-yellow-100 dark:bg-yellow-900/30 mb-4">
-          <AlertTriangle className="h-8 w-8 text-yellow-600 dark:text-yellow-400" />
+        <div className="p-4 rounded-full bg-amber-100 dark:bg-amber-900/30 mb-4">
+          <AlertTriangle className="h-8 w-8 text-amber-600 dark:text-amber-400" />
         </div>
         <h3 className="text-sm font-semibold text-center mb-2">No L1 Selected</h3>
         <p className="text-sm text-muted-foreground text-center max-w-md">
@@ -529,10 +532,10 @@ function UpgradeJsonBuilderInner() {
             </p>
           </div>
 
-          <div className="flex flex-col bg-white dark:bg-zinc-950 rounded-lg border border-zinc-200 dark:border-zinc-800">
+          <div className="flex flex-col bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
             <div className="px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 flex items-center justify-between gap-3">
               <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Upgrade Configuration</span>
-              <label className="inline-flex items-center justify-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+              <label className="inline-flex items-center justify-center gap-2 border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-xs font-medium cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
                 <FileJson className="h-4 w-4" />
                 Import upgrade.json
                 <input
@@ -564,7 +567,7 @@ function UpgradeJsonBuilderInner() {
                           setBaseSource('custom input');
                         }}
                         className={cn(
-                          'w-full min-h-40 px-4 py-3 bg-zinc-900 dark:bg-zinc-950 text-zinc-100 rounded-lg border font-mono text-xs resize-y focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                          'w-full min-h-40 px-4 py-3 bg-zinc-900 dark:bg-zinc-950 text-zinc-100 border font-mono text-xs resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-transparent',
                           parsedBase.error ? 'border-red-500' : 'border-zinc-700 dark:border-zinc-800',
                         )}
                         spellCheck={false}
@@ -663,7 +666,7 @@ function UpgradeJsonBuilderInner() {
 
           <div className="space-y-4">
             {managedCheckState === 'loading' && (
-              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4">
+              <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4">
                 <p className="text-xs text-muted-foreground">Checking whether this L1 uses managed nodes…</p>
               </div>
             )}
@@ -671,7 +674,7 @@ function UpgradeJsonBuilderInner() {
             {/* Managed L1s get the one-click apply; everything else gets the
                 docker commands. Never both. */}
             {managedCheckState === 'ok' && isManagedVerified && (
-              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4">
+              <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4">
                 <div>
                   <h3 className="text-sm font-semibold">Apply to managed nodes</h3>
                   <p className="text-xs text-muted-foreground mt-1">
@@ -696,7 +699,7 @@ function UpgradeJsonBuilderInner() {
                     Apply Upgrade to {managedNodeCount} Managed Node{managedNodeCount === 1 ? '' : 's'}
                   </Button>
                   {managedApplied && (
-                    <p className="text-xs text-green-700 dark:text-green-400">
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400">
                       upgrade.json written to all managed nodes and restart requested. The upgrade activates at the
                       scheduled timestamp.
                     </p>
@@ -706,7 +709,7 @@ function UpgradeJsonBuilderInner() {
             )}
 
             {managedCheckState === 'ok' && isManagedVerified && (
-              <details className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4">
+              <details className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4">
                 <summary className="text-xs font-medium cursor-pointer text-muted-foreground">
                   Running validators outside Builder Hub? Show manual steps
                 </summary>
@@ -727,7 +730,7 @@ function UpgradeJsonBuilderInner() {
             {managedCheckState !== 'loading' && !(managedCheckState === 'ok' && isManagedVerified) && (
               <>
                 {managedCheckState === 'error' && (
-                  <p className="text-xs text-yellow-700 dark:text-yellow-400">
+                  <p className="text-xs text-amber-700 dark:text-amber-400">
                     Couldn&apos;t verify managed node status — showing self-hosted commands. Sign in to Builder Hub if
                     this L1 uses managed nodes.
                   </p>
@@ -773,7 +776,7 @@ function HeaderPanel({
 }) {
   const warning = rpcError || chainConfigError || activeRulesError || managedServiceError;
   return (
-    <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4">
+    <section className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4">
       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -798,7 +801,7 @@ function HeaderPanel({
         </Button>
       </div>
       {warning && (
-        <div className="mt-3 rounded-lg border border-yellow-200 dark:border-yellow-900 bg-yellow-50 dark:bg-yellow-950/30 p-3 text-xs text-yellow-800 dark:text-yellow-200">
+        <div className="mt-3 border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200">
           {warning}
         </div>
       )}
@@ -809,14 +812,14 @@ function HeaderPanel({
 function StatusBadge({ isActive, schedule }: { isActive: boolean; schedule?: ExistingPrecompileSchedule }) {
   if (isActive) {
     return (
-      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full border border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400">
+      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400">
         Active
       </span>
     );
   }
   if (schedule) {
     return (
-      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400">
+      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 text-zinc-900 dark:text-zinc-100">
         {schedule.mode === 'enable' ? 'Scheduled' : 'Disable scheduled'}
       </span>
     );
@@ -898,7 +901,7 @@ function PrecompileUpgradesSection({
               </p>
               <button
                 type="button"
-                className="text-xs text-blue-600 dark:text-blue-400 hover:underline shrink-0"
+                className="text-xs text-zinc-900 dark:text-zinc-100 hover:underline shrink-0"
                 onClick={() => update(definition.key, { mode: 'none' })}
               >
                 Cancel update
@@ -919,7 +922,7 @@ function PrecompileUpgradesSection({
       );
     } else if (value.mode === 'none' && baseTargetEnabled && definition.supportsAllowList) {
       expandedContent = (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/40 px-3 py-2">
+        <div className="flex items-center justify-between gap-3 border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/40 px-3 py-2">
           <p className="text-xs text-muted-foreground">
             Already enabled. Schedule an allowlist update to change who can {PRECOMPILE_ACTIONS[definition.key]}.
           </p>
@@ -949,7 +952,7 @@ function PrecompileUpgradesSection({
               onChange={(raw) => update(definition.key, { quorumNumerator: Number(raw) })}
               helperText="Percent threshold for Warp signer quorum."
             />
-            <div className="flex items-center justify-between gap-3 rounded-md border border-zinc-200 dark:border-zinc-800 px-3 py-2 mt-7">
+            <div className="flex items-center justify-between gap-3 border border-zinc-200 dark:border-zinc-800 px-3 py-2 mt-7">
               <span className="text-[12px] font-medium text-zinc-800 dark:text-zinc-200">
                 Require Primary Network signers
               </span>
@@ -1130,7 +1133,7 @@ function StateUpgradesSection({
         </div>
 
         {balanceChanges.map((change) => (
-          <div key={change.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3">
+          <div key={change.id} className="border border-zinc-200 dark:border-zinc-800 p-3">
             <div className="flex items-center justify-between gap-3 mb-3">
               <h4 className="text-sm font-medium">Balance change</h4>
               <Button
@@ -1171,7 +1174,7 @@ function StateUpgradesSection({
         ))}
 
         {codeChanges.map((change) => (
-          <div key={change.id} className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3">
+          <div key={change.id} className="border border-zinc-200 dark:border-zinc-800 p-3">
             <div className="flex items-center justify-between gap-3 mb-3">
               <h4 className="text-sm font-medium">Runtime bytecode change</h4>
               <Button
@@ -1257,7 +1260,7 @@ function StateUpgradesSection({
             <textarea
               value={change.code}
               onChange={(event) => updateCode(change.id, { code: event.target.value, storage: undefined })}
-              className="w-full min-h-28 px-4 py-3 bg-zinc-900 dark:bg-zinc-950 text-zinc-100 rounded-lg border border-zinc-700 dark:border-zinc-800 font-mono text-xs resize-y focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full min-h-28 px-4 py-3 bg-zinc-900 dark:bg-zinc-950 text-zinc-100 border border-zinc-700 dark:border-zinc-800 font-mono text-xs resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-transparent"
               spellCheck={false}
               placeholder="0x..."
             />
@@ -1317,7 +1320,7 @@ curl --location --request POST '${rpcUrl || '<RPC_URL>'}' \\
   --data-raw '{"jsonrpc":"2.0","id":1,"method":"eth_getChainConfig","params":[]}'`;
 
   return (
-    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
+    <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 space-y-3">
       <div>
         <h3 className="text-sm font-semibold">Self-hosted node commands</h3>
         <p className="text-xs text-muted-foreground mt-1">
@@ -1325,7 +1328,7 @@ curl --location --request POST '${rpcUrl || '<RPC_URL>'}' \\
         </p>
       </div>
       <DynamicCodeBlock lang="bash" code={command} />
-      <div className="flex items-start gap-2 rounded-md border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 p-2.5">
+      <div className="flex items-start gap-2 border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 p-2.5">
         <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500 mt-0.5" />
         <p className="text-xs text-amber-800 dark:text-amber-300">
           Running more than one validator? Run these on <strong>each</strong> node. Every validator must load the{' '}

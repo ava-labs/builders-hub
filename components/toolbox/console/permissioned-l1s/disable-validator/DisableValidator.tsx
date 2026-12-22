@@ -198,8 +198,8 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
       <div className="space-y-6 w-full">
         <div className="p-6 space-y-6 animate-fadeIn max-w-md mx-auto">
           <div className="flex items-center justify-center">
-            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
-              <CheckCircle2 className="w-10 h-10 text-green-600 dark:text-green-400" />
+            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center">
+              <CheckCircle2 className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
             </div>
           </div>
           <div className="text-center space-y-2">
@@ -209,11 +209,11 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
               remaining balance owner.
             </p>
           </div>
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 space-y-2">
+          <div className="bg-zinc-50 dark:bg-zinc-900/20 p-4 space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Subnet ID</span>
+              <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Subnet ID</span>
               <span
-                className="text-sm font-mono text-blue-700 dark:text-blue-300 truncate max-w-[200px]"
+                className="text-sm font-mono text-zinc-900 dark:text-zinc-100 truncate max-w-[200px]"
                 title={subnetId}
               >
                 {subnetId.substring(0, 12)}...
@@ -222,18 +222,18 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
             {selectedValidator && (
               <>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Node ID</span>
+                  <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Node ID</span>
                   <span
-                    className="text-sm font-mono text-blue-700 dark:text-blue-300 truncate max-w-[200px]"
+                    className="text-sm font-mono text-zinc-900 dark:text-zinc-100 truncate max-w-[200px]"
                     title={selectedValidator.nodeId}
                   >
                     {selectedValidator.nodeId.substring(0, 16)}...
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Validation ID</span>
+                  <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Validation ID</span>
                   <span
-                    className="text-sm font-mono text-blue-700 dark:text-blue-300 truncate max-w-[200px]"
+                    className="text-sm font-mono text-zinc-900 dark:text-zinc-100 truncate max-w-[200px]"
                     title={selectedValidator.validationId}
                   >
                     {selectedValidator.validationId.substring(0, 12)}...
@@ -242,7 +242,7 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
               </>
             )}
             <div className="flex justify-between items-center">
-              <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Transaction</span>
+              <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Transaction</span>
               <a
                 href={explorerUrl}
                 target="_blank"
@@ -295,7 +295,7 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
 
         {/* Step 3: Authorization Check */}
         {selectedValidator && (
-          <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4 space-y-3 border border-zinc-200 dark:border-zinc-700">
+          <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4 space-y-3 border border-zinc-200 dark:border-zinc-700">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-zinc-500" />
               <h4 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Deactivation Owner</h4>
@@ -316,13 +316,13 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
                         key={idx}
                         className={`text-xs font-mono p-2 rounded ${
                           isCurrentWallet
-                            ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800'
+                            ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                             : 'bg-zinc-100 dark:bg-zinc-700/50 text-zinc-600 dark:text-zinc-400'
                         }`}
                       >
                         {addr}
                         {isCurrentWallet && (
-                          <span className="ml-2 text-green-600 dark:text-green-400">(Your wallet)</span>
+                          <span className="ml-2 text-emerald-600 dark:text-emerald-400">(Your wallet)</span>
                         )}
                       </div>
                     );
@@ -352,12 +352,12 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
 
         {/* Remaining Balance Owner Info */}
         {selectedValidator?.remainingBalanceOwner && (
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 space-y-2 border border-blue-200 dark:border-blue-800">
+          <div className="bg-zinc-50 dark:bg-zinc-900/20 p-4 space-y-2 border border-zinc-200 dark:border-zinc-800">
             <div className="flex items-center gap-2">
-              <ShieldOff className="w-4 h-4 text-blue-500" />
-              <h4 className="text-sm font-medium text-blue-700 dark:text-blue-300">Remaining Balance Owner</h4>
+              <ShieldOff className="w-4 h-4 text-zinc-900 dark:text-zinc-100" />
+              <h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Remaining Balance Owner</h4>
             </div>
-            <p className="text-xs text-blue-600 dark:text-blue-400">
+            <p className="text-xs text-zinc-900 dark:text-zinc-100">
               When disabled, the validator's remaining balance (
               {formatAvaxBalance(parseFloat(selectedValidator.remainingBalance))}) will be returned to:
             </p>
@@ -365,7 +365,7 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
               {selectedValidator.remainingBalanceOwner.addresses.map((addr, idx) => (
                 <div
                   key={idx}
-                  className="text-xs font-mono p-2 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+                  className="text-xs font-mono p-2 bg-zinc-100 dark:bg-zinc-900/30 text-zinc-900 dark:text-zinc-100"
                 >
                   {addr}
                 </div>
@@ -385,7 +385,7 @@ function DisableValidator({ onSuccess }: BaseConsoleToolProps) {
             and bypasses the Validator Manager, so require the user to opt in
             once the target validator is known and they are authorized. */}
         {selectedValidator && isAuthorized && (
-          <label className="flex items-start gap-3 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 cursor-pointer select-none">
+          <label className="flex items-start gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={confirmedEmergency}

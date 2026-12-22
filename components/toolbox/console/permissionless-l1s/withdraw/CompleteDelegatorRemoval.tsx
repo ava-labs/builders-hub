@@ -287,7 +287,7 @@ const CompleteDelegatorRemoval: React.FC<CompleteDelegatorRemovalProps> = ({
     <div className="space-y-4">
       {error && <Alert variant="error">{error}</Alert>}
 
-      <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4 border border-zinc-200 dark:border-zinc-700">
+      <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4 border border-zinc-200 dark:border-zinc-700">
         <h3 className="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-3">
           Complete Removal ({tokenLabel} Staking)
         </h3>
@@ -322,26 +322,26 @@ const CompleteDelegatorRemoval: React.FC<CompleteDelegatorRemovalProps> = ({
       </div>
 
       {extractedData && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
-          <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">Extracted Weight Update Data</h4>
+        <div className="bg-zinc-50 dark:bg-zinc-900/20 p-4 border border-zinc-200 dark:border-zinc-800">
+          <h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-2">Extracted Weight Update Data</h4>
           <div className="space-y-1 text-xs font-mono">
             <p>
-              <span className="text-blue-600 dark:text-blue-400">Validation ID:</span>{' '}
+              <span className="text-zinc-900 dark:text-zinc-100">Validation ID:</span>{' '}
               {extractedData.validationID.slice(0, 18)}...
             </p>
             <p>
-              <span className="text-blue-600 dark:text-blue-400">New Weight:</span> {extractedData.weight.toString()}
+              <span className="text-zinc-900 dark:text-zinc-100">New Weight:</span> {extractedData.weight.toString()}
             </p>
             <p>
-              <span className="text-blue-600 dark:text-blue-400">Nonce:</span> {extractedData.nonce.toString()}
+              <span className="text-zinc-900 dark:text-zinc-100">Nonce:</span> {extractedData.nonce.toString()}
             </p>
           </div>
         </div>
       )}
 
       {pChainSignature && (
-        <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 border border-green-200 dark:border-green-800">
-          <p className="text-xs text-green-700 dark:text-green-300">P-Chain signature aggregated successfully</p>
+        <div className="bg-emerald-50 dark:bg-emerald-900/20 p-3 border border-emerald-200 dark:border-emerald-800">
+          <p className="text-xs text-emerald-700 dark:text-emerald-300">P-Chain signature aggregated successfully</p>
         </div>
       )}
 
@@ -373,12 +373,12 @@ const CompleteDelegatorRemoval: React.FC<CompleteDelegatorRemovalProps> = ({
       {pChainSignature && !txHash && <CliAlternative command={generateCastCommand()} />}
 
       {txHash && rewardInfo && rewardInfo.rewardsDistributed && (
-        <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-md">
-          <p className="text-sm text-green-800 dark:text-green-200">
+        <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20">
+          <p className="text-sm text-emerald-800 dark:text-emerald-200">
             <strong>Success!</strong> Delegation has been removed and rewards have been distributed.
           </p>
           {rewardInfo.stakeReturned !== '0' && (
-            <p className="text-sm text-green-800 dark:text-green-200 mt-1">
+            <p className="text-sm text-emerald-800 dark:text-emerald-200 mt-1">
               <strong>Stake Returned:</strong> {rewardInfo.stakeReturned} (weight units)
             </p>
           )}

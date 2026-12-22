@@ -47,9 +47,7 @@ function CopyableValue({ value }: { value: string | number | undefined | null })
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2">
-      <span className="flex-shrink-0 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-        {label}
-      </span>
+      <span className="flex-shrink-0 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{label}</span>
       {children}
     </div>
   );
@@ -126,7 +124,7 @@ export default function BlockchainDetailsDisplay({
         className="group/hdr flex w-full items-center justify-between px-3 py-2.5 text-left transition-colors"
       >
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 transition-colors group-hover/hdr:text-zinc-900 dark:text-zinc-400 dark:group-hover/hdr:text-zinc-100">
+          <span className="text-[13px] font-medium text-zinc-500 transition-colors group-hover/hdr:text-zinc-900 dark:text-zinc-400 dark:group-hover/hdr:text-zinc-100">
             {title}
           </span>
           {blockchainData?.isTestnet !== undefined && (

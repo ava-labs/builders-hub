@@ -91,22 +91,20 @@ function DeployExampleRewardCalculator({ onSuccess }: BaseConsoleToolProps) {
 
   return (
     <ContractDeployViewer contracts={CONTRACT_SOURCES}>
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
-        <div className="p-5 space-y-4">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div className="px-5 py-4">
           {/* Configuration step */}
           <div
-            className={`p-4 rounded-xl border transition-colors ${
-              isComplete
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
-                : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
+              isComplete ? 'border-zinc-200 dark:border-zinc-800' : 'border-zinc-200 dark:border-zinc-800'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${
                   isComplete
-                    ? 'bg-green-500 text-white'
-                    : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                    : 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
                 }`}
               >
                 {isComplete ? <Check className="w-4 h-4" /> : '1'}
@@ -138,7 +136,7 @@ function DeployExampleRewardCalculator({ onSuccess }: BaseConsoleToolProps) {
                     </div>
 
                     {/* APR preview */}
-                    <div className="p-3 rounded-lg bg-zinc-100 dark:bg-zinc-800">
+                    <div className="p-3 bg-zinc-100 dark:bg-zinc-800">
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-zinc-600 dark:text-zinc-400">Annual Percentage Rate:</span>
                         <span className="font-mono font-medium text-zinc-900 dark:text-zinc-100">{aprPercentage}%</span>
@@ -156,16 +154,16 @@ function DeployExampleRewardCalculator({ onSuccess }: BaseConsoleToolProps) {
                 {isComplete ? (
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <code className="px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-mono text-xs">
+                      <code className="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-mono text-xs">
                         {rewardCalculatorAddress.slice(0, 10)}...{rewardCalculatorAddress.slice(-6)}
                       </code>
-                      <span className="text-xs text-green-600 dark:text-green-400">@ {aprPercentage}% APR</span>
+                      <span className="text-xs text-emerald-600 dark:text-emerald-400">@ {aprPercentage}% APR</span>
                       <button
                         type="button"
                         onClick={() => {
                           setRewardCalculatorAddress('');
                         }}
-                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
+                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
                       >
                         Redeploy
                       </button>
@@ -204,7 +202,7 @@ function DeployExampleRewardCalculator({ onSuccess }: BaseConsoleToolProps) {
             <div className="flex items-center gap-2">
               <Link
                 href="/docs/avalanche-l1s/validator-manager/contract"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 Docs

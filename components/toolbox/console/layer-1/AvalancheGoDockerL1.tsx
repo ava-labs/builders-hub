@@ -674,9 +674,7 @@ curl -s -X POST --data '{"jsonrpc":"2.0","id":1,"method":"info.getNodeID"}' \\
                   aria-expanded={showAdvancedSettings}
                   className="group/adv flex h-11 w-full items-center justify-between gap-3 border border-zinc-200 bg-white/80 px-4 text-left transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950/80 dark:hover:border-zinc-600"
                 >
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-900 dark:text-zinc-100">
-                    Advanced settings
-                  </span>
+                  <span className="text-[13px] font-medium text-zinc-900 dark:text-zinc-100">Advanced settings</span>
                   <ChevronDown
                     className={cn(
                       'h-4 w-4 text-zinc-400 transition-transform group-hover/adv:text-zinc-900 dark:group-hover/adv:text-zinc-100',
@@ -778,9 +776,7 @@ curl -s -X POST --data '{"jsonrpc":"2.0","id":1,"method":"info.getNodeID"}' \\
             <div className="h-fit min-w-0 lg:sticky lg:top-4">
               <div className="border border-zinc-200 bg-white/80 dark:border-zinc-800 dark:bg-zinc-950/80">
                 <div className="flex min-h-9 items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-50/80 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-900/40">
-                  <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 dark:text-zinc-400">
-                    Configuration Preview
-                  </h4>
+                  <h4 className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Configuration Preview</h4>
                   <span className={COUNT}>Subnet-EVM config.json</span>
                 </div>
                 <div className="max-h-[600px] overflow-auto bg-zinc-50 p-3 dark:bg-zinc-900">
@@ -875,7 +871,7 @@ curl -s -X POST --data '{"jsonrpc":"2.0","id":1,"method":"info.getNodeID"}' \\
           />
 
           {isLoading && !subnet && (
-            <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+            <p className="inline-flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Looking up the L1 on {isTestnet ? 'Fuji' : 'Mainnet'}
             </p>
@@ -917,7 +913,7 @@ curl -s -X POST --data '{"jsonrpc":"2.0","id":1,"method":"info.getNodeID"}' \\
               action={
                 <Link
                   href="/console/create-l1"
-                  className="group/empty inline-flex w-fit items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+                  className="group/empty inline-flex w-fit items-center gap-1.5 text-[13px] font-medium text-zinc-900 underline-offset-4 underline underline-offset-4 dark:text-zinc-100"
                 >
                   Create an L1
                   <ArrowRight className="h-3 w-3 -translate-x-1 text-[#E6212F] opacity-0 transition-all group-hover/empty:translate-x-0 group-hover/empty:opacity-100" />

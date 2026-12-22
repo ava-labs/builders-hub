@@ -323,9 +323,7 @@ export function JsonPreviewPanel({
       <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-              {title}
-            </h3>
+            <h3 className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{title}</h3>
             <p className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
               {isValidJson
                 ? maxSizeKiB

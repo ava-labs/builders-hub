@@ -50,7 +50,7 @@ export function SectionHeader({
     // min-h keeps headers the same height whether or not they carry an
     // action chip, so side-by-side boards always start at the same y
     <div className={cn("flex min-h-6 items-center gap-4", className)}>
-      <p className="min-w-0 truncate font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
+      <p data-board-label className="min-w-0 truncate font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
         {label}
       </p>
       <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
@@ -123,7 +123,7 @@ export function BoardHeader({
 }) {
   return (
     <div className="flex min-h-9 items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-50/80 px-5 py-2 md:px-6 dark:border-zinc-800 dark:bg-zinc-900/40">
-      <p
+      <p data-board-label
         className={cn(
           "min-w-0 truncate font-mono font-bold uppercase tracking-[0.22em]",
           display
@@ -194,7 +194,7 @@ export function ChartBoard({
           href && "group-hover/chart:bg-zinc-100 dark:group-hover/chart:bg-zinc-900",
         )}
       >
-        <p className="flex min-w-0 items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
+        <p data-board-label className="flex min-w-0 items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
           <span className="truncate">{label}</span>
           {href && (
             <ArrowRight className="h-3 w-3 shrink-0 -translate-x-0.5 text-[#E6212F] opacity-0 transition-all group-hover/chart:translate-x-0 group-hover/chart:opacity-100" />
@@ -244,7 +244,7 @@ export function SpecRow({
     // so every detail page on every chain sets its identifiers the same way
     // on a phone the label stands over its value; from sm up they share a line
     <div className={cn("flex flex-col gap-1 py-3 sm:flex-row sm:gap-6", align === "baseline" ? "sm:items-baseline" : "sm:items-start")}>
-      <dt className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-32 md:w-40 dark:text-zinc-500">
+      <dt data-board-label className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-32 md:w-40 dark:text-zinc-500">
         {label}
       </dt>
       <dd className="min-w-0 text-[13.5px] font-medium tabular-nums text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50">{children}</dd>
@@ -332,7 +332,7 @@ export function StatCell({
   const cls = "flex flex-col gap-1.5 px-5 py-5 md:px-6";
   const inner = (
     <>
-      <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400 lg:whitespace-nowrap">
+      <span data-board-label className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400 lg:whitespace-nowrap">
         {live && (
           <LiveDot />
         )}
@@ -409,7 +409,7 @@ export function DetailSkeleton({ label }: { label: string }) {
       {/* section header: real label + the red "alive" pulse while we fetch */}
       <section className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
-          <p className="flex shrink-0 items-center gap-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
+          <p data-board-label className="flex shrink-0 items-center gap-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
             <LiveDot />
             {label}
           </p>
@@ -443,7 +443,7 @@ export function DetailSkeleton({ label }: { label: string }) {
    values would be unreadable. Renders nothing at md and up.           */
 export function CellLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="block font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-400 md:hidden dark:text-zinc-500">
+    <span data-board-label className="block font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-400 md:hidden dark:text-zinc-500">
       {children}
     </span>
   );
@@ -525,7 +525,7 @@ export function LiveDot({ className, size = "h-1.5 w-1.5" }: { className?: strin
 /** a LIVE label whose ping takes the chain's accent, where LiveDot keeps to green */
 export function LiveTag() {
   return (
-    <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500">
+    <span data-board-label className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500">
       <span className="relative flex h-1.5 w-1.5">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--chain-accent,#E6212F)] opacity-60" />
         <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--chain-accent,#E6212F)]" />
@@ -776,7 +776,7 @@ export function TypeFilterRail({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-500">
+      <span data-board-label className="mr-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-500">
         Filter
       </span>
       {options.map((o) => {
@@ -830,7 +830,7 @@ export function SpecLine({
   return (
     // on a phone the label stands over its value; from sm up they share a line
     <div className={cn("flex flex-col gap-1 py-3 sm:flex-row sm:gap-6", align === "baseline" ? "sm:items-baseline" : "sm:items-start")}>
-      <dt className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-32 md:w-40 dark:text-zinc-500">
+      <dt data-board-label className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-32 md:w-40 dark:text-zinc-500">
         {label}
       </dt>
       <dd className="min-w-0 text-[13.5px] font-medium tabular-nums text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50">{children}</dd>

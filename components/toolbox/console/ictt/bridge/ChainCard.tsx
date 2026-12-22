@@ -64,7 +64,7 @@ export function ChainCard({ role, l1, isWalletOnChain, children, details, banner
           <button
             type="button"
             onClick={() => setShowDetails((v) => !v)}
-            className="flex w-full items-center justify-between px-4 py-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="flex w-full items-center justify-between px-4 py-2.5 text-[13px] font-medium text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
             aria-expanded={showDetails}
           >
             <span>{showDetails ? 'Hide details' : 'Details'}</span>
@@ -127,11 +127,7 @@ export function ChainCardRow({
       <Dot tone={tone} />
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-[13px] font-medium text-zinc-900 dark:text-zinc-50">{label}</span>
-        {sublabel && (
-          <span className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400 dark:text-zinc-500">
-            {sublabel}
-          </span>
-        )}
+        {sublabel && <span className="truncate text-[13px] text-zinc-400 dark:text-zinc-500">{sublabel}</span>}
         <span className="sr-only">{srLabel}</span>
       </div>
       <div className="flex items-center gap-2.5">

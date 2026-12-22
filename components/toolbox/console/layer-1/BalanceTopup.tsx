@@ -223,7 +223,7 @@ function ValidatorBalanceIncrease({ onSuccess }: BaseConsoleToolProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="View transaction in the explorer"
-                      className="group/tx inline-flex shrink-0 items-center gap-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-700 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-300 dark:hover:text-zinc-100"
+                      className="group/tx inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-zinc-700 underline-offset-4 hover:text-zinc-900 underline underline-offset-4 dark:text-zinc-300 dark:hover:text-zinc-100"
                     >
                       Explorer
                       <ArrowUpRight className="h-3 w-3 text-[#E6212F] transition-transform group-hover/tx:-translate-y-0.5 group-hover/tx:translate-x-0.5" />
@@ -308,7 +308,7 @@ function ValidatorBalanceIncrease({ onSuccess }: BaseConsoleToolProps) {
                   />
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500"
+                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] font-medium text-zinc-400 dark:text-zinc-500"
                   >
                     AVAX
                   </span>
@@ -374,13 +374,13 @@ function ValidatorBalanceIncrease({ onSuccess }: BaseConsoleToolProps) {
 
 function Confirmed() {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400">
+    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
       <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
       Confirmed
     </span>
   );
 }
 
-const EYEBROW = 'font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400';
+const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
 
 export default withConsoleToolMetadata(ValidatorBalanceIncrease, metadata);

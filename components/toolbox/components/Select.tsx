@@ -16,9 +16,7 @@ export const Select = ({ label, value, onChange, options, notesUnderInput, disab
   return (
     <div className="w-full">
       {label && (
-        <label className="mb-2 block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          {label}
-        </label>
+        <label className="mb-2 block text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100">{label}</label>
       )}
       <div className="relative">
         <select
@@ -27,7 +25,7 @@ export const Select = ({ label, value, onChange, options, notesUnderInput, disab
           disabled={disabled}
           className={twMerge(
             clsx(
-              'flex h-10 w-full appearance-none rounded-none border border-zinc-200 bg-white px-3 pr-10 text-[13px] text-zinc-900 transition-colors',
+              'flex h-10 w-full appearance-none rounded-none border border-zinc-200 bg-white px-3.5 pr-10 text-[14px] text-zinc-900 transition-colors',
               'hover:border-zinc-400 focus:border-zinc-900 focus:outline-none',
               'dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus:border-zinc-300',
               'disabled:cursor-not-allowed disabled:bg-zinc-50 disabled:text-zinc-500 disabled:hover:border-zinc-200 dark:disabled:bg-zinc-900 dark:disabled:text-zinc-400 dark:disabled:hover:border-zinc-800',

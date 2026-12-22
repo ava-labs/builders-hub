@@ -52,11 +52,7 @@ export function ValidatorListInput({
   return (
     <div className="space-y-3">
       <div>
-        {label && (
-          <h2 className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            {label}
-          </h2>
-        )}
+        {label && <h2 className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{label}</h2>}
         {description && <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">{description}</p>}
       </div>
 

@@ -2252,10 +2252,49 @@ body:has([data-navbar-dropdown] > button[aria-expanded="true"]) .chatbot-contain
   }
 }
 
-/* Light console: sections are white boards on a white pane, so they get a soft tint to stay visible.
-   Fields keep their white fill so they still read as inputs inside a tinted section. */
-html:not(.dark) [data-console-pane] :is(.bg-white, .bg-white\/80):not(input, textarea, select) {
-  background-color: #f4f4f5;
+/* The Console's palette, as in the Create L1 room: blue-black boards on a darker pane, white boards on a cold grey one.
+   The zinc scale is set again here, so each tool keeps its zinc classes. */
+.dark [data-console-shell] {
+  --color-zinc-950: #0a0d13;
+  --color-zinc-900: #10151f;
+  --color-zinc-800: #1f2530;
+  --color-zinc-700: #38404e;
+}
+[data-console-shell] [data-slot="sidebar-inset"] {
+  background-color: #f4f6f8;
+}
+.dark [data-console-shell] [data-slot="sidebar-inset"] {
+  background-color: #05070a;
+}
+[data-console-pane] :is(h1, h2) {
+  font-family: "Aeonik", var(--font-sans), sans-serif;
+  font-weight: 500;
+}
+/* labels of the shared boards (components/explorer-v2/ui.tsx) */
+[data-console-pane] [data-board-label] {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* "Under the hood" (components/console/tool-chrome.ts): without its code, a tool is one readable column */
+[data-console-pane][data-code="closed"] {
+  [data-code-panel] {
+    display: none;
+  }
+  .grid:is(:has(> [data-code-panel]), :has(> :last-child > [data-code-panel]:only-child)) {
+    grid-template-columns: minmax(0, 48rem);
+  }
+  :has(> [data-code-panel]:only-child):not(.grid) {
+    display: none;
+  }
+}
+[data-console-pane] figure.shiki {
+  border-radius: 0;
+}
+[data-console-shell]:not(:has([data-code-panel])) [data-code-toggle] {
+  display: none;
 }
 
 /* iOS Safari zooms the page in when a field under 16px takes focus, and leaves it zoomed. In the console every

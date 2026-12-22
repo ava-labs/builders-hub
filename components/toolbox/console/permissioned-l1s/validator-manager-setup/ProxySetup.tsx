@@ -509,9 +509,9 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
 
   return (
     <ContractDeployViewer contracts={CONTRACT_SOURCES}>
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         {/* Content area */}
-        <div className="p-4 space-y-3">
+        <div className="px-5 py-4">
           {txError && (
             <p role="alert" className="text-[11px] text-red-600 dark:text-red-400 px-1">
               {txError}
@@ -519,18 +519,16 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
           )}
           {/* Upgrade Proxy Section (Primary) */}
           <div
-            className={`p-3 rounded-xl border transition-colors ${
-              upgradeComplete
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
-                : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
+              upgradeComplete ? 'border-zinc-200 dark:border-zinc-800' : 'border-zinc-200 dark:border-zinc-800'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
                   upgradeComplete
-                    ? 'bg-green-500 text-white'
-                    : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                    : 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
                 }`}
               >
                 {upgradeComplete ? <Check className="w-3 h-3" /> : '1'}
@@ -539,7 +537,7 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
                 <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Upgrade Proxy Implementation</h3>
                 <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                   Point proxy to ValidatorManager. Genesis proxy:{' '}
-                  <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[10px]">
+                  <code className="px-1 py-0.5 bg-zinc-100 dark:bg-zinc-800 text-[10px]">
                     {GENESIS_PROXY_ADDRESS.slice(0, 12)}...
                   </code>
                 </p>
@@ -562,14 +560,14 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
                           userTypedProxyAddress.current = true;
                           setProxyAddress(e.target.value);
                         }}
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+                        className="w-full px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono"
                         placeholder="0x..."
                       />
                     </div>
                     <button
                       onClick={() => readProxyInfo(proxyAddress)}
                       disabled={isLoadingProxyInfo || !proxyAddress}
-                      className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50"
+                      className="p-1.5 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50"
                       title="Read proxy info"
                       aria-label="Read proxy info"
                     >
@@ -612,7 +610,7 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
                       type="text"
                       value={desiredImplementation}
                       onChange={(e) => setDesiredImplementation(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+                      className="w-full px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono"
                       placeholder="0x..."
                     />
                     {implementationError && (
@@ -621,7 +619,7 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
                   </div>
 
                   {upgradeComplete ? (
-                    <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
+                    <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                       <Check className="w-3.5 h-3.5" />
                       <span className="text-xs font-medium">Proxy is up to date</span>
                     </div>
@@ -646,7 +644,7 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
           </div>
 
           {/* Deploy New Proxy Section (Optional/Advanced) */}
-          <div className="border border-zinc-200 dark:border-zinc-700 rounded-xl overflow-hidden">
+          <div className="border border-zinc-200 dark:border-zinc-700 overflow-hidden">
             <button
               onClick={() => setShowDeploySection(!showDeploySection)}
               className="w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
@@ -668,7 +666,7 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
             {showDeploySection && (
               <div className="px-3 pb-3 space-y-3 border-t border-zinc-200 dark:border-zinc-700 pt-3">
                 {/* Warning */}
-                <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 px-2 py-1.5 rounded-lg">
+                <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 px-2 py-1.5">
                   Only for L1s without genesis proxy. Builder Console L1s have proxy at{' '}
                   <code>{GENESIS_PROXY_ADDRESS.slice(0, 10)}...</code>
                 </p>
@@ -693,7 +691,7 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
                     </div>
                     {newProxyAdminAddress ? (
                       <div className="flex items-center gap-1">
-                        <Check className="w-3 h-3 text-green-500" />
+                        <Check className="w-3 h-3 text-emerald-500" />
                         <code className="text-[10px] font-mono text-zinc-500 truncate">
                           {newProxyAdminAddress.slice(0, 10)}...
                         </code>
@@ -719,7 +717,7 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
                     </div>
                     {newProxyAddress ? (
                       <div className="flex items-center gap-1">
-                        <Check className="w-3 h-3 text-green-500" />
+                        <Check className="w-3 h-3 text-emerald-500" />
                         <code className="text-[10px] font-mono text-zinc-500 truncate">
                           {newProxyAddress.slice(0, 10)}...
                         </code>
@@ -750,7 +748,7 @@ function ProxySetup({ onSuccess }: BaseConsoleToolProps) {
                     value={deployImplementationAddress}
                     onChange={(e) => setDeployImplementationAddress(e.target.value)}
                     aria-label="Implementation address"
-                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+                    className="w-full px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono"
                     placeholder="Implementation address for proxy..."
                   />
                 )}

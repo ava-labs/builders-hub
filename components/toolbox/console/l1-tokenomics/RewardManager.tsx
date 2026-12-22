@@ -19,7 +19,7 @@ import { generateConsoleToolGitHubUrl } from '@/components/toolbox/utils/githubU
 import { PrecompileCodeViewer } from '@/components/console/precompile-code-viewer';
 import { PrecompileCard, StateRow, StateGroup } from '@/components/toolbox/components/PrecompileCard';
 import type { PrecompileRole } from '@/components/toolbox/components/PrecompileRoleBadge';
-import { Gift, Users, MapPin, XCircle, RefreshCw, AlertTriangle, Eye } from 'lucide-react';
+import { Users, MapPin, XCircle, RefreshCw, AlertTriangle, Eye } from 'lucide-react';
 
 const DEFAULT_REWARD_MANAGER_ADDRESS = '0x0200000000000000000000000000000000000004';
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
@@ -175,9 +175,6 @@ function RewardManager({ onSuccess }: BaseConsoleToolProps) {
         ]}
       >
         <PrecompileCard
-          icon={Gift}
-          iconWrapperClass="bg-emerald-100 dark:bg-emerald-900/30"
-          iconClass="text-emerald-600 dark:text-emerald-400"
           title="Reward Configuration"
           subtitle="Choose how transaction fees are distributed on this L1"
           precompileAddress={DEFAULT_REWARD_MANAGER_ADDRESS}
@@ -193,7 +190,7 @@ function RewardManager({ onSuccess }: BaseConsoleToolProps) {
           }}
         >
           {role === 0 && activeTab !== 'view' && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50">
+            <div className="flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50">
               <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
               <div className="text-xs text-red-700 dark:text-red-300">
                 Your wallet has no role on the Reward Manager allowlist — the transaction will revert.
@@ -211,7 +208,7 @@ function RewardManager({ onSuccess }: BaseConsoleToolProps) {
                 <button
                   onClick={refreshState}
                   disabled={isReadingState}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 text-[11px] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-200 dark:border-zinc-700 text-[11px] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3 h-3 ${isReadingState ? 'animate-spin' : ''}`} />
                   Refresh
@@ -252,7 +249,7 @@ function RewardManager({ onSuccess }: BaseConsoleToolProps) {
               </div>
 
               {txError && (
-                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800">
+                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800">
                   {txError}
                 </div>
               )}
@@ -266,7 +263,7 @@ function RewardManager({ onSuccess }: BaseConsoleToolProps) {
                 transaction fees to their preferred address.
               </p>
               {txError && (
-                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800 whitespace-pre-line">
+                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800 whitespace-pre-line">
                   {txError}
                 </div>
               )}
@@ -296,7 +293,7 @@ function RewardManager({ onSuccess }: BaseConsoleToolProps) {
                 disabled={isProcessing}
               />
               {txError && (
-                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800 whitespace-pre-line">
+                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800 whitespace-pre-line">
                   {txError}
                 </div>
               )}
@@ -319,14 +316,14 @@ function RewardManager({ onSuccess }: BaseConsoleToolProps) {
                 Disable reward distribution entirely. Transaction fees will be burned instead of being distributed to
                 validators or a reward address.
               </p>
-              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 flex items-start gap-2">
+              <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <p className="text-sm text-amber-700 dark:text-amber-400">
                   This will prevent any rewards from being distributed.
                 </p>
               </div>
               {txError && (
-                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800 whitespace-pre-line">
+                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800 whitespace-pre-line">
                   {txError}
                 </div>
               )}

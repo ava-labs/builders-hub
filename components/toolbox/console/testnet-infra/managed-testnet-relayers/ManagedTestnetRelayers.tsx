@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import { SectionHeader } from '@/components/explorer-v2/ui';
 import { cn } from '@/lib/utils';
-import { BTN_PRIMARY, BTN_SECONDARY, COUNT, HoverArrow } from './ui';
+import { BTN_PRIMARY, BTN_SECONDARY, COUNT } from './ui';
 
 import { Relayer, RelayerConfig } from './types';
 import CreateRelayerForm from './CreateRelayerForm';
@@ -162,7 +162,6 @@ function ManagedTestnetRelayersBase() {
           >
             <Plus className="h-3.5 w-3.5" />
             New relayer
-            <HoverArrow />
           </button>
         </div>
       </div>

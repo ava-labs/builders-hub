@@ -171,15 +171,15 @@ function DeployPoAManager({ onSuccess }: BaseConsoleToolProps) {
             />
           )}
 
-          {validatorManagerError && (
-            <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-red-700 dark:text-red-300 text-sm">
+          {subnetIdL1 && validatorManagerError && (
+            <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
               {validatorManagerError}
             </div>
           )}
         </div>
 
         {Boolean(subnetIdL1) && (
-          <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded text-yellow-800 dark:text-yellow-200 text-sm">
+          <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-sm">
             <strong className="font-semibold">Heads up:</strong> Make sure your Validator Manager is deployed on the
             same chain as your{' '}
             <a href="https://wallet.ash.center/" target="_blank" rel="noopener noreferrer" className="underline">
@@ -219,7 +219,7 @@ function DeployPoAManager({ onSuccess }: BaseConsoleToolProps) {
                 />
 
                 {safeSelection.safeAddress && (
-                  <div className="text-xs text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800 p-2 rounded-lg">
+                  <div className="text-xs text-zinc-600 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800 p-2">
                     <strong>Safe Details:</strong> {safeSelection.threshold}/{safeSelection.owners.length} multisig
                     <br />
                     <strong>Owners:</strong>{' '}
@@ -268,7 +268,7 @@ function DeployPoAManager({ onSuccess }: BaseConsoleToolProps) {
               )}
 
               {isInitialized === false && (
-                <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-red-700 dark:text-red-300 text-sm">
+                <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
                   Contract not properly initialized or deployed
                 </div>
               )}

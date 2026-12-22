@@ -243,7 +243,6 @@ function DeployNativeTokenRemote() {
       precompileName="Native Minter"
       errorMessage="The Native Minter precompile is not activated on this chain. The NativeTokenRemote contract requires the Native Minter precompile to be active in order to mint incoming bridged tokens."
       docsLink="https://build.avax.network/docs/avalanche-l1s/upgrade/customize-avalanche-l1#network-upgrades-enabledisable-precompiles"
-      docsLinkText="Learn how to activate the Native Minter precompile"
     >
       <ContractDeployViewer contracts={CONTRACT_SOURCES}>
         <div className="not-prose flex flex-col gap-4">

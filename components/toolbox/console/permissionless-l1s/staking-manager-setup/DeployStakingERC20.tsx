@@ -77,7 +77,7 @@ function DeployStakingERC20() {
 
   return (
     <SDKCodeViewer sources={SDK_SOURCES} height="auto">
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         <div className="p-5 space-y-4">
           <StepFlowCard
             step={1}
@@ -88,14 +88,14 @@ function DeployStakingERC20() {
             <div className="mt-3 space-y-2">
               {isComplete ? (
                 <div className="flex items-center gap-2">
-                  <code className="px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-mono text-xs">
+                  <code className="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-mono text-xs">
                     {exampleErc20Address.slice(0, 10)}...{exampleErc20Address.slice(-6)}
                   </code>
                   <button
                     type="button"
                     onClick={handleDeploy}
                     disabled={isDeploying}
-                    className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
+                    className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
                   >
                     Redeploy
                   </button>

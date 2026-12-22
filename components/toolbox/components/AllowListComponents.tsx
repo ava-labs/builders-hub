@@ -53,9 +53,7 @@ function RoleSelector({ value, onChange, disabled }: RoleSelectorProps) {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <label className="mb-2 block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-        Role
-      </label>
+      <label className="mb-2 block text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Role</label>
       <button
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
@@ -300,12 +298,10 @@ function ReadRoleForm({
       {readResult !== null && (
         <div className="border border-zinc-200 bg-zinc-50/60 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/40">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-              Current Role
-            </span>
+            <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Current Role</span>
             <span
               className={cn(
-                'border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]',
+                'border px-2 py-0.5 text-[13px] font-medium',
                 readResult === 0 &&
                   'border-zinc-200 bg-zinc-50/60 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400',
                 readResult === 1 &&
@@ -361,9 +357,7 @@ export function AllowlistRoleManager({
       <div className="space-y-4">
         {/* Set Role Section */}
         <div className="border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-          <h4 className="mb-4 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            Set Role
-          </h4>
+          <h4 className="mb-4 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Set Role</h4>
           <SetRoleForm
             precompileAddress={precompileAddress}
             precompileType={precompileType}
@@ -376,9 +370,7 @@ export function AllowlistRoleManager({
 
         {/* Check Role Section */}
         <div className="border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-          <h4 className="mb-4 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            Check Role
-          </h4>
+          <h4 className="mb-4 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Check Role</h4>
           <ReadRoleForm precompileAddress={precompileAddress} precompileType={precompileType} abi={abi} />
         </div>
       </div>

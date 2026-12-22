@@ -28,7 +28,7 @@ export default function CompleteDelegatorRemovalStep() {
         )}
         {!store.pChainTxId && <Alert variant="warning">No P-Chain transaction ID from the previous step.</Alert>}
 
-        <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
           <div className="p-4 space-y-3">
             <CompleteDelegatorRemoval
               delegationID={store.delegationId}

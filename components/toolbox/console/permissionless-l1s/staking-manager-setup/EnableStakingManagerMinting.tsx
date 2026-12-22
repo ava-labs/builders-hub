@@ -148,7 +148,7 @@ export function EnableStakingManagerMintingInner({ initialTokenType }: EnableSta
   // ── Native Token Path ──
   if (isNative) {
     return (
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         <div className="p-5 space-y-4">
           {!nativeStakingManagerAddress && (
             <Alert variant="warning">No staking manager address found. Deploy and initialize first.</Alert>
@@ -160,7 +160,7 @@ export function EnableStakingManagerMintingInner({ initialTokenType }: EnableSta
             description="Grant the staking manager permission to mint native tokens as validator rewards"
           >
             {nativeStakingManagerAddress && (
-              <div className="mt-2 p-2 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 text-xs">
+              <div className="mt-2 p-2 bg-zinc-50 dark:bg-zinc-800/50 text-xs">
                 <span className="text-zinc-500">Staking Manager: </span>
                 <code className="text-zinc-700 dark:text-zinc-300 font-mono">
                   {nativeStakingManagerAddress.slice(0, 10)}...{nativeStakingManagerAddress.slice(-6)}
@@ -196,7 +196,7 @@ export function EnableStakingManagerMintingInner({ initialTokenType }: EnableSta
   // ── ERC20 Token Path ──
   return (
     <SDKCodeViewer sources={getERC20MintingSources(stakingTokenAddress, stakingManagerAddress)}>
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         <div className="p-5 space-y-4">
           {error && <Alert variant="error">{error}</Alert>}
 
@@ -227,7 +227,7 @@ export function EnableStakingManagerMintingInner({ initialTokenType }: EnableSta
               )}
 
               {grantTxHash ? (
-                <div className="flex items-center gap-2 text-xs text-green-600 dark:text-green-400">
+                <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
                   <Check className="w-3.5 h-3.5" />
                   <span>MINTER_ROLE granted successfully</span>
                 </div>

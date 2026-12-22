@@ -316,6 +316,7 @@ export function PrecompileCodeViewer({
 
       {/* Right: Code Viewer — sticky, file-tab style matching contract-function-viewer */}
       <div
+        data-code-panel
         className={cn(
           "lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden",
           height === "auto" ? "h-fit" : ""
@@ -324,7 +325,7 @@ export function PrecompileCodeViewer({
       >
         {/* Tab Bar */}
         <div className="shrink-0 flex items-center gap-1 px-4 border-b border-zinc-200 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/40">
-          <div className="flex items-center gap-2 -mb-px border-b-2 border-zinc-900 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-zinc-900 dark:border-zinc-100 dark:text-zinc-100">
+          <div className="flex items-center gap-2 -mb-px border-b-2 border-zinc-900 py-2.5 text-[13px] font-medium text-zinc-900 dark:border-zinc-100 dark:text-zinc-100">
             <FileCode className="h-3.5 w-3.5 text-zinc-400" />
             {filename}
           </div>
@@ -393,7 +394,7 @@ export function PrecompileCodeViewer({
                     <div className="px-3 py-1.5 bg-zinc-50 dark:bg-zinc-800/50 border-b border-zinc-100 dark:border-zinc-800">
                       <span
                         className={cn(
-                          "border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]",
+                          "border px-1.5 py-0.5 text-[13px] font-medium",
                           block.label.startsWith("struct")
                             ? "border-zinc-300 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
                             : "border-amber-200 text-amber-700 dark:border-amber-900/60 dark:text-amber-400"

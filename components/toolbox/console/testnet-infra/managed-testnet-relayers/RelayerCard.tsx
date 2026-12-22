@@ -75,12 +75,7 @@ const TONE_TEXT: Record<Tone, string> = {
 
 function StatusMark({ tone, label, live = false }: { tone: Tone; label: string; live?: boolean }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
-        TONE_TEXT[tone],
-      )}
-    >
+    <span className={cn('inline-flex items-center gap-1.5 text-[13px] font-medium', TONE_TEXT[tone])}>
       {live ? <LiveDot /> : <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', TONE_DOT[tone])} />}
       {label}
     </span>

@@ -2,6 +2,9 @@ const routes: Record<string, string[]> = {
   // Console root
   "/console": ["Console"],
 
+  // Create L1: the screens name their own stage
+  "/console/create-l1/*": ["Console", "Create L1"],
+
   // Studio
   "/console/studio": ["Console", "Studio"],
 

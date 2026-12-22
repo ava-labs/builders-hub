@@ -7,7 +7,7 @@ import { Board, SectionHeader, StatCell, StatDash, StatFigure } from '@/componen
 
 import { NodeRegistration } from './types';
 import { calculateTimeRemaining, getStatusData } from './useTimeRemaining';
-import { HoverArrow, PRIMARY_BTN } from './ui';
+import { PRIMARY_BTN } from './ui';
 import CreateNodeForm from './CreateNodeForm';
 import NodesList from './NodesList';
 import useConsoleNotifications from '@/hooks/useConsoleNotifications';
@@ -110,7 +110,6 @@ function ManagedTestnetNodesBase() {
             >
               <Plus className="h-3.5 w-3.5" />
               Add a node
-              <HoverArrow />
             </button>
           }
         />
@@ -122,7 +121,7 @@ function ManagedTestnetNodesBase() {
             <StatCell label="Expiring soon" sub="Within a day">
               {isLoadingNodes ? <StatDash /> : <StatFigure value={expiringSoon} />}
             </StatCell>
-            <StatCell label="L1s covered" sub="Each node lasts 3 days">
+            <StatCell label="L1s covered" sub="Each node lasts 7 days">
               {isLoadingNodes ? <StatDash /> : <StatFigure value={l1sCovered} />}
             </StatCell>
           </div>

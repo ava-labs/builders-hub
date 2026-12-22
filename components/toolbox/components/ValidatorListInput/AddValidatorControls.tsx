@@ -215,9 +215,7 @@ export function AddValidatorControls({
   return (
     <div className="space-y-4 pt-2">
       <div className="flex items-center justify-between border-b border-zinc-200 pb-1 dark:border-zinc-800">
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          Add Validator
-        </span>
+        <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Add Validator</span>
       </div>
 
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'managed' | 'json' | 'manual')}>
@@ -227,20 +225,20 @@ export function AddValidatorControls({
           {isTestnet && (
             <TabsTrigger
               value="managed"
-              className="rounded-none border-b-2 border-transparent px-3 py-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-900 focus-visible:ring-0 data-[state=active]:border-zinc-900 data-[state=active]:bg-transparent data-[state=active]:text-zinc-900 data-[state=active]:shadow-none dark:text-zinc-400 dark:hover:text-zinc-100 dark:data-[state=active]:border-zinc-100 dark:data-[state=active]:text-zinc-100"
+              className="rounded-none border-b-2 border-transparent px-3 py-2 text-[13px] font-medium text-zinc-500 hover:text-zinc-900 focus-visible:ring-0 data-[state=active]:border-zinc-900 data-[state=active]:bg-transparent data-[state=active]:text-zinc-900 data-[state=active]:shadow-none dark:text-zinc-400 dark:hover:text-zinc-100 dark:data-[state=active]:border-zinc-100 dark:data-[state=active]:text-zinc-100"
             >
               Managed Node
             </TabsTrigger>
           )}
           <TabsTrigger
             value="json"
-            className="rounded-none border-b-2 border-transparent px-3 py-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-900 focus-visible:ring-0 data-[state=active]:border-zinc-900 data-[state=active]:bg-transparent data-[state=active]:text-zinc-900 data-[state=active]:shadow-none dark:text-zinc-400 dark:hover:text-zinc-100 dark:data-[state=active]:border-zinc-100 dark:data-[state=active]:text-zinc-100"
+            className="rounded-none border-b-2 border-transparent px-3 py-2 text-[13px] font-medium text-zinc-500 hover:text-zinc-900 focus-visible:ring-0 data-[state=active]:border-zinc-900 data-[state=active]:bg-transparent data-[state=active]:text-zinc-900 data-[state=active]:shadow-none dark:text-zinc-400 dark:hover:text-zinc-100 dark:data-[state=active]:border-zinc-100 dark:data-[state=active]:text-zinc-100"
           >
             API Response
           </TabsTrigger>
           <TabsTrigger
             value="manual"
-            className="rounded-none border-b-2 border-transparent px-3 py-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 hover:text-zinc-900 focus-visible:ring-0 data-[state=active]:border-zinc-900 data-[state=active]:bg-transparent data-[state=active]:text-zinc-900 data-[state=active]:shadow-none dark:text-zinc-400 dark:hover:text-zinc-100 dark:data-[state=active]:border-zinc-100 dark:data-[state=active]:text-zinc-100"
+            className="rounded-none border-b-2 border-transparent px-3 py-2 text-[13px] font-medium text-zinc-500 hover:text-zinc-900 focus-visible:ring-0 data-[state=active]:border-zinc-900 data-[state=active]:bg-transparent data-[state=active]:text-zinc-900 data-[state=active]:shadow-none dark:text-zinc-400 dark:hover:text-zinc-100 dark:data-[state=active]:border-zinc-100 dark:data-[state=active]:text-zinc-100"
           >
             Manual Input
           </TabsTrigger>
@@ -349,7 +347,7 @@ export function AddValidatorControls({
             <div className="space-y-2">
               <label
                 htmlFor={`${fieldId}-node`}
-                className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
+                className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
               >
                 Node ID
               </label>
@@ -365,7 +363,7 @@ export function AddValidatorControls({
             <div className="space-y-2">
               <label
                 htmlFor={`${fieldId}-key`}
-                className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
+                className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
               >
                 BLS Public Key
               </label>
@@ -381,7 +379,7 @@ export function AddValidatorControls({
             <div className="space-y-2">
               <label
                 htmlFor={`${fieldId}-pop`}
-                className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
+                className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
               >
                 BLS Proof of Possession
               </label>

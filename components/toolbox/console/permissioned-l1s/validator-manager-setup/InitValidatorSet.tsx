@@ -412,22 +412,20 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Left: Initialize Controls */}
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
-        <div className="p-4 space-y-3">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div className="px-5 py-4">
           {/* Step 1: Aggregate Signatures */}
           <div
-            className={`p-3 rounded-xl border transition-colors ${
-              step1Complete
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
-                : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
+              step1Complete ? 'border-zinc-200 dark:border-zinc-800' : 'border-zinc-200 dark:border-zinc-800'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
                   step1Complete
-                    ? 'bg-green-500 text-white'
-                    : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                    : 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
                 }`}
               >
                 {step1Complete ? <Check className="w-3 h-3" /> : '1'}
@@ -438,7 +436,7 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
                   Collect BLS signatures from validators for the{' '}
                   <Link
                     href="/docs/rpcs/p-chain/txn-format#unsigned-convert-subnet-to-l1-tx"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-zinc-900 dark:text-zinc-100 underline underline-offset-4"
                   >
                     ConvertSubnetToL1Tx
                   </Link>
@@ -448,10 +446,8 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
                     <>
                       {' '}
                       Ensure port{' '}
-                      <code className="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[10px]">
-                        9651
-                      </code>{' '}
-                      is open on all validators.
+                      <code className="px-1 py-0.5 bg-zinc-100 dark:bg-zinc-800 font-mono text-[10px]">9651</code> is
+                      open on all validators.
                     </>
                   )}
                 </p>
@@ -475,7 +471,7 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
                       type="text"
                       value={conversionTxID}
                       onChange={(e) => setConversionTxID(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+                      className="w-full px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono"
                       placeholder="txID..."
                     />
                     {conversionTxIDError && <p className="mt-0.5 text-[10px] text-red-500">{conversionTxIDError}</p>}
@@ -493,8 +489,8 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
                   {step1Complete ? (
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-green-500" />
-                        <span className="text-xs text-green-600 font-medium">Signature aggregated</span>
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        <span className="text-xs text-emerald-600 font-medium">Signature aggregated</span>
                         {conversionResult?.signingSubnetId && (
                           <span className="text-[10px] text-zinc-400 font-mono">
                             subnet: {conversionResult.signingSubnetId.slice(0, 12)}...
@@ -514,7 +510,7 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
                           type="button"
                           onClick={reaggregate}
                           disabled={isAggregating || isInitializing}
-                          className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+                          className="text-[11px] text-zinc-900 dark:text-zinc-100 hover:underline disabled:opacity-50"
                         >
                           Re-aggregate signatures
                         </button>
@@ -541,22 +537,22 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
 
           {/* Step 2: Initialize Validator Set */}
           <div
-            className={`p-3 rounded-xl border transition-colors ${
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
               step2Complete
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
+                ? 'border-zinc-200 dark:border-zinc-800'
                 : step1Complete
-                  ? 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
-                  : 'bg-zinc-50/50 dark:bg-zinc-800/20 border-zinc-200/50 dark:border-zinc-800 opacity-50'
+                  ? 'border-zinc-200 dark:border-zinc-800'
+                  : 'border-zinc-200 dark:border-zinc-800 opacity-60'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
                   step2Complete
-                    ? 'bg-green-500 text-white'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
                     : step1Complete
-                      ? 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
-                      : 'bg-zinc-200/50 dark:bg-zinc-800 text-zinc-400'
+                      ? 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
+                      : 'border border-zinc-200 text-zinc-400 dark:border-zinc-800 dark:text-zinc-500'
                 }`}
               >
                 {step2Complete ? <Check className="w-3 h-3" /> : '2'}
@@ -579,7 +575,7 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
                     href="https://eips.ethereum.org/EIPS/eip-2930"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-zinc-900 dark:text-zinc-100 underline underline-offset-4"
                   >
                     EIP-2930
                   </a>{' '}
@@ -588,7 +584,7 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
 
                 <div className="mt-2 space-y-2">
                   {step2Complete ? (
-                    <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
+                    <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                       <Check className="w-3.5 h-3.5" />
                       <span className="text-xs font-medium">Validator set initialized</span>
                     </div>
@@ -616,10 +612,7 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
 
           {/* Error Display */}
           {error && (
-            <div
-              role="alert"
-              className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"
-            >
+            <div role="alert" className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
               <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
               {aggRemediation && <AggregationRemediation items={aggRemediation} />}
             </div>
@@ -627,7 +620,7 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
 
           {/* Debug Data (collapsible) */}
           {Object.keys(collectedData).length > 0 && (
-            <div className="border border-zinc-200 dark:border-zinc-700 rounded-xl overflow-hidden">
+            <div className="border border-zinc-200 dark:border-zinc-700 overflow-hidden">
               <button
                 onClick={() => setShowDebugData(!showDebugData)}
                 className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
@@ -641,7 +634,7 @@ function InitValidatorSet({ onSuccess }: BaseConsoleToolProps) {
               </button>
               {showDebugData && (
                 <div className="px-3 pb-3 border-t border-zinc-200 dark:border-zinc-700">
-                  <pre className="mt-2 p-2 text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 rounded-lg overflow-auto max-h-32">
+                  <pre className="mt-2 p-2 text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 overflow-auto max-h-32">
                     {JSON.stringify(collectedData, null, 2)}
                   </pre>
                 </div>
