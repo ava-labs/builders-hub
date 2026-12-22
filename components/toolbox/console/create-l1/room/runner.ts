@@ -39,7 +39,11 @@ export const clearProblem = () => {
 };
 
 export function problemOf(step: Step, err: unknown, run: RunState, isTestnet = true): StepProblem {
-  const plain = (message: string): StepProblem => ({ message, links: [] });
+  // viem adds the whole call to its message, with every argument. The reason comes before it.
+  const plain = (message: string): StepProblem => ({
+    message: message.split(/\s*(?:Contract Call|Request Arguments):/)[0].trim(),
+    links: [],
+  });
   if (step.id === 'signatures') {
     const mapped = parseAggregationError(err);
     if (mapped) return { message: mapped.message, links: mapped.remediation };
@@ -57,7 +61,12 @@ export function problemOf(step: Step, err: unknown, run: RunState, isTestnet = t
   }
   if (step.home === 'P') return plain(parsePChainError(err));
   if (step.id === 'validatorSet') {
-    const mapped = parseInitValidatorSetError(err, managerAddress(run), run.choices.vmLocation === 'c-chain');
+    if (run.choices.vmLocation === 'c-chain' && /InvalidWarpMessage/.test(String((err as Error)?.message))) {
+      return plain(
+        'The C-Chain refused the signatures. Try again to collect new ones. If it fails again, wait 5 minutes.',
+      );
+    }
+    const mapped = parseInitValidatorSetError(err, managerAddress(run));
     if (mapped) return { message: mapped.message, links: mapped.remediation };
   }
   if (evm.kind === 'reverted') return plain(parseContractError(err));
@@ -84,14 +93,21 @@ export async function runStep(step: Step, ctx: StepContext, onPhase: (phase: Pha
   const action = ACTIONS[step.id];
   const saved = ctx.run().steps[step.id];
   let txId = saved?.status === 'sent' ? saved.txId : undefined;
+  let reason: unknown;
   if (!txId) {
     const already = await action.check?.(ctx);
     if (already) return done(already);
     onPhase('sign');
-    txId = await action.send(ctx, (id) => {
-      record(step.id, { status: 'sent', txId: id });
-      onPhase('busy');
-    });
+    try {
+      txId = await action.send(ctx, (id) => {
+        record(step.id, { status: 'sent', txId: id });
+        onPhase('busy');
+      });
+    } catch (err) {
+      txId = ctx.run().steps[step.id]?.txId;
+      if (!txId) throw err;
+      reason = err; // it went out and then failed: `finish` says whether the chain refused it
+    }
   }
   onPhase('busy');
   try {
@@ -99,7 +115,7 @@ export async function runStep(step: Step, ctx: StepContext, onPhase: (phase: Pha
   } catch (err) {
     // Only a clear answer from the chain makes the step free again. After a timeout the transaction can still land.
     if (err instanceof StepFailedOnChain || isPChainTxDropped(err)) record(step.id, null);
-    throw err;
+    throw reason ?? err;
   }
 }
 
@@ -122,8 +138,9 @@ export async function runStage(
       onDone(step, output);
     } catch (err) {
       console.error(`Create L1: ${step.id} stopped`, err);
-      // The chain refused the signed message: collect the signatures again on the next try
-      if (step.id === 'validatorSet' && /InvalidWarpMessage/.test(String((err as Error)?.message))) {
+      // The contract refused the signed message: collect the signatures again on the next try
+      const rejected = classifyEvmTxError(err).kind === 'user-rejected';
+      if (step.id === 'validatorSet' && !ctx.run().steps.validatorSet && !rejected) {
         ctx.run().record('signatures', null);
       }
       useRunner.setState({ phase: 'error', problem: problemOf(step, err, ctx.run(), ctx.isTestnet) });

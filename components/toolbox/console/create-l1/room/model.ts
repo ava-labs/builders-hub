@@ -213,7 +213,12 @@ function stepOf(id: StepId, stage: StageId, c: L1Choices): Step {
         'The manager checks the proof and stores the validators.',
       );
     case 'token':
-      return evm('Deploy the staking token', 'ExampleERC20Mintable', 'token', 'Mints 10M tokens to your wallet.');
+      return evm(
+        'Deploy the staking token',
+        'ExampleERC20Mintable',
+        'token',
+        'Mints 10 billion tokens to your wallet.',
+      );
     case 'stakingManager':
       return evm(
         'Deploy the staking manager',

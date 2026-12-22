@@ -90,6 +90,29 @@ describe('the runner', () => {
     expect(useRunner.getState().phase).toBe('idle');
   });
 
+  it('collects new signatures after the contract refused the old ones, not after a rejection in the wallet', async () => {
+    run().patch({ choices: { ...DEFAULT_CHOICES, vmLocation: 'c-chain' } });
+    const saved = { convert: 'convert-tx', signatures: 'old', proxy: '0x01' } as const;
+    for (const [id, output] of Object.entries(saved)) run().record(id as 'convert', { status: 'done', output });
+    vi.spyOn(ACTIONS.validatorSet, 'check').mockResolvedValue(null);
+    const send = vi.spyOn(ACTIONS.validatorSet, 'send');
+
+    send.mockRejectedValueOnce(Object.assign(new Error('User rejected the request.'), { code: 4001 }));
+    await runStage('convert', ctx, () => {});
+    expect(run().steps.signatures?.output).toBe('old');
+
+    // The SDK sends, waits, and then throws the revert reason
+    send.mockImplementationOnce(async (_, sent) => {
+      sent('0xdead');
+      throw new Error('initializeValidatorSet reverted: InvalidWarpMessage()');
+    });
+    vi.spyOn(ACTIONS.validatorSet, 'finish').mockRejectedValueOnce(new StepFailedOnChain('reverted'));
+    await runStage('convert', ctx, () => {});
+    expect(run().steps.validatorSet).toBeUndefined();
+    expect(run().steps.signatures).toBeUndefined();
+    expect(useRunner.getState().problem?.message).toMatch(/^The C-Chain refused the signatures/);
+  });
+
   it('runs one stage at a time', async () => {
     const calls = fakeChain();
     const both = await Promise.all([runStage('register', ctx, () => {}), runStage('register', ctx, () => {})]);

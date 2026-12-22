@@ -19,7 +19,7 @@ const DEPLOY_CODE = `import ExampleERC20Mintable from "./ExampleERC20Mintable.js
 
 // ExampleERC20Mintable uses OpenZeppelin AccessControl
 // Deployer receives MINTER_ROLE and DEFAULT_ADMIN_ROLE
-// 10M tokens minted to deployer on construction
+// 10 billion tokens minted to deployer on construction
 
 const hash = await walletClient.deployContract({
   abi: ExampleERC20Mintable.abi,
@@ -82,7 +82,7 @@ function DeployStakingERC20() {
           <StepFlowCard
             step={1}
             title="Deploy Example ERC20 Token"
-            description="Deploys an ERC20 token with OpenZeppelin AccessControl. The deployer receives MINTER_ROLE and DEFAULT_ADMIN_ROLE, with 10M tokens minted to your wallet."
+            description="Deploys an ERC20 token with OpenZeppelin AccessControl. The deployer receives MINTER_ROLE and DEFAULT_ADMIN_ROLE, with 10 billion tokens minted to your wallet."
             isComplete={isComplete}
           >
             <div className="mt-3 space-y-2">
