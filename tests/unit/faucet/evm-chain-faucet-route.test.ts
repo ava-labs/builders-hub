@@ -86,7 +86,7 @@ describe('POST /api/evm-chain-faucet', () => {
 
     // The mocked reservation refuses, so the route stops before it sends a transaction
     expect(response.status).toBe(429);
-    expect(checkAndReserveFaucetClaim).toHaveBeenCalledWith('user-1', 'evm', DESTINATION, '2', '43113');
+    expect(checkAndReserveFaucetClaim).toHaveBeenCalledWith('user-1', 'evm', DESTINATION, '0.5', '43113');
   });
 
   it('sends nothing and reserves no claim when it cannot read the balance', async () => {

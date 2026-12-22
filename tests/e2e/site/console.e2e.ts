@@ -71,7 +71,7 @@ test('signed-in visitor can paste an address on the faucet without a wallet', as
         success: true,
         txHash: '0x1234567890abcdef',
         destinationAddress: '0x1111111111111111111111111111111111111111',
-        amount: '2',
+        amount: '0.5',
         chainId: 43113,
       },
     },

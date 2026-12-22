@@ -65,7 +65,7 @@ const l1ListInitialStateFuji = {
       explorerUrl: 'https://explorer-test.avax.network/c-chain',
       faucetThresholds: {
         threshold: 0.2,
-        dripAmount: 2,
+        dripAmount: 0.5,
       },
       features: ['EVM-compatible blockchain', 'Deploy smart contracts'],
     },
@@ -206,14 +206,9 @@ export const getL1ListStore = (isTestnet: boolean) => {
             storage: createJSONStorage(localStorageComp),
             merge: (persisted: any, current: any) => {
               if (!persisted?.l1List) return current;
-              const builtInById = new Map(l1ListInitialStateFuji.l1List.map((l) => [l.id, l]));
-              const synced = persisted.l1List.map((l: L1ListItem) => {
-                const builtIn = builtInById.get(l.id);
-                return builtIn?.faucetThresholds ? { ...l, faucetThresholds: builtIn.faucetThresholds } : l;
-              });
               const persistedIds = new Set(persisted.l1List.map((l: L1ListItem) => l.id));
               const missing = l1ListInitialStateFuji.l1List.filter((l) => !persistedIds.has(l.id));
-              return { ...current, l1List: [...synced, ...missing] };
+              return { ...current, l1List: [...persisted.l1List, ...missing] };
             },
           },
         ),
