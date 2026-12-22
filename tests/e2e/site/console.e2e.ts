@@ -7,8 +7,8 @@ test('console opens on its dashboard', { tags: ['smoke'] }, async ({ app, screen
   await openAsReturningVisitor(app, browser, '/console');
   await expect(browser).toHaveTitle('Console | Avalanche Builder Hub');
   await expect(screen.getByRole('heading', 'Avalanche Builder Console', { level: 1 })).toBeAttached();
-  await expect(screen.getByRole('link', /^Layer 1 Create an L1/)).toHaveAttribute('href', '/console/create-l1');
-  await expect(screen.getByRole('link', /^Fuji Testnet faucet/)).toBeVisible();
+  await expect(screen.getByRole('link', /^Create an L1/)).toHaveAttribute('href', '/console/create-l1');
+  await expect(screen.getByRole('link', 'Get test AVAX')).toBeVisible();
 });
 
 test('unit converter shows its tool and converts without a wallet', async ({ app, browser }) => {
@@ -111,7 +111,7 @@ test('console greets a new visitor with the welcome dialog', async ({ app, scree
   await expect(welcome).toBeVisible();
   await welcome.getByRole('button', 'Skip').tap();
   await expect(welcome).toBeHidden();
-  await expect(screen.getByRole('link', /^Layer 1 Create an L1/)).toBeVisible();
+  await expect(screen.getByRole('link', /^Create an L1/)).toBeVisible();
 });
 
 test('console welcome dialog can be skipped while the privacy banner shows', async ({ app, screen }) => {
