@@ -8,7 +8,7 @@
   "components/explorer-v2/xchain/XchainPages.tsx": 817,
   "app/api/explorer/[chainId]/route.ts": 676,
   "components/explorer-v2/gas/instruments.tsx": 679,
-  "components/explorer-v2/staking/PrimaryValidators.tsx": 716,
+  "components/explorer-v2/staking/PrimaryValidators.tsx": 625,
   "lib/explorer-clickhouse.ts": 681,
   "components/explorer-v2/staking/L1Economy.tsx": 698,
   "components/explorer-v2/ui.tsx": 687,

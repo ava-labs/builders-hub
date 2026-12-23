@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   applyFilter,
+  availableSpace,
   buildRows,
   compareRelease,
   cutTo,
@@ -11,6 +12,7 @@ import {
   lagOf,
   linkable,
   missingIds,
+  parseMinSpace,
   parseQuery,
   PRESETS,
   presetActive,
@@ -61,10 +63,17 @@ function crawled(over: Partial<CrawlerFeedRow> = {}): CrawlerFeedRow {
 }
 
 function row(over: Partial<TriageRow> = {}): TriageRow {
+  const stake = over.stake ?? 1000;
+  const ownStake = over.ownStake ?? stake;
+  const delegatedStake = over.delegatedStake ?? Math.max(0, stake - ownStake);
+  const freeSpace = over.freeSpace ?? availableSpace(ownStake, delegatedStake);
   return {
     nodeId: A,
     version: '1.15.0',
-    stake: 1000,
+    stake,
+    ownStake,
+    delegatedStake,
+    freeSpace,
     delegators: 0,
     fee: 2,
     uptime: 99.5,
@@ -123,6 +132,17 @@ describe('buildRows', () => {
     expect(buildRows([own], null, { rosterOnly: true, now })[0]).toMatchObject({ uptime: 97.5, daysLeft: 10, missRate: null, blocks14d: null });
     // on a crawled network the roster's own readings stay out, even for a node the crawler lacks
     expect(buildRows([own], new Map(), { now })[0]).toMatchObject({ uptime: null, daysLeft: null });
+  });
+
+  it('computes available delegation space under the 5x own-stake and 3M AVAX caps', () => {
+    expect(availableSpace(500_000, 0)).toBe(2_000_000); // capped at 5 * 500k = 2.5M
+    expect(availableSpace(1_000_000, 500_000)).toBe(1_500_000); // capped at 3M
+    expect(availableSpace(2_000_000, 1_000_000)).toBe(0); // full at 3M
+    expect(availableSpace(2_000_000, 1_500_000)).toBe(0); // never negative
+    const rows = buildRows([
+      roster(A, { amountStaked: '200000000000000', amountDelegated: '50000000000000' }),
+    ], null);
+    expect(rows[0]).toMatchObject({ ownStake: 200_000, delegatedStake: 50_000, freeSpace: 750_000 });
   });
 });
 
@@ -237,6 +257,36 @@ describe('filtering', () => {
     expect(cutTo({ online: ['no'] }, 'status', ['unknown'])).toEqual({ online: ['no'], status: ['unknown'] });
     expect(cutTo({ status: ['unknown'] }, 'status', ['unknown'])).toEqual({ status: undefined });
   });
+
+  it('filters by available space buckets and minimum AVAX threshold', () => {
+    const spaced = withStatus(
+      [
+        row({ nodeId: A, freeSpace: 1_500_000, daysLeft: 200 }),
+        row({ nodeId: B, freeSpace: 250_000, daysLeft: 45 }),
+        row({ nodeId: C, freeSpace: 25_000, daysLeft: 120 }),
+        row({ nodeId: D, freeSpace: 0, daysLeft: 300 }),
+      ],
+      '1.15.0',
+    );
+    const f = facetsFor(spaced);
+    expect(applyFilter(spaced, f, { space: ['1m', '100k'] }, none).map((r) => r.nodeId)).toEqual([A, B]);
+    expect(applyFilter(spaced, f, { space: ['full'] }, none).map((r) => r.nodeId)).toEqual([D]);
+    expect(applyFilter(spaced, f, {}, none, 100_000).map((r) => r.nodeId)).toEqual([A, B]);
+    expect(applyFilter(spaced, f, { ends: ['180-365'] }, none, 100_000).map((r) => r.nodeId)).toEqual([A]);
+    // minSpace narrows the pool before counting every facet
+    expect(facetCounts(spaced, f, {}, none, 100_000).ends).toMatchObject({ '30-90': 1, '180-365': 1, '90-180': 0 });
+  });
+
+  it('parses human-friendly minimum AVAX inputs', () => {
+    expect(parseMinSpace('100000')).toBe(100_000);
+    expect(parseMinSpace('100,000')).toBe(100_000);
+    expect(parseMinSpace('100k')).toBe(100_000);
+    expect(parseMinSpace('1.5M')).toBe(1_500_000);
+    expect(parseMinSpace('')).toBeNull();
+    expect(parseMinSpace('0')).toBeNull();
+    expect(parseMinSpace('-10')).toBeNull();
+    expect(parseMinSpace('abc')).toBeNull();
+  });
 });
 
 describe('sorting', () => {
@@ -245,6 +295,12 @@ describe('sorting', () => {
     expect(sortRows(rows, { key: 'uptime', dir: -1 }).map((r) => r.nodeId)).toEqual([C, A, B]);
     expect(sortRows(rows, { key: 'uptime', dir: 1 }).map((r) => r.nodeId)).toEqual([A, C, B]);
   });
+
+  it('sorts by available space', () => {
+    const rows = [row({ nodeId: A, freeSpace: 50_000 }), row({ nodeId: B, freeSpace: 0 }), row({ nodeId: C, freeSpace: 500_000 })];
+    expect(sortRows(rows, { key: 'freeSpace', dir: -1 }).map((r) => r.nodeId)).toEqual([C, A, B]);
+    expect(sortRows(rows, { key: 'freeSpace', dir: 1 }).map((r) => r.nodeId)).toEqual([B, A, C]);
+  });
 });
 
 describe('URL state', () => {
@@ -252,12 +308,15 @@ describe('URL state', () => {
     const state = {
       target: '1.15.1',
       q: 'NodeID-abc',
-      selection: { status: ['behind', 'unknown'], stake: ['1m'] },
-      sort: { key: 'uptime' as const, dir: 1 as const },
+      selection: { status: ['behind', 'unknown'], stake: ['1m'], space: ['100k'] },
+      sort: { key: 'freeSpace' as const, dir: 1 as const },
+      minSpace: 100_000,
     };
     const params = writeState(new URLSearchParams('ref=x&status=current'), state);
     expect(params.get('ref')).toBe('x');
     expect(params.get('status')).toBe('behind,unknown');
+    expect(params.get('space')).toBe('100k');
+    expect(params.get('minSpace')).toBe('100000');
     expect(readState(params)).toEqual(state);
   });
 
@@ -292,8 +351,8 @@ describe('toCsv', () => {
     const rows = withStatus([row({ nodeId: A, version: null, online: false, ip: '1.2.3.4:9651', uptime: 12.3456 })], '1.15.0');
     const [head, line] = toCsv(rows, '1.15.0').trim().split('\n');
     expect(head).toBe(
-      'node_id,version,status_vs_1.15.0,online,total_stake_avax,delegators,delegation_fee_pct,uptime_pct,days_left,miss_rate_14d_pct,public_ip',
+      'node_id,version,status_vs_1.15.0,online,total_stake_avax,available_space_avax,delegators,delegation_fee_pct,uptime_pct,days_left,miss_rate_14d_pct,public_ip',
     );
-    expect(line).toBe(`${A},,unknown,no,1000,0,2,12.35,40,0,1.2.3.4:9651`);
+    expect(line).toBe(`${A},,unknown,no,1000,4000,0,2,12.35,40,0,1.2.3.4:9651`);
   });
 });
