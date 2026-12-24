@@ -11,6 +11,12 @@ export interface TriageRow {
   version: string | null;
   /** AVAX, own stake plus delegations */
   stake: number;
+  /** AVAX, validator's own stake */
+  ownStake: number;
+  /** AVAX, delegated stake */
+  delegatedStake: number;
+  /** AVAX, remaining delegation capacity before 5x own stake / 3M cap */
+  freeSpace: number;
   delegators: number;
   /** percent */
   fee: number | null;
@@ -76,6 +82,14 @@ export function lagOf(version: string, target: string): "current" | "near" | "fa
 /* ------------------------------------------------------------------ */
 
 const NANO = 1e9;
+/** Primary Network validator total stake cap in AVAX */
+export const MAX_TOTAL_STAKE_AVAX = 3_000_000;
+
+/** remaining delegation capacity in AVAX: min(5 * own, 3M) - (own + delegated), floored at 0 */
+export function availableSpace(ownStakeAvax: number, delegatedStakeAvax: number): number {
+  const maxTotal = Math.min(5 * ownStakeAvax, MAX_TOTAL_STAKE_AVAX);
+  return Math.max(0, maxTotal - (ownStakeAvax + delegatedStakeAvax));
+}
 
 /** the stats API's roster row: every current validator */
 export interface RosterFeedRow {
@@ -126,10 +140,15 @@ export function buildRows(
     const c = crawler?.get(v.nodeId);
     const own = toNumber(v.amountStaked) ?? 0;
     const delegated = toNumber(v.amountDelegated) ?? 0;
+    const ownStake = own / NANO;
+    const delegatedStake = delegated / NANO;
     return {
       nodeId: v.nodeId,
       version: releaseOf(c?.version || v.version),
       stake: (c?.total_stake ?? own + delegated) / NANO,
+      ownStake,
+      delegatedStake,
+      freeSpace: availableSpace(ownStake, delegatedStake),
       delegators: v.delegatorCount ?? 0,
       fee: toNumber(v.delegationFee),
       uptime: c ? c.p50_uptime : rosterOnly ? (v.uptime ?? null) : null,
@@ -220,9 +239,9 @@ export function targetOptions(rows: Versioned[], releases: ReleaseLike[] | null,
 /* facets                                                              */
 /* ------------------------------------------------------------------ */
 
-export type FacetKey = "status" | "version" | "online" | "stake" | "uptime" | "miss" | "ends" | "delegators";
+export type FacetKey = "status" | "version" | "online" | "stake" | "space" | "uptime" | "miss" | "ends" | "delegators";
 
-export const FACET_KEYS: FacetKey[] = ["status", "version", "online", "stake", "uptime", "miss", "ends", "delegators"];
+export const FACET_KEYS: FacetKey[] = ["status", "version", "online", "stake", "space", "uptime", "miss", "ends", "delegators"];
 
 /* The Primary Network roster's row and keys are the defaults; the L1
    roster (l1-validator-triage.ts) brings its own. */
@@ -313,6 +332,17 @@ export function facetsFor(rows: TriageRow[]): Facet[] {
         { id: "100k", label: "100K–1M", test: (r) => within(r.stake, 1e5, 1e6) },
         { id: "10k", label: "10K–100K", test: (r) => within(r.stake, 1e4, 1e5) },
         { id: "lt10k", label: "Under 10K", test: (r) => r.stake < 1e4 },
+      ],
+    },
+    {
+      key: "space",
+      label: "Available space",
+      options: [
+        { id: "1m", label: "1M+ AVAX", test: (r) => r.freeSpace >= 1e6 },
+        { id: "100k", label: "100K–1M", test: (r) => within(r.freeSpace, 1e5, 1e6) },
+        { id: "10k", label: "10K–100K", test: (r) => within(r.freeSpace, 1e4, 1e5) },
+        { id: "lt10k", label: "Under 10K", test: (r) => r.freeSpace > 0 && r.freeSpace < 1e4 },
+        { id: "full", label: "Full", test: (r) => r.freeSpace <= 0 },
       ],
     },
     {
@@ -418,22 +448,33 @@ export function optionCounts<R, K extends string>(
   return out;
 }
 
-/** the search as a test of one Primary Network row */
-function finder(q: Query): (r: StatusRow) => boolean {
+/** parse a user-typed minimum AVAX amount ("100000", "100,000", "100k", "1.5m") */
+export function parseMinSpace(raw: string): number | null {
+  const cleaned = raw.trim().toLowerCase().replace(/[\s,_]+/g, "");
+  if (!cleaned) return null;
+  const m = /^(\d+(?:\.\d+)?)([km])?$/.exec(cleaned);
+  if (!m) return null;
+  const mult = m[2] === "m" ? 1e6 : m[2] === "k" ? 1e3 : 1;
+  const n = Number(m[1]) * mult;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** the search and optional minimum-space threshold as a test of one Primary Network row */
+function finder(q: Query, minSpace: number | null = null): (r: StatusRow) => boolean {
   const ids = q.ids ? new Set(q.ids) : null;
-  return (r) => matchesQuery(r, q, ids);
+  return (r) => matchesQuery(r, q, ids) && (minSpace === null || r.freeSpace >= minSpace);
 }
 
-export function applyFilter(rows: StatusRow[], facets: Facet[], sel: Selection, q: Query): StatusRow[] {
-  return filterRows(rows, facets, sel, finder(q));
+export function applyFilter(rows: StatusRow[], facets: Facet[], sel: Selection, q: Query, minSpace: number | null = null): StatusRow[] {
+  return filterRows(rows, facets, sel, finder(q, minSpace));
 }
 
-export function facetCounts(rows: StatusRow[], facets: Facet[], sel: Selection, q: Query): Record<FacetKey, Record<string, number>> {
-  return optionCounts(rows, facets, sel, finder(q));
+export function facetCounts(rows: StatusRow[], facets: Facet[], sel: Selection, q: Query, minSpace: number | null = null): Record<FacetKey, Record<string, number>> {
+  return optionCounts(rows, facets, sel, finder(q, minSpace));
 }
 
-export function isFiltering<K extends string>(sel: Selection<K>, q: Query): boolean {
-  return !!q.ids || !!q.text || (Object.values(sel) as (string[] | undefined)[]).some((v) => !!v?.length);
+export function isFiltering<K extends string>(sel: Selection<K>, q: Query, minSpace: number | null = null): boolean {
+  return !!q.ids || !!q.text || (minSpace !== null && minSpace > 0) || (Object.values(sel) as (string[] | undefined)[]).some((v) => !!v?.length);
 }
 
 /** tick or untick one option */
@@ -508,7 +549,7 @@ export function presetActive<K extends string>(p: Preset<K>, sel: Selection<K>):
 /* sorting                                                             */
 /* ------------------------------------------------------------------ */
 
-export type SortKey = "stake" | "version" | "delegators" | "fee" | "uptime" | "daysLeft" | "missRate";
+export type SortKey = "stake" | "freeSpace" | "version" | "delegators" | "fee" | "uptime" | "daysLeft" | "missRate";
 
 export interface Sort<S extends string = SortKey> {
   key: S;
@@ -517,7 +558,7 @@ export interface Sort<S extends string = SortKey> {
 
 export const DEFAULT_SORT: Sort = { key: "stake", dir: -1 };
 
-const SORT_KEYS: SortKey[] = ["stake", "version", "delegators", "fee", "uptime", "daysLeft", "missRate"];
+const SORT_KEYS: SortKey[] = ["stake", "freeSpace", "version", "delegators", "fee", "uptime", "daysLeft", "missRate"];
 
 function sortValue(r: TriageRow, key: SortKey): number | null {
   switch (key) {
@@ -528,6 +569,8 @@ function sortValue(r: TriageRow, key: SortKey): number | null {
     }
     case "stake":
       return r.stake;
+    case "freeSpace":
+      return r.freeSpace;
     case "delegators":
       return r.delegators;
     case "fee":
@@ -632,13 +675,25 @@ export function triageUrl<K extends string, S extends string>(facetKeys: readonl
 
 const PRIMARY_URL = triageUrl(FACET_KEYS, SORT_KEYS, DEFAULT_SORT);
 
-export function readState(params: URLSearchParams): TriageState {
-  return PRIMARY_URL.read(params);
+export interface PrimaryTriageState extends TriageState {
+  minSpace: number | null;
+}
+
+export function readState(params: URLSearchParams): PrimaryTriageState {
+  return {
+    ...PRIMARY_URL.read(params),
+    minSpace: parseMinSpace(params.get("minSpace") ?? ""),
+  };
 }
 
 /** the page's params with the triage state written in; other params are kept */
-export function writeState(params: URLSearchParams, s: TriageState): URLSearchParams {
-  return PRIMARY_URL.write(params, s);
+export function writeState(params: URLSearchParams, s: TriageState & { minSpace?: number | null }): URLSearchParams {
+  const next = PRIMARY_URL.write(params, s);
+  next.delete("minSpace");
+  if (s.minSpace !== null && s.minSpace !== undefined && Number.isFinite(s.minSpace) && s.minSpace > 0) {
+    next.set("minSpace", String(Math.round(s.minSpace)));
+  }
+  return next;
 }
 
 /* ------------------------------------------------------------------ */
@@ -676,6 +731,7 @@ export function toCsv(rows: StatusRow[], target: string): string {
     `status_vs_${target}`,
     "online",
     "total_stake_avax",
+    "available_space_avax",
     "delegators",
     "delegation_fee_pct",
     "uptime_pct",
@@ -691,6 +747,7 @@ export function toCsv(rows: StatusRow[], target: string): string {
       STATUS_WORD[r.status],
       r.online === null ? null : r.online ? "yes" : "no",
       Math.round(r.stake),
+      Math.round(r.freeSpace),
       r.delegators,
       r.fee,
       r.uptime === null ? null : Number(r.uptime.toFixed(2)),

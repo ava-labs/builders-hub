@@ -73,6 +73,51 @@ export function RosterSearch({ value, onChange, placeholder }: { value: string; 
   );
 }
 
+/** compact numeric filter for minimum available delegation space (e.g. "100000" or "100k") */
+export function MinSpaceInput({
+  value,
+  onChange,
+  invalid = false,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  invalid?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex w-full items-center gap-2 rounded-full border bg-white px-3.5 py-2 transition-colors sm:w-52 dark:bg-zinc-950",
+        invalid
+          ? "border-[#E6212F]"
+          : "border-zinc-200 focus-within:border-zinc-900 dark:border-zinc-800 dark:focus-within:border-zinc-100",
+      )}
+      title="Minimum available delegation space in AVAX (e.g. 100000 or 100k)"
+    >
+      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400 dark:text-zinc-500">Min</span>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="e.g. 100k"
+        aria-label="Minimum available space in AVAX"
+        inputMode="decimal"
+        spellCheck={false}
+        className="min-w-0 flex-1 bg-transparent font-mono text-[12px] text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-600"
+      />
+      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-400 dark:text-zinc-500">AVAX</span>
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label="Clear minimum available space"
+          className="shrink-0 text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** a toolbar action in the ledger voice */
 export function ToolButton({
   icon: Icon,
@@ -274,18 +319,23 @@ export function ActiveChips<K extends string = FacetKey, R = StatusRow>({
   selection,
   onClearFacet,
   onClearAll,
+  extra = [],
 }: {
   facets: Facet<K, R>[];
   selection: Selection<K>;
   onClearFacet: (key: K) => void;
   onClearAll: () => void;
+  extra?: { key: string; text: string; onClear: () => void }[];
 }) {
-  const chips = facets.flatMap((f) => {
-    const ids = selection[f.key];
-    if (!ids?.length) return [];
-    const labels = ids.map((id) => f.options.find((o) => o.id === id)?.label ?? id);
-    return [{ key: f.key, text: `${f.label}: ${labels.join(", ")}` }];
-  });
+  const chips = [
+    ...facets.flatMap((f) => {
+      const ids = selection[f.key];
+      if (!ids?.length) return [];
+      const labels = ids.map((id) => f.options.find((o) => o.id === id)?.label ?? id);
+      return [{ key: String(f.key), text: `${f.label}: ${labels.join(", ")}`, onClear: () => onClearFacet(f.key) }];
+    }),
+    ...extra,
+  ];
   if (chips.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -293,7 +343,7 @@ export function ActiveChips<K extends string = FacetKey, R = StatusRow>({
         <button
           key={c.key}
           type="button"
-          onClick={() => onClearFacet(c.key)}
+          onClick={c.onClear}
           className="group inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#0061E2]/[0.08] py-1.5 pl-3 pr-2 font-mono text-[11px] text-[#0061E2] transition-colors hover:bg-[#0061E2]/[0.14] dark:bg-[#5b9bff]/15 dark:text-[#8db8ff]"
         >
           <span className="truncate">{c.text}</span>
