@@ -1,0 +1,309 @@
+---
+title: Performance Tuning
+description: The cheapest EC2 instance and the full config for 100 to 7,000 TPS on an Avalanche L1.
+---
+
+**Setup:** AvalancheGo v1.15.5 with Subnet-EVM, 4 validators and 1 RPC node in one AWS availability zone, 40 GB gp3 disks. The load is native token transfers, all sent through the RPC node. Prices are on demand in us-west-2.
+
+<Callout type="warn">
+These are benchmark settings, not production settings. Before you go to production, adjust:
+
+- **Gas price:** set `minBaseFee` for the value of your token. `targetGas` here keeps the fee flat under any load, lower it if the fee should rise when the chain is busy. See [fee configuration](/docs/avalanche-l1s/evm-configuration/customize-avalanche-l1).
+- **Gas limit:** size it for your own transactions. A higher limit also lets the chain state grow faster.
+- **Disk:** every node writes about 0.25 GB per million transfers, that is 150 GB per day at 7,000 TPS. Below 3% free space AvalancheGo shuts down.
+- **Token allocation:** the genesis funds a single address.
+- **Peer limits:** from 1,000 TPS up, the node settings are very permissive. They let a flood of transactions through, which is what you want in a benchmark, but any peer can then load your CPU. Tone them down, or open port 9651 only to nodes you trust.
+</Callout>
+
+## 100 TPS
+
+**t4g.medium** (2 vCPU, 4 GB, $0.034 per hour) for every validator and RPC node.
+
+All stock: default block time and default node settings.
+
+<Accordions type="single">
+<Accordion title="genesis.json">
+
+```json title="genesis.json"
+{
+  "config": {
+    "chainId": 12345,
+    "feeConfig": {
+      "gasLimit": 12000000,
+      "targetBlockRate": 1,
+      "minBaseFee": 25000000000,
+      "targetGas": 18446744073709551615,
+      "baseFeeChangeDenominator": 9223372036854775807,
+      "minBlockGasCost": 0,
+      "maxBlockGasCost": 0,
+      "blockGasCostStep": 0
+    }
+  },
+  "alloc": {
+    "<your address without 0x>": {
+      "balance": "0x295BE96E64066972000000"
+    }
+  },
+  "nonce": "0x0",
+  "timestamp": "0x6a445880",
+  "extraData": "0x00",
+  "gasLimit": "0xb71b00",
+  "difficulty": "0x0",
+  "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "number": "0x0",
+  "gasUsed": "0x0",
+  "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+}
+```
+
+</Accordion>
+</Accordions>
+
+```json title="~/.avalanchego/configs/node.json"
+{
+  "partial-sync-primary-network": true,
+  "track-subnets": "<subnetID>"
+}
+```
+
+Held 110 TPS for 20 minutes. Confirmation: 1.3 s on average, 99% within 2.3 s, the slowest took 2.4 s.
+
+## 1,000 TPS
+
+**m8a.medium** (1 vCPU, 4 GB, $0.061 per hour) for every validator and RPC node.
+
+Set the block time to 120 ms in the genesis. In `node.json`, turn off two CPU limits that slow down messages between your own validators under load. In the chain config, log only warnings: by default the RPC node logs every transaction, which fills the disk.
+
+<Accordions type="single">
+<Accordion title="genesis.json">
+
+```json title="genesis.json"
+{
+  "config": {
+    "chainId": 12345,
+    "initialMinDelayMS": 120,
+    "feeConfig": {
+      "gasLimit": 15000000,
+      "targetBlockRate": 1,
+      "minBaseFee": 25000000000,
+      "targetGas": 18446744073709551615,
+      "baseFeeChangeDenominator": 9223372036854775807,
+      "minBlockGasCost": 0,
+      "maxBlockGasCost": 0,
+      "blockGasCostStep": 0
+    }
+  },
+  "alloc": {
+    "<your address without 0x>": {
+      "balance": "0x295BE96E64066972000000"
+    }
+  },
+  "nonce": "0x0",
+  "timestamp": "0x6a445880",
+  "extraData": "0x00",
+  "gasLimit": "0xe4e1c0",
+  "difficulty": "0x0",
+  "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "number": "0x0",
+  "gasUsed": "0x0",
+  "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+}
+```
+
+</Accordion>
+</Accordions>
+
+```json title="~/.avalanchego/configs/node.json"
+{
+  "partial-sync-primary-network": true,
+  "track-subnets": "<subnetID>",
+  "throttler-inbound-cpu-max-non-validator-usage": 100,
+  "throttler-inbound-cpu-max-non-validator-node-usage": 100
+}
+```
+
+```json title="~/.avalanchego/configs/chains/<blockchainID>/config.json"
+{
+  "log-level": "warn"
+}
+```
+
+Held 1,100 TPS for 20 minutes. Confirmation: 0.3 s on average, 99% within 0.5 s, the slowest took 1.8 s.
+
+## 3,000 TPS
+
+**c8a.large** (2 vCPU, 4 GB, $0.108 per hour) for every validator and RPC node.
+
+Everything from 1,000 TPS, plus a higher block gas limit. In `node.json`, also accept more traffic from each peer and handle it on more threads. In the chain config, pass transactions to the validators 10 times more often and make the mempool 4 times larger.
+
+<Accordions type="single">
+<Accordion title="genesis.json">
+
+```json title="genesis.json"
+{
+  "config": {
+    "chainId": 12345,
+    "initialMinDelayMS": 120,
+    "feeConfig": {
+      "gasLimit": 60000000,
+      "targetBlockRate": 1,
+      "minBaseFee": 25000000000,
+      "targetGas": 18446744073709551615,
+      "baseFeeChangeDenominator": 9223372036854775807,
+      "minBlockGasCost": 0,
+      "maxBlockGasCost": 0,
+      "blockGasCostStep": 0
+    }
+  },
+  "alloc": {
+    "<your address without 0x>": {
+      "balance": "0x295BE96E64066972000000"
+    }
+  },
+  "nonce": "0x0",
+  "timestamp": "0x6a445880",
+  "extraData": "0x00",
+  "gasLimit": "0x3938700",
+  "difficulty": "0x0",
+  "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "number": "0x0",
+  "gasUsed": "0x0",
+  "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+}
+```
+
+</Accordion>
+</Accordions>
+
+```json title="~/.avalanchego/configs/node.json"
+{
+  "partial-sync-primary-network": true,
+  "track-subnets": "<subnetID>",
+  "throttler-inbound-cpu-max-non-validator-usage": 100,
+  "throttler-inbound-cpu-max-non-validator-node-usage": 100,
+  "throttler-inbound-bandwidth-refill-rate": 8388608,
+  "consensus-app-concurrency": 8
+}
+```
+
+```json title="~/.avalanchego/configs/chains/<blockchainID>/config.json"
+{
+  "push-gossip-frequency": "10ms",
+  "tx-pool-global-slots": 20480,
+  "tx-pool-global-queue": 4096,
+  "log-level": "warn"
+}
+```
+
+Held 3,300 TPS for 20 minutes. Confirmation: 0.3 s on average, 99% within 0.6 s, the slowest took 1.4 s.
+
+## 7,000 TPS
+
+**c8a.xlarge** (4 vCPU, 8 GB, $0.216 per hour) for every validator and RPC node.
+
+Same config as 3,000 TPS, larger instance.
+
+<Accordions type="single">
+<Accordion title="genesis.json">
+
+```json title="genesis.json"
+{
+  "config": {
+    "chainId": 12345,
+    "initialMinDelayMS": 120,
+    "feeConfig": {
+      "gasLimit": 60000000,
+      "targetBlockRate": 1,
+      "minBaseFee": 25000000000,
+      "targetGas": 18446744073709551615,
+      "baseFeeChangeDenominator": 9223372036854775807,
+      "minBlockGasCost": 0,
+      "maxBlockGasCost": 0,
+      "blockGasCostStep": 0
+    }
+  },
+  "alloc": {
+    "<your address without 0x>": {
+      "balance": "0x295BE96E64066972000000"
+    }
+  },
+  "nonce": "0x0",
+  "timestamp": "0x6a445880",
+  "extraData": "0x00",
+  "gasLimit": "0x3938700",
+  "difficulty": "0x0",
+  "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "number": "0x0",
+  "gasUsed": "0x0",
+  "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+}
+```
+
+</Accordion>
+</Accordions>
+
+```json title="~/.avalanchego/configs/node.json"
+{
+  "partial-sync-primary-network": true,
+  "track-subnets": "<subnetID>",
+  "throttler-inbound-cpu-max-non-validator-usage": 100,
+  "throttler-inbound-cpu-max-non-validator-node-usage": 100,
+  "throttler-inbound-bandwidth-refill-rate": 8388608,
+  "consensus-app-concurrency": 8
+}
+```
+
+```json title="~/.avalanchego/configs/chains/<blockchainID>/config.json"
+{
+  "push-gossip-frequency": "10ms",
+  "tx-pool-global-slots": 20480,
+  "tx-pool-global-queue": 4096,
+  "log-level": "warn"
+}
+```
+
+Held 7,700 TPS for 20 minutes. Confirmation: 0.6 s on average, 99% within 1.3 s, the slowest took 2.2 s.
+
+## Above 7,000 TPS
+
+Higher throughput comes with [Continuous Execution](/docs/nodes/architecture/execution/continuous-execution) in the Igloo upgrade, planned for the coming months. Stay tuned.
+
+## What the settings do
+
+| Setting | Why |
+|---|---|
+| `throttler-inbound-cpu-max-non-validator-*` | AvalancheGo counts your L1 validators as non-validators and delays their messages under load. `100` is above any core count, so it turns this limit off. |
+| `push-gossip-frequency` | The RPC node sends at most 20 KiB of transactions per gossip message, by default every 100 ms. |
+| `throttler-inbound-bandwidth-refill-rate` | The default accepts 512 KiB/s from one peer. One RPC node sends more than that above about 5,800 TPS. |
+| `consensus-app-concurrency` | Handles gossip on 8 threads instead of 2. |
+| `tx-pool-global-slots`, `tx-pool-global-queue` | Room for short bursts, the defaults are 5,120 and 1,024. |
+| `log-level` | At the default `info`, the RPC node logs every submitted transaction, more than 1 KB each. |
+| `initialMinDelayMS` | 120 ms blocks instead of 2 s. On a live chain, validators can only lower the delay slowly with `min-delay-target`. |
+| `gasLimit`, `targetGas` | The block gas limit caps TPS: 12M gas every 2 s is 285 transfers per second. This `targetGas` keeps the base fee fixed under load. |
+
+## Load tool
+
+Use [bombard](https://github.com/ava-labs/bombard). It sends plain transfers from one funded account and shows mined TPS and latency live. Run it on a separate machine.
+
+```bash
+go run github.com/ava-labs/bombard@latest \
+  -rpc http://<rpc node>:9650/ext/bc/<blockchainID>/rpc \
+  -key issuer.key \
+  -gasprice 25000000000 \
+  -rps 1000 -duration 20m
+```
+
+`-gasprice` is in wei and must be at least the `minBaseFee` from the genesis. Above 3,000 TPS, add `"tx-pool-account-queue": 4096` to the chain config of all nodes, because bombard sends everything from one account.
+
+## If you use another load tool
+
+Extra reads from the load tool land on the same RPC node, and then you measure the tool instead of the chain.
+
+- Send blind: only `eth_sendRawTransaction`. No `eth_call` or `eth_estimateGas` before it, set the gas limit yourself.
+- Count nonces in the tool. No `eth_getTransactionCount` per transaction.
+- Do not check each transaction. No `eth_getTransactionReceipt` and no `eth_getTransactionByHash`. Read each new block once with `eth_getBlockByNumber` and `false`, it returns only the hashes, and match them in the tool.
+- Reuse HTTP connections. A new connection per transaction runs the sender out of ports.
