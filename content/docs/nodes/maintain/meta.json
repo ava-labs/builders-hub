@@ -3,6 +3,7 @@
   "pages": [
     "monitoring",
     "recommended-metrics",
+    "performance-tuning",
     "..."
   ]
 }
