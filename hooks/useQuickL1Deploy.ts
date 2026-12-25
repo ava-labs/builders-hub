@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClientDeployRequest, DeployResponse, DeploymentJob } from '@/lib/quick-l1/types';
+import { readJsonResponse } from '@/lib/api/read-json-response';
 
 /**
  * Client-side wrapper for the Basic L1 Setup deploy + status endpoints.
  *
  * Split into two hooks so the intake form and progress screen each only
  * pull in what they need:
- *   - `useStartDeployment`   — one-shot mutation for the form
- *   - `useDeploymentStatus`  — polling read for the progress screen
+ *   - `useStartDeployment`: one-shot mutation for the form
+ *   - `useDeploymentStatus`: polling read for the progress screen
  */
 
 export function useStartDeployment() {
@@ -25,11 +26,8 @@ export function useStartDeployment() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(request),
       });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || `Deploy failed (HTTP ${res.status})`);
-      }
-      const data: DeployResponse = await res.json();
+      // A non-2xx reply throws with the server's text; an HTML page throws with its HTTP status
+      const data = await readJsonResponse<DeployResponse>(res);
       return data.jobId;
     } catch (e) {
       setError((e as Error).message);
@@ -61,11 +59,7 @@ export function useDeploymentStatus(jobId: string | null) {
       try {
         setLoading(true);
         const res = await fetch(`/api/quick-l1/status/${encodeURIComponent(jobId)}`, { cache: 'no-store' });
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(body.error || `Status fetch failed (HTTP ${res.status})`);
-        }
-        const next: DeploymentJob = await res.json();
+        const next = await readJsonResponse<DeploymentJob>(res);
         if (cancelled) return;
         setJob(next);
         // Stop polling at a terminal state.
@@ -75,7 +69,7 @@ export function useDeploymentStatus(jobId: string | null) {
       } catch (e) {
         if (!cancelled) {
           setError((e as Error).message);
-          // Retry with backoff — transient network hiccups shouldn't kill the screen.
+          // Retry with backoff: transient network hiccups shouldn't kill the screen.
           timerRef.current = setTimeout(tick, 4000);
         }
       } finally {

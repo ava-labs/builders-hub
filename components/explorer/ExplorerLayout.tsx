@@ -16,6 +16,7 @@ import {
   matchChains,
   looksLikeIdentifier,
   useSearchEntity,
+  xchainFound,
   xchainSearchCached,
   type ChainHit,
 } from "@/components/explorer-v2/chain-search";
@@ -253,7 +254,7 @@ export function ExplorerLayout({
       // genesis asset — the x-api has no search endpoint, so probe it
       if (/^[1-9A-HJ-NP-Za-km-z]{40,}$/.test(query) && !/^(P-)?(avax|fuji|custom)1/i.test(query)) {
         const x = await xchainSearchCached(network, query);
-        if (x.type !== "none") {
+        if (xchainFound(x)) {
           router.push(`/explorer/${network}/x-chain/${x.type}/${x.id}`);
           return;
         }

@@ -21,6 +21,7 @@ import { formatRelativeFromNow } from '@/lib/console/my-l1/format';
 import type { L1ValidatorSetState } from '@/hooks/useL1ValidatorSet';
 import { getAddValidatorPath, type ValidatorManagerKind } from '@/lib/console/my-l1/validator-manager-routing';
 import { cn } from '@/lib/utils';
+import { readJsonResponse } from '@/lib/api/read-json-response';
 import { BTN_DANGER, BTN_SECONDARY, COUNT, EYEBROW, ROW_BTN, ROW_BTN_DANGER } from './chrome';
 
 type ManagedNode = NonNullable<CombinedL1['nodes']>[number];
@@ -117,7 +118,7 @@ export function NodeListCard({
         />
       </div>
       {nodes.length === 0 ? (
-        // Empty state for managed L1s with no provisioned nodes — surfaces
+        // Empty state for managed L1s with no provisioned nodes. It surfaces
         // the "your L1 is dark" reality directly instead of hiding the
         // entire Node fleet section. The Provision button is already in
         // the header for the click target.
@@ -200,11 +201,8 @@ function ProvisionNodeButton({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ subnetId, blockchainId }),
       });
-      if (!res.ok) {
-        const json = await res.json().catch(() => null);
-        const msg = json?.message ?? json?.error ?? `Failed to provision node (HTTP ${res.status})`;
-        throw new Error(msg);
-      }
+      // A non-2xx reply throws with the server's text; an HTML page throws with its HTTP status
+      await readJsonResponse(res);
       setSuccess(true);
       toast.success('Node provisioning…', undefined, { id: `provision:${subnetId}` });
       onSuccess();
@@ -228,7 +226,7 @@ function ProvisionNodeButton({
         disabled={disabled || isSubmitting}
         className={BTN_SECONDARY}
         title={disabledReason}
-        aria-label={disabledReason ? `Provision another node — ${disabledReason}` : 'Provision another node'}
+        aria-label={disabledReason ? `Provision another node: ${disabledReason}` : 'Provision another node'}
       >
         {isSubmitting ? 'Provisioning…' : success ? 'Provisioned' : 'Provision another node'}
       </button>
@@ -243,7 +241,7 @@ function ProvisionNodeButton({
 
 // Confirmation-gated DELETE for a single managed node. Frees up a slot
 // against the per-user 3-node cap. Wrapping in AlertDialog because losing
-// a node is destructive — once terminated, the L1 may go down if no other
+// a node is destructive: once terminated, the L1 may go down if no other
 // nodes are running.
 function DeleteNodeButton({
   nodeDbId,
@@ -265,10 +263,7 @@ function DeleteNodeButton({
         method: 'DELETE',
         credentials: 'include',
       });
-      if (!res.ok) {
-        const json = await res.json().catch(() => null);
-        throw new Error(json?.message ?? json?.error ?? `HTTP ${res.status}`);
-      }
+      await readJsonResponse(res);
       toast.success('Node removed', undefined, { id: `remove-node:${nodeDbId}` });
       onSuccess();
     } catch (err) {
@@ -303,7 +298,7 @@ function DeleteNodeButton({
           </code>
           <AlertDialogDescription className="text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400">
             This frees up a slot against your 3-node Builder Hub cap. The L1 will keep running as long as at least one
-            node is still active. Removed nodes can&apos;t be brought back — you&apos;d need to provision a fresh one.
+            node is still active. Removed nodes can&apos;t be brought back: you&apos;d need to provision a fresh one.
           </AlertDialogDescription>
           {error && <p className="font-mono text-[11px] text-red-600 dark:text-red-400">{error}</p>}
         </div>

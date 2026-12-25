@@ -25,7 +25,6 @@ vi.mock('@/app/api/managed-testnet-nodes/service', () => ({
   builderHubDeleteNode: vi.fn(),
   createDbNode: vi.fn(),
   getUserNodes,
-  ManagedTestnetNodeServiceRequestError: class extends Error {},
   selectNewestNode: vi.fn(),
 }));
 

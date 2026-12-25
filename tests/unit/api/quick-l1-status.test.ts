@@ -20,6 +20,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 describe('GET /api/quick-l1/status/:jobId', () => {
@@ -39,5 +40,33 @@ describe('GET /api/quick-l1/status/:jobId', () => {
     const body = await (await get('job_abc')).json();
     expect(body.error).toBe('no answer from the node service/ext/bc/abc/rpc after 60 s');
     expect(body.status).toBe('failed');
+  });
+
+  // Cloudflare in front of the site replaces a 502 or 504 with its own page, so the route answers 503 with JSON.
+  it('answers 503 JSON when the service does not answer', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchMock.mockImplementation(async () => {
+      throw new TypeError('fetch failed');
+    });
+    const res = await get('job_abc');
+    expect(res.status).toBe(503);
+    expect(await res.json()).toMatchObject({ code: 'quick_l1_unreachable' });
+  });
+
+  it('answers 503 JSON, not 502, when the service answers with an HTML 502', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchMock.mockImplementation(async () => new Response('<html>Bad Gateway</html>', { status: 502 }));
+    const res = await get('job_abc');
+    expect(res.status).toBe(503);
+    const body = await res.json();
+    expect(body).toMatchObject({ code: 'quick_l1_error' });
+    expect(body.error).toContain('HTTP 502');
+  });
+
+  it('passes a JSON error of the service through with its status', async () => {
+    fetchMock.mockImplementation(async () => Response.json({ error: 'Job not found' }, { status: 404 }));
+    const res = await get('job_abc');
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: 'Job not found' });
   });
 });
