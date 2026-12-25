@@ -19,7 +19,7 @@ import { useWalletStore } from '@/components/toolbox/stores/walletStore';
 //
 // `hidden` is the user's per-network "I don't want to see this in the
 // rail" set, also keyed by pill key. Used for managed L1s (server-backed,
-// 3-day TTL) which can't be removed from `l1ListStore` because the next
+// 7-day TTL) which can't be removed from `l1ListStore` because the next
 // `useMyL1s` poll would re-add them. Hiding is purely visual — the
 // underlying node fleet stays running. Decommissioning still happens via
 // the existing per-node Delete button in the L1 detail's Managed Nodes

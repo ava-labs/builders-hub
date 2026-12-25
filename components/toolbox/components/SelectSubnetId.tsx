@@ -1,3 +1,4 @@
+import { shortId } from '@/components/console/room/parts';
 import InputSubnetId from './InputSubnetId';
 import { Input, type Suggestion } from './Input';
 import { useCreateChainStore } from '../stores/createChainStore';
@@ -43,9 +44,9 @@ export default function SelectSubnetId({
 
     if (createChainStoreSubnetId) {
       result.push({
-        title: createChainStoreSubnetId,
+        title: 'Your last created L1',
         value: createChainStoreSubnetId,
-        description: 'The Subnet ID from the Create Subnet step.',
+        description: shortId(createChainStoreSubnetId),
       });
       seen.add(createChainStoreSubnetId);
     }
@@ -64,9 +65,9 @@ export default function SelectSubnetId({
       }
 
       result.push({
-        title: `${name} (${subnetId})`,
+        title: name,
         value: subnetId,
-        description: l1.description || 'A chain that was added to your L1 list.',
+        description: shortId(subnetId),
       });
 
       seen.add(subnetId);

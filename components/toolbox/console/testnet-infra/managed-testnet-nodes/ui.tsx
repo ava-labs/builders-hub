@@ -6,11 +6,11 @@ import { cn } from '@/lib/utils';
 import { LiveDot } from '@/components/explorer-v2/ui';
 import type { StatusData } from './types';
 
-export const EYEBROW = 'font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400';
-export const COUNT = 'font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400 dark:text-zinc-500';
+export const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
+export const COUNT = 'text-[13px] tabular-nums text-zinc-400 dark:text-zinc-500';
 
 const BTN =
-  'group/btn inline-flex h-9 shrink-0 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'group/btn inline-flex h-9 shrink-0 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 export const PRIMARY_BTN = cn(
   BTN,
   'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300',
@@ -52,12 +52,7 @@ export function StatusDot({ status }: { status: StatusData['iconType'] }) {
 
 export function StatusLabel({ status, label }: { status: StatusData['iconType']; label: string }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
-        STATUS_TEXT[status],
-      )}
-    >
+    <span className={cn('inline-flex items-center gap-2 text-[13px] font-medium', STATUS_TEXT[status])}>
       <StatusDot status={status} />
       {label}
     </span>

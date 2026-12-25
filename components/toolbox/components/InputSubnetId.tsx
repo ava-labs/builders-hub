@@ -1,6 +1,7 @@
 'use client';
 
 import { Input, type Suggestion } from './Input';
+import { shortId } from '@/components/console/room/parts';
 import { useL1ListStore } from '../stores/l1ListStore';
 import { useCreateChainStore } from '../stores/createChainStore';
 import { useWalletStore } from '../stores/walletStore';
@@ -8,6 +9,7 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import { MAINNET_NETWORK_ID } from '@avalanche-sdk/client/methods';
 import { getSubnetInfoForNetwork, GlacierHttpError } from '../coreViem/utils/glacier';
 import {
+  NO_L1_SELECTED,
   isSubnetMiss,
   subnetFieldErrorText,
   subnetIdFormatErrorText,
@@ -161,9 +163,9 @@ export default function InputSubnetId({
     // Add subnet from create chain store first
     if (createChainStoreSubnetId && !(hidePrimaryNetwork && createChainStoreSubnetId === PRIMARY_NETWORK_SUBNET_ID)) {
       result.push({
-        title: createChainStoreSubnetId,
+        title: 'Your last created L1',
         value: createChainStoreSubnetId,
-        description: 'The Subnet ID from the Create Subnet step.',
+        description: shortId(createChainStoreSubnetId),
       });
       seen.add(createChainStoreSubnetId);
     }
@@ -179,9 +181,9 @@ export default function InputSubnetId({
       }
 
       result.push({
-        title: `${name} (${subnetId})`,
+        title: name,
         value: subnetId,
-        description: l1.description || 'An L1 from your L1 list.',
+        description: shortId(subnetId),
       });
 
       seen.add(subnetId);
@@ -191,8 +193,9 @@ export default function InputSubnetId({
   }, [createChainStoreSubnetId, l1List, hidePrimaryNetwork]);
 
   // The field's own error names the fix (the form, a miss, or the other network), so it wins over the caller's error.
+  // 'Select an L1.' is what the empty field and the list below it already say.
   // For a Data API failure or a read-only value, the field has no error, and the caller's text shows.
-  const combinedError = validationError || error;
+  const combinedError = validationError || (error === NO_L1_SELECTED ? null : error);
 
   return (
     <Input

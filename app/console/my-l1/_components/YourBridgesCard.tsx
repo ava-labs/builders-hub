@@ -116,7 +116,7 @@ function BridgeRow({
               ? `${tokenLabel} → ${partner?.name ?? 'destination'}`
               : `${tokenLabel} ← ${partner?.name ?? 'home'}`}
           </span>
-          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-zinc-500 dark:text-zinc-400">
+          <span className="flex items-center gap-1.5 text-[13px] text-zinc-500 dark:text-zinc-400">
             <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', statusInfo.dotTone)} />
             {statusInfo.label}
             {role === 'home' && bridge.remotes.length > 1 && (
@@ -125,7 +125,7 @@ function BridgeRow({
           </span>
         </div>
       </div>
-      <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500 transition-colors group-hover/row:text-zinc-900 dark:text-zinc-400 dark:group-hover/row:text-zinc-100">
+      <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-zinc-500 transition-colors group-hover/row:text-zinc-900 dark:text-zinc-400 dark:group-hover/row:text-zinc-100">
         Resume
         <ArrowRight
           className="h-3 w-3 -translate-x-1 text-[#E6212F] opacity-0 transition-all group-hover/row:translate-x-0 group-hover/row:opacity-100"

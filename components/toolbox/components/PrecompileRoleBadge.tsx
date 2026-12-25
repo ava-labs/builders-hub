@@ -128,7 +128,7 @@ export function PrecompileRoleBadge({
     return (
       <div
         className={cn(
-          'inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]',
+          'inline-flex items-center gap-1.5 border px-2 py-0.5 text-[13px] font-medium',
           'border-zinc-200 bg-zinc-50/60 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400',
           className,
         )}
@@ -143,7 +143,7 @@ export function PrecompileRoleBadge({
     return (
       <div
         className={cn(
-          'inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]',
+          'inline-flex items-center gap-1.5 border px-2 py-0.5 text-[13px] font-medium',
           'border-amber-200 bg-amber-50/60 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-300',
           className,
         )}
@@ -161,7 +161,7 @@ export function PrecompileRoleBadge({
     return (
       <div
         className={cn(
-          'inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]',
+          'inline-flex items-center gap-1.5 border px-2 py-0.5 text-[13px] font-medium',
           'border-zinc-200 bg-zinc-50/60 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400',
           className,
         )}
@@ -179,7 +179,7 @@ export function PrecompileRoleBadge({
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]',
+        'inline-flex items-center gap-1.5 border px-2 py-0.5 text-[13px] font-medium',
         style.wrapper,
         className,
       )}

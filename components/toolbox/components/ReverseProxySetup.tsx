@@ -17,7 +17,7 @@ interface ReverseProxySetupProps {
   onHealthCheckResult?: (result: { success: boolean }) => void;
 }
 
-const generateReverseProxyCommand = (domain: string) => {
+export const generateReverseProxyCommand = (domain: string) => {
   domain = nipify(domain);
 
   const caddyfile = `${domain} {

@@ -323,7 +323,7 @@ const CompleteValidatorRemoval: React.FC<CompleteValidatorRemovalProps> = ({
                 type="button"
                 onClick={handleAggregate}
                 disabled={isAggregating || isSubmitting}
-                className="inline-flex w-fit items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-900 underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-100"
+                className="inline-flex w-fit items-center gap-1.5 text-[13px] font-medium text-zinc-900 underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-100"
               >
                 <RotateCcw className="h-3 w-3" />
                 Re-aggregate signatures
@@ -392,9 +392,7 @@ const CompleteValidatorRemoval: React.FC<CompleteValidatorRemovalProps> = ({
       </Steps>
 
       <div className="flex flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-        <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          When removal completes
-        </p>
+        <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">When removal completes</p>
         <ul className="flex flex-col gap-1.5 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
           {[
             'The validator stake is returned.',

@@ -95,10 +95,7 @@ export function TokenInput({
   return (
     <div className="mb-6 space-y-2">
       <div className="flex items-center justify-between gap-1">
-        <label
-          htmlFor={id}
-          className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-        >
+        <label htmlFor={id} className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
           {label}
         </label>
         {selected && (
@@ -138,17 +135,13 @@ export function TokenInput({
         </div>
         {unit && (
           <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-            <span className="pointer-events-none font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
-              {unit}
-            </span>
+            <span className="pointer-events-none text-[13px] text-zinc-400">{unit}</span>
           </div>
         )}
 
         {suggestions && suggestions.length > 0 && showSuggestions && (
           <div className="border border-t-0 border-zinc-200 bg-zinc-50/60 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
-            <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400">
-              Suggestions
-            </div>
+            <div className="mb-2 text-[13px] font-medium text-zinc-400">Suggestions</div>
             <div className="max-h-60 divide-y divide-zinc-200 overflow-auto border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950">
               {suggestions.map((suggestion, index) => (
                 <div
@@ -164,7 +157,7 @@ export function TokenInput({
                       <div className="text-[13px] font-medium text-zinc-900 underline-offset-4 group-hover/sug:underline dark:text-zinc-100">
                         {suggestion.token?.name}
                       </div>
-                      <div className="border border-zinc-200 px-1.5 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-zinc-700 dark:border-zinc-700 dark:text-zinc-300">
+                      <div className="border border-zinc-200 px-1.5 py-0.5 text-[13px] font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-300">
                         {suggestion.token?.symbol}
                       </div>
                     </div>

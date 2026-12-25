@@ -130,23 +130,21 @@ function DeployERC20StakingManager({ onSuccess }: BaseConsoleToolProps) {
 
   return (
     <ContractDeployViewer contracts={CONTRACT_SOURCES}>
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         {/* Scrollable content area */}
-        <div className="p-5 space-y-4">
+        <div className="px-5 py-4">
           {/* Step 1: Deploy Library */}
           <div
-            className={`p-4 rounded-xl border transition-colors ${
-              step1Complete
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
-                : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
+              step1Complete ? 'border-zinc-200 dark:border-zinc-800' : 'border-zinc-200 dark:border-zinc-800'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${
                   step1Complete
-                    ? 'bg-green-500 text-white'
-                    : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                    : 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
                 }`}
               >
                 {step1Complete ? <Check className="w-4 h-4" /> : '1'}
@@ -163,7 +161,7 @@ function DeployERC20StakingManager({ onSuccess }: BaseConsoleToolProps) {
                 {step1Complete ? (
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center gap-2">
-                      <code className="px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-mono text-xs">
+                      <code className="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-mono text-xs">
                         {validatorMessagesLibAddress.slice(0, 10)}...{validatorMessagesLibAddress.slice(-6)}
                       </code>
                       <button
@@ -172,7 +170,7 @@ function DeployERC20StakingManager({ onSuccess }: BaseConsoleToolProps) {
                           setValidatorMessagesLibAddress('');
                           setErc20StakingManagerAddress('');
                         }}
-                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
+                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
                       >
                         Redeploy
                       </button>
@@ -206,22 +204,22 @@ function DeployERC20StakingManager({ onSuccess }: BaseConsoleToolProps) {
 
           {/* Step 2: Deploy Staking Manager */}
           <div
-            className={`p-4 rounded-xl border transition-colors ${
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
               step2Complete
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
+                ? 'border-zinc-200 dark:border-zinc-800'
                 : step1Complete
-                  ? 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
-                  : 'bg-zinc-50/50 dark:bg-zinc-800/20 border-zinc-200/50 dark:border-zinc-800 opacity-50'
+                  ? 'border-zinc-200 dark:border-zinc-800'
+                  : 'border-zinc-200 dark:border-zinc-800 opacity-60'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${
                   step2Complete
-                    ? 'bg-green-500 text-white'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
                     : step1Complete
-                      ? 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
-                      : 'bg-zinc-200/50 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600'
+                      ? 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
+                      : 'border border-zinc-200 text-zinc-400 dark:border-zinc-800 dark:text-zinc-500'
                 }`}
               >
                 {step2Complete ? <Check className="w-4 h-4" /> : '2'}
@@ -246,7 +244,7 @@ function DeployERC20StakingManager({ onSuccess }: BaseConsoleToolProps) {
                 {step2Complete ? (
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center gap-2">
-                      <code className="px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-mono text-xs">
+                      <code className="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-mono text-xs">
                         {erc20StakingManagerAddress.slice(0, 10)}...{erc20StakingManagerAddress.slice(-6)}
                       </code>
                       <button
@@ -254,7 +252,7 @@ function DeployERC20StakingManager({ onSuccess }: BaseConsoleToolProps) {
                         onClick={() => {
                           setErc20StakingManagerAddress('');
                         }}
-                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
+                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
                       >
                         Redeploy
                       </button>
@@ -293,14 +291,14 @@ function DeployERC20StakingManager({ onSuccess }: BaseConsoleToolProps) {
             <div className="flex items-center gap-2">
               <Link
                 href="/docs/avalanche-l1s/validator-manager/contract"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 Docs
               </Link>
               <Link
                 href="/academy/avalanche-l1/permissionless-l1s"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
               >
                 <GraduationCap className="w-3.5 h-3.5" />
                 Academy

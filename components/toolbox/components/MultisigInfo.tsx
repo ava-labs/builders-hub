@@ -12,7 +12,7 @@ interface MultisigInfoProps {
   walletAddress: string;
 }
 
-const EYEBROW = 'font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400';
+const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
 
 export const MultisigInfo: React.FC<MultisigInfoProps> = ({ safeInfo, walletAddress }) => {
   const copyToClipboard = (text: string) => {
@@ -124,7 +124,7 @@ export const MultisigInfo: React.FC<MultisigInfoProps> = ({ safeInfo, walletAddr
                   </div>
                   <div className="flex items-center gap-2">
                     {isCurrentUser && (
-                      <span className="inline-flex items-center border border-emerald-200 bg-emerald-50/60 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-300">
+                      <span className="inline-flex items-center border border-emerald-200 bg-emerald-50/60 px-2 py-0.5 text-[13px] font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-300">
                         <CheckCircle className="mr-1 h-3 w-3" />
                         You
                       </span>

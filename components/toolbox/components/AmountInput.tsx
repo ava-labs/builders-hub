@@ -39,10 +39,7 @@ export function AmountInput({
   return (
     <div className="mb-6 space-y-2">
       <div className="flex items-center justify-between gap-1">
-        <label
-          htmlFor={id}
-          className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-        >
+        <label htmlFor={id} className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
           {label}
         </label>
         <div className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">Max: {props.max}</div>
@@ -62,9 +59,7 @@ export function AmountInput({
         </div>
         {unit && (
           <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-            <span className="pointer-events-none font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-400">
-              {unit}
-            </span>
+            <span className="pointer-events-none text-[13px] text-zinc-400">{unit}</span>
           </div>
         )}
       </div>

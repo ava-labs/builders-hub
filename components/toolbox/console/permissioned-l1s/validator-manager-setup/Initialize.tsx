@@ -201,24 +201,24 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Left: Initialize Controls */}
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
-        <div className="p-4 space-y-3">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div className="px-5 py-4">
           {error && <Alert variant="error">{error}</Alert>}
           {vmcData.chainMismatch && <VmcChainSwitchBanner mismatch={vmcData.chainMismatch} />}
           {/* Step 1: Select Manager */}
           <div
-            className={`p-3 rounded-xl border transition-colors ${
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
               managerAddress && isInitialized !== null
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
-                : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
+                ? 'border-zinc-200 dark:border-zinc-800'
+                : 'border-zinc-200 dark:border-zinc-800'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
                   managerAddress && isInitialized !== null
-                    ? 'bg-green-500 text-white'
-                    : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                    : 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
                 }`}
               >
                 {managerAddress && isInitialized !== null ? <Check className="w-3 h-3" /> : '1'}
@@ -236,13 +236,13 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
                     aria-labelledby={`${fieldId}-manager`}
                     value={managerAddress}
                     onChange={(e) => setManagerAddress(e.target.value)}
-                    className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+                    className="flex-1 px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono"
                     placeholder="0x..."
                   />
                   <button
                     onClick={checkIfInitialized}
                     disabled={isChecking || !managerAddress}
-                    className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50"
+                    className="p-1.5 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50"
                     title="Check status"
                     aria-label="Check status"
                   >
@@ -252,7 +252,7 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
                 {vmcData.validatorManagerAddress &&
                   managerAddress &&
                   vmcData.validatorManagerAddress.toLowerCase() !== managerAddress.toLowerCase() && (
-                    <div className="mt-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                    <div className="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
                       <p className="text-xs text-amber-700 dark:text-amber-400">
                         The conversion of this L1 records the Validator Manager at{' '}
                         <span className="font-mono break-all">{vmcData.validatorManagerAddress}</span>. Initializing{' '}
@@ -264,7 +264,7 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
                   )}
                 {isInitialized !== null && (
                   <div
-                    className={`mt-2 text-xs flex items-center gap-1 ${isInitialized && !initializedHere ? 'text-amber-600' : 'text-green-600'}`}
+                    className={`mt-2 text-xs flex items-center gap-1 ${isInitialized && !initializedHere ? 'text-amber-600' : 'text-emerald-600'}`}
                   >
                     {initializedHere ? (
                       <>
@@ -289,9 +289,9 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
           </div>
 
           {/* Step 2: Select L1 */}
-          <div className="p-3 rounded-xl border transition-colors bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700">
+          <div className="border-t border-zinc-200 py-5 dark:border-zinc-800">
             <div className="flex items-start gap-3">
-              <div className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300">
+              <div className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100">
                 2
               </div>
               <div className="flex-1 min-w-0">
@@ -310,9 +310,9 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
           </div>
 
           {/* Step 3: Configuration */}
-          <div className="p-3 rounded-xl border bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700">
+          <div className="border-t border-zinc-200 py-5 dark:border-zinc-800">
             <div className="flex items-start gap-3">
-              <div className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300">
+              <div className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100">
                 3
               </div>
               <div className="flex-1 min-w-0 space-y-2">
@@ -330,7 +330,7 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
                     type="text"
                     value={adminAddress}
                     onChange={(e) => setAdminAddress(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+                    className="w-full px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono"
                     placeholder="0x..."
                   />
                 </div>
@@ -348,7 +348,7 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
                       type="number"
                       value={churnPeriodSeconds}
                       onChange={(e) => setChurnPeriodSeconds(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+                      className="w-full px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100"
                     />
                   </div>
                   <div>
@@ -363,7 +363,7 @@ function Initialize({ onSuccess }: BaseConsoleToolProps) {
                       type="number"
                       value={maximumChurnPercentage}
                       onChange={(e) => setMaximumChurnPercentage(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+                      className="w-full px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100"
                     />
                   </div>
                 </div>

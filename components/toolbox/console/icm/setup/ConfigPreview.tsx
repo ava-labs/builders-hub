@@ -15,7 +15,7 @@ const KEY_LINE = /^(\s*)("(?:[^"\\]|\\.)*")(\s*:\s*)(.*)$/;
 function valueClass(value: string) {
   if (value.startsWith('"0x')) return 'text-[#0061E2] dark:text-[#5f9dff]';
   if (value.startsWith('"')) return 'text-zinc-600 dark:text-zinc-300';
-  if (/^(true|false|null|-?\d)/.test(value)) return 'text-violet-700 dark:text-violet-300';
+  if (/^(true|false|null|-?\d)/.test(value)) return 'text-zinc-900 dark:text-zinc-100';
   return 'text-zinc-400 dark:text-zinc-500';
 }
 
@@ -64,19 +64,15 @@ export function ConfigPreview({ configJson, highlightedLines }: ConfigPreviewPro
     <div className="flex h-[600px] flex-col border border-zinc-200 bg-zinc-50 xl:sticky xl:top-4 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex min-h-9 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 px-4 py-2 dark:border-zinc-800">
         <p className="flex min-w-0 items-baseline gap-3">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
-            config.json
-          </span>
-          <span className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
-            Relayer
-          </span>
+          <span className="text-[13px] font-medium text-zinc-900 dark:text-zinc-100">config.json</span>
+          <span className="truncate text-[13px] text-zinc-400 dark:text-zinc-500">Relayer</span>
         </p>
         <button
           type="button"
           onClick={handleCopy}
           disabled={!configJson}
           aria-label={copied ? 'Copied' : 'Copy configuration'}
-          className="-m-1 inline-flex items-center gap-1.5 p-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 transition-colors hover:text-zinc-900 disabled:opacity-40 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="-m-1 inline-flex items-center gap-1.5 p-1 text-[13px] text-zinc-500 transition-colors hover:text-zinc-900 disabled:opacity-40 dark:text-zinc-400 dark:hover:text-zinc-100"
         >
           {copied ? (
             <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />

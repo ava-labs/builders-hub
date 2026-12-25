@@ -48,7 +48,7 @@ export function RPCURLInput({
           <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-600 dark:text-red-400" />
             <div className="space-y-2 w-full">
-              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]">Warning</p>
+              <p className="text-[13px] font-medium">Warning</p>
               <p className="text-[13px]">
                 HTTP URLs are not secure and may not work due to browser security policies. Please use HTTPS or consider
                 the following options:
@@ -68,7 +68,7 @@ export function RPCURLInput({
                       href="https://github.com/ava-labs/builders-hub/blob/master/toolbox/README.md"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group/link ml-1 inline-flex items-center font-medium underline-offset-4 hover:underline"
+                      className="group/link ml-1 inline-flex items-center font-medium underline-offset-4 underline underline-offset-4"
                     >
                       View on GitHub
                       <ExternalLink className="ml-0.5 h-3 w-3 transition-colors group-hover/link:text-[#E6212F]" />

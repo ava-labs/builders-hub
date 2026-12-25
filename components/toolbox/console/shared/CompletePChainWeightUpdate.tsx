@@ -362,18 +362,16 @@ const CompletePChainWeightUpdate: React.FC<CompletePChainWeightUpdateProps> = ({
 
       {/* Step 1: Enter P-Chain Transaction */}
       <div
-        className={`p-3 rounded-xl border transition-colors ${
-          step1Complete
-            ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
-            : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
+        className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
+          step1Complete ? 'border-zinc-200 dark:border-zinc-800' : 'border-zinc-200 dark:border-zinc-800'
         }`}
       >
         <div className="flex items-start gap-3">
           <div
             className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
               step1Complete
-                ? 'bg-green-500 text-white'
-                : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+                ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                : 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
             }`}
           >
             {step1Complete ? <Check className="w-3 h-3" /> : '1'}
@@ -406,21 +404,21 @@ const CompletePChainWeightUpdate: React.FC<CompletePChainWeightUpdateProps> = ({
             </div>
             {step1Complete && extractedData && (
               <div className="mt-2 space-y-1">
-                <div className="flex items-center gap-1.5 text-xs text-green-700 dark:text-green-400 font-mono">
-                  <span className="text-green-600 font-sans font-medium">Validation ID:</span>
-                  <code className="bg-green-100 dark:bg-green-900/30 px-1.5 py-0.5 rounded text-[10px]">
+                <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-mono">
+                  <span className="text-emerald-600 font-sans font-medium">Validation ID:</span>
+                  <code className="bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 text-[10px]">
                     {extractedData.validationID}
                   </code>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-green-600 dark:text-green-400 font-medium">New Weight:</span>
-                  <code className="bg-green-100 dark:bg-green-900/30 px-1.5 py-0.5 rounded text-[10px] font-mono">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">New Weight:</span>
+                  <code className="bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 text-[10px] font-mono">
                     {extractedData.weight.toString()}
                   </code>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-green-600 dark:text-green-400 font-medium">Nonce:</span>
-                  <code className="bg-green-100 dark:bg-green-900/30 px-1.5 py-0.5 rounded text-[10px] font-mono">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">Nonce:</span>
+                  <code className="bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 text-[10px] font-mono">
                     {extractedData.nonce.toString()}
                   </code>
                 </div>
@@ -432,22 +430,22 @@ const CompletePChainWeightUpdate: React.FC<CompletePChainWeightUpdateProps> = ({
 
       {/* Step 2: Aggregate & Complete */}
       <div
-        className={`p-3 rounded-xl border transition-colors ${
+        className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
           step2Complete
-            ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
+            ? 'border-zinc-200 dark:border-zinc-800'
             : step1Complete
-              ? 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
-              : 'bg-zinc-50/50 dark:bg-zinc-800/20 border-zinc-200/50 dark:border-zinc-800 opacity-50'
+              ? 'border-zinc-200 dark:border-zinc-800'
+              : 'border-zinc-200 dark:border-zinc-800 opacity-60'
         }`}
       >
         <div className="flex items-start gap-3">
           <div
             className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
               step2Complete
-                ? 'bg-green-500 text-white'
+                ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
                 : step1Complete
-                  ? 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
-                  : 'bg-zinc-200/50 dark:bg-zinc-800 text-zinc-400'
+                  ? 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
+                  : 'border border-zinc-200 text-zinc-400 dark:border-zinc-800 dark:text-zinc-500'
             }`}
           >
             {step2Complete ? <Check className="w-3 h-3" /> : '2'}
@@ -466,7 +464,7 @@ const CompletePChainWeightUpdate: React.FC<CompletePChainWeightUpdateProps> = ({
             </p>
 
             {pChainSignature && !step2Complete && (
-              <div className="mt-2 flex items-center gap-1.5 text-green-600 dark:text-green-400">
+              <div className="mt-2 flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <Check className="w-3.5 h-3.5" />
                 <span className="text-xs font-medium">Signatures aggregated</span>
               </div>
@@ -517,8 +515,8 @@ const CompletePChainWeightUpdate: React.FC<CompletePChainWeightUpdateProps> = ({
       </div>
 
       {txHash && updateComplete && (
-        <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-md">
-          <p className="text-sm text-green-800 dark:text-green-200">
+        <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20">
+          <p className="text-sm text-emerald-800 dark:text-emerald-200">
             <strong>Success!</strong>{' '}
             {isDelegation
               ? "Your delegation is now active. You will earn rewards based on the validator's performance."

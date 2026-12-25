@@ -35,22 +35,22 @@ const metadata: ConsoleToolMetadata = {
   description: (
     <>
       A{' '}
-      <Link href="/docs/avalanche-l1s" className="text-primary hover:underline">
+      <Link href="/docs/avalanche-l1s" className="text-primary underline underline-offset-4">
         chain
       </Link>{' '}
       is your L1 configuration running on a{' '}
-      <Link href="/docs/avalanche-l1s" className="text-primary hover:underline">
+      <Link href="/docs/avalanche-l1s" className="text-primary underline underline-offset-4">
         Subnet
       </Link>
       . A Subnet can have one or more chains, each with its own name,{' '}
       <Link
         href="/docs/avalanche-l1s/evm-configuration/customize-avalanche-l1"
-        className="text-primary hover:underline"
+        className="text-primary underline underline-offset-4"
       >
         virtual machine
       </Link>
       , and{' '}
-      <Link href="/academy/avalanche-l1/avalanche-fundamentals" className="text-primary hover:underline">
+      <Link href="/academy/avalanche-l1/avalanche-fundamentals" className="text-primary underline underline-offset-4">
         genesis parameters
       </Link>
       .
@@ -173,7 +173,7 @@ function CreateChain({ onSuccess: _onSuccess, embedded = false, preinstallDefaul
   if (!hasSubnet) {
     return (
       <div className="flex flex-col items-start gap-2 border border-zinc-200 bg-white/80 px-5 py-6 dark:border-zinc-800 dark:bg-zinc-950/80">
-        <p className="flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400">
+        <p className="flex items-center gap-2 text-[13px] font-medium text-amber-700 dark:text-amber-400">
           <AlertTriangle className="h-3.5 w-3.5" />
           No Subnet ID
         </p>
@@ -213,9 +213,7 @@ function CreateChain({ onSuccess: _onSuccess, embedded = false, preinstallDefaul
           </div>
           {!canProceedToStep2 ? (
             <div className="flex flex-col gap-1.5 border border-zinc-200 px-5 py-5 dark:border-zinc-800">
-              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-                Configure Chain First
-              </p>
+              <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Configure Chain First</p>
               <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
                 Please configure your chain name in Step 1 before proceeding.
               </p>
@@ -235,12 +233,12 @@ function CreateChain({ onSuccess: _onSuccess, embedded = false, preinstallDefaul
             // For custom VMs, provide a simple JSON input
             <div className="space-y-4">
               <Alert variant="warning">
-                <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]">Custom Virtual Machine</p>
+                <p className="text-[13px] font-medium">Custom Virtual Machine</p>
                 <p className="mt-1">You're using a custom VM. Please provide your own genesis JSON configuration.</p>
               </Alert>
 
               <div>
-                <label className="mb-2 block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+                <label className="mb-2 block text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
                   Genesis JSON
                 </label>
                 <textarea
@@ -279,7 +277,7 @@ function CreateChain({ onSuccess: _onSuccess, embedded = false, preinstallDefaul
               Issues a{' '}
               <Link
                 href="/docs/rpcs/p-chain/txn-format#unsigned-create-chain-tx"
-                className="text-primary hover:underline"
+                className="text-primary underline underline-offset-4"
               >
                 CreateChainTx
               </Link>{' '}
@@ -288,9 +286,7 @@ function CreateChain({ onSuccess: _onSuccess, embedded = false, preinstallDefaul
           </div>
           {!canProceedToStep3 ? (
             <div className="flex flex-col gap-1.5 border border-zinc-200 px-5 py-5 dark:border-zinc-800">
-              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-                Configure Genesis First
-              </p>
+              <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Configure Genesis First</p>
               <p className="text-[13px] text-zinc-500 dark:text-zinc-400">
                 Please complete the genesis configuration in Step 2 before creating your chain.
               </p>

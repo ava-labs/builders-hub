@@ -154,7 +154,7 @@ export function L1BridgeActivityCard({ l1 }: { l1: CombinedL1 }) {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-900 dark:text-zinc-100">
+    <h3 className="text-[13px] font-medium text-zinc-900 dark:text-zinc-100">
       {children}
     </h3>
   );
@@ -188,7 +188,7 @@ function StatCell({
         wide && 'col-span-2',
       )}
     >
-      <span className="flex items-center gap-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400 [&_svg]:h-3 [&_svg]:w-3">
+      <span className="flex items-center gap-1.5 text-[13px] font-medium text-zinc-500 dark:text-zinc-400 [&_svg]:h-3 [&_svg]:w-3">
         <span className="flex shrink-0 items-center text-zinc-400">{icon}</span>
         <span className="truncate">{label}</span>
       </span>

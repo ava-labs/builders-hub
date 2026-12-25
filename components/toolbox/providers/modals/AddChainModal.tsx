@@ -407,7 +407,7 @@ function AddChainModalInner() {
           {/* Mode toggle — hidden when caller pre-filled the rpcUrl (e.g.,
               "Add L1 to wallet" from the deployment recap). */}
           {allowLookup && (
-            <div className="mt-5 mb-4 inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/50">
+            <div className="mt-5 mb-4 inline-flex items-center p-0.5 bg-zinc-100 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/50">
               <ModeButton active={inputMode === 'rpc'} onClick={() => setInputMode('rpc')}>
                 <Globe className="h-3 w-3" />
                 <span>RPC URL</span>
@@ -473,7 +473,7 @@ function AddChainModalInner() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.18 }}
-                  className="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/50 px-4 py-3"
+                  className="flex items-center gap-3 border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/50 px-4 py-3"
                 >
                   <div className="h-4 w-4 rounded-full border-2 border-zinc-300 dark:border-zinc-700 border-t-primary animate-spin" />
                   <span className="text-sm text-zinc-600 dark:text-zinc-300">Detecting chain…</span>
@@ -550,7 +550,7 @@ function AddChainModalInner() {
                         }}
                         rows={6}
                         placeholder='{"config": { "chainId": 9999, ...}}'
-                        className="w-full rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-mono"
+                        className="w-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-mono"
                       />
                       {genesisError && <p className="text-xs text-red-600 dark:text-red-400">{genesisError}</p>}
                     </div>
@@ -560,13 +560,13 @@ function AddChainModalInner() {
             </AnimatePresence>
 
             {rootError && (
-              <div className="rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-600 dark:text-red-400">
+              <div className="border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-600 dark:text-red-400">
                 {rootError}
               </div>
             )}
 
             {isRepair && !rootError && (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+              <div className="border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
                 Already in your wallet as &quot;{existingForCurrent?.name}&quot; with a different RPC URL. Submitting
                 updates the console&apos;s stored URL and switches to the chain; the wallet&apos;s own copy must be
                 updated in its network settings.
@@ -610,7 +610,7 @@ function ModeButton({
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium rounded-md transition-colors',
+        'inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium transition-colors',
         active
           ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-sm'
           : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100',
@@ -637,10 +637,10 @@ function DetectedChainCard({
   logoUrl: string;
 }) {
   return (
-    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+    <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
       {/* Header strip: logo + name + testnet badge + detected checkmark */}
       <div className="flex items-center gap-3 px-4 py-3">
-        <div className="h-10 w-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+        <div className="h-10 w-10 bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
           {logoUrl ? (
             <img src={logoUrl} alt="" className="h-full w-full object-cover" />
           ) : (
@@ -655,7 +655,7 @@ function DetectedChainCard({
               {chainName || 'Unknown chain'}
             </span>
             {isTestnet && (
-              <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-500 border border-amber-500/20">
+              <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-amber-500/10 text-amber-600 dark:text-amber-500 border border-amber-500/20">
                 Testnet
               </span>
             )}
@@ -664,7 +664,7 @@ function DetectedChainCard({
             EVM Chain ID · <span className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">{evmChainId}</span>
           </div>
         </div>
-        <div className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-green-500/10 text-green-600 dark:text-green-400">
+        <div className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
           <Check className="h-3.5 w-3.5" />
         </div>
       </div>
@@ -703,9 +703,9 @@ function DetectedDetailRow({ label, value }: { label: string; value: string }) {
         onClick={copy}
         aria-label={`Copy ${label}`}
         title="Copy"
-        className="shrink-0 inline-flex items-center rounded p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 opacity-60 group-hover:opacity-100 focus-visible:opacity-100 transition-colors"
+        className="shrink-0 inline-flex items-center p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 opacity-60 group-hover:opacity-100 focus-visible:opacity-100 transition-colors"
       >
-        {copied ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+        {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
       </button>
     </div>
   );

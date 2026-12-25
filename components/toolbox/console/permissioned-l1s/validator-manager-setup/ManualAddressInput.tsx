@@ -47,7 +47,7 @@ export function ManualAddressInput({ value, onChange, label, inputLabel }: Manua
             onChange={(e) => handleChange(e.target.value)}
             placeholder="0x..."
             aria-label={inputLabel ?? label}
-            className="mt-2 w-full px-3 py-2 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-500/20"
+            className="mt-2 w-full px-3 py-2 text-xs font-mono border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/50 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-500/20"
           />
           {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
         </>

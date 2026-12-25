@@ -132,7 +132,7 @@ export const DockerInstallation = ({ title, description, includeCompose = true }
               aria-selected={os === system}
               onClick={() => setOs(system)}
               className={cn(
-                'shrink-0 border-b-2 px-4 py-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] transition-colors',
+                'shrink-0 border-b-2 px-4 py-2.5 text-[13px] font-medium transition-colors',
                 os === system
                   ? 'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-50'
                   : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',

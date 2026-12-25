@@ -55,9 +55,7 @@ export function VmcChainSwitchBanner({ mismatch }: VmcChainSwitchBannerProps) {
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400">
-            Wrong network
-          </p>
+          <p className="text-[13px] font-medium text-amber-700 dark:text-amber-400">Wrong network</p>
           <p className="text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
             The Validator Manager lives on{' '}
             <span className="font-medium text-zinc-900 dark:text-zinc-100">{expectedLabel}</span>. Your wallet is on{' '}

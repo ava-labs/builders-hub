@@ -23,7 +23,10 @@ export function useBreadcrumbs(routeMetadata: RouteMetadata): BreadcrumbItem[] {
 
   return useMemo(() => {
     // Get the breadcrumb array for the current path
-    const breadcrumbLabels = routeMetadata[pathname];
+    const breadcrumbLabels =
+      routeMetadata[pathname] ??
+      // A key that ends in "/*" covers every path below it
+      routeMetadata[Object.keys(routeMetadata).find((key) => key.endsWith("/*") && pathname.startsWith(key.slice(0, -1))) ?? ""];
     
     if (!breadcrumbLabels || breadcrumbLabels.length === 0) {
       // Fallback: generate breadcrumbs from pathname segments
@@ -61,6 +64,9 @@ export function useBreadcrumbs(routeMetadata: RouteMetadata): BreadcrumbItem[] {
   }, [pathname, routeMetadata]);
 }
 
+/** Path words that are names. */
+const WORDS: Record<string, string> = { icm: "ICM", ictt: "ICTT", l1: "L1", pchain: "P-Chain", poa: "PoA", subnet: "L1", erc20: "ERC20", json: "JSON", api: "API" };
+
 /**
  * Generate fallback breadcrumbs from pathname when no metadata exists
  * Only generates Console > Current Page (no intermediate levels)
@@ -82,7 +88,7 @@ function generateFallbackBreadcrumbs(pathname: string): BreadcrumbItem[] {
     const currentPageSegment = segments[segments.length - 1];
     const currentPageLabel = currentPageSegment
       .split("-")
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .map((word) => WORDS[word] ?? word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
 
     breadcrumbs.push({

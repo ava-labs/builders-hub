@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Wallet } from 'lucide-react';
 import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { isPhone } from '@/lib/console/phone';
+import { useConnectWallet } from '@/components/toolbox/hooks/useConnectWallet';
 import { useWalletStore } from '@/components/toolbox/stores/walletStore';
 import { Button } from '../Button';
 
@@ -67,6 +69,7 @@ function useAddOrConnect({
   onAddAddress: (address: string) => void;
 }) {
   const { openConnectModal } = useConnectModal();
+  const connectWallet = useConnectWallet();
   const pendingAddRef = useRef(false);
 
   useEffect(() => {
@@ -81,8 +84,8 @@ function useAddOrConnect({
       return;
     }
     pendingAddRef.current = true;
-    if (openConnectModal) {
-      openConnectModal();
+    if (openConnectModal || isPhone()) {
+      connectWallet();
       return;
     }
     // Outside the RainbowKit provider tree (e.g. embedded docs tools) fall
@@ -174,7 +177,7 @@ export function AddConnectedWalletButtonSimple({
       type="button"
       onClick={handleClick}
       disabled={isDisabled}
-      className={`px-3 py-1.5 bg-zinc-600 hover:bg-zinc-700 text-white text-sm rounded-md disabled:opacity-50 transition-colors font-medium flex items-center gap-1.5 ${className}`}
+      className={`px-3 py-1.5 bg-zinc-600 hover:bg-zinc-700 text-white text-sm disabled:opacity-50 transition-colors font-medium flex items-center gap-1.5 ${className}`}
       title={
         isDisabled
           ? 'Address already added'

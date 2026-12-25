@@ -65,7 +65,7 @@ export function ChartThemePicker() {
             <button
               type="button"
               aria-label={`Chart theme: ${active.label}. Click to change.`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+              className="inline-flex h-8 w-8 items-center justify-center border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             >
               <ActiveIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -93,7 +93,7 @@ export function ChartThemePicker() {
                 disabled={!isHydrated}
                 aria-pressed={isActive}
                 className={cn(
-                  'flex items-center gap-2 px-2 py-1.5 rounded-md text-left text-sm transition-colors cursor-pointer',
+                  'flex items-center gap-2 px-2 py-1.5 text-left text-sm transition-colors cursor-pointer',
                   'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
                   'disabled:cursor-not-allowed disabled:opacity-50',
                   isActive

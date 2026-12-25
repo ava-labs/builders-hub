@@ -1,6 +1,6 @@
 // Compact "expires in 2d 4h" / "expired" formatter for managed-node TTLs.
 // Granularity is intentionally coarse — minutes-precision adds noise on a
-// 3-day TTL where the user only cares whether they need to act today.
+// 7-day TTL where the user only cares whether they need to act today.
 export function formatRelativeFromNow(iso: string): string {
   const ms = new Date(iso).getTime() - Date.now();
   if (ms <= 0) return 'expired';

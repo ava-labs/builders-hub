@@ -74,7 +74,7 @@ export function NodeListCard({
         <div className="flex shrink-0 items-center gap-2">
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
+              'inline-flex items-center gap-1.5 text-[13px] font-medium',
               isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500',
             )}
           >
@@ -137,7 +137,7 @@ export function NodeListCard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/console/testnet-infra/nodes"
-          className="group/row flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-medium text-zinc-900 underline-offset-4 hover:underline md:px-6 dark:text-zinc-50"
+          className="group/row flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-medium text-zinc-900 underline-offset-4 underline underline-offset-4 md:px-6 dark:text-zinc-50"
         >
           Manage all nodes
           <ArrowRight className="h-3.5 w-3.5 -translate-x-1 text-[#E6212F] opacity-0 transition-all group-hover/row:translate-x-0 group-hover/row:opacity-100" />
@@ -160,7 +160,7 @@ const ROLE_LABEL: Record<NodeRole, { label: string; dot: string; text: string }>
 function NodeRoleBadge({ role }: { role: NodeRole }) {
   const { label, dot, text } = ROLE_LABEL[role];
   return (
-    <span className={cn('inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em]', text)}>
+    <span className={cn('inline-flex items-center gap-1.5 text-[13px]', text)}>
       <span aria-hidden="true" className={cn('size-1 shrink-0', dot)} />
       {label}
     </span>
@@ -169,7 +169,7 @@ function NodeRoleBadge({ role }: { role: NodeRole }) {
 
 // Compact "Provision another node" button + inline error/success surface.
 // Calls the existing POST /api/managed-testnet-nodes endpoint. The server
-// enforces the 3-day TTL + the 3-node-per-user cap; we disable the button
+// enforces the 7-day TTL + the 3-node-per-user cap; we disable the button
 // when we already know the cap is hit so the user doesn't get a 429.
 function ProvisionNodeButton({
   subnetId,

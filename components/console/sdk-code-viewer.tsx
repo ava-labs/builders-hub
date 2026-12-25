@@ -115,6 +115,7 @@ export function SDKCodeViewer({ sources, children, className = '', height = '500
 
       {/* Right: SDK Code Viewer */}
       <div
+        data-code-panel
         className={cn(
           'flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950',
           height === 'auto' ? 'h-fit' : 'overflow-hidden',
@@ -128,7 +129,7 @@ export function SDKCodeViewer({ sources, children, className = '', height = '500
               key={source.filename}
               onClick={() => setActiveTab(i)}
               className={cn(
-                '-mb-px flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 py-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] transition-colors',
+                '-mb-px flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 py-2.5 text-[13px] font-medium transition-colors',
                 activeTab === i
                   ? 'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-50'
                   : 'border-transparent text-zinc-400 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100',

@@ -21,7 +21,7 @@ export function CardSkeleton({
   return (
     <div
       className={cn(
-        "rounded-lg border bg-card p-6 shadow-sm",
+        "border bg-card p-6 shadow-sm",
         className
       )}
     >
@@ -31,7 +31,7 @@ export function CardSkeleton({
             <Skeleton className="h-5 w-32" />
             <Skeleton className="h-3 w-48" />
           </div>
-          {showActions && <Skeleton className="h-8 w-8 rounded-md" />}
+          {showActions && <Skeleton className="h-8 w-8" />}
         </div>
       )}
 
@@ -56,7 +56,7 @@ export function CardSkeleton({
  */
 export function StatsCardSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("rounded-lg border bg-card p-6 shadow-sm", className)}>
+    <div className={cn("border bg-card p-6 shadow-sm", className)}>
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-8 w-8 rounded-full" />
@@ -109,16 +109,16 @@ export function ListItemSkeleton({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-md border p-3",
+        "flex items-center gap-3 border p-3",
         className
       )}
     >
-      {showIcon && <Skeleton className="h-10 w-10 rounded-md shrink-0" />}
+      {showIcon && <Skeleton className="h-10 w-10 shrink-0" />}
       <div className="flex-1 space-y-2">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-3 w-1/2" />
       </div>
-      {showAction && <Skeleton className="h-8 w-20 rounded-md shrink-0" />}
+      {showAction && <Skeleton className="h-8 w-20 shrink-0" />}
     </div>
   );
 }
@@ -139,7 +139,7 @@ export function TableSkeleton({
   showHeader?: boolean;
 }) {
   return (
-    <div className={cn("rounded-md border", className)}>
+    <div className={cn("border", className)}>
       {/* Table Header */}
       {showHeader && (
         <div className="flex gap-4 border-b bg-muted/50 p-4">
@@ -207,8 +207,8 @@ export function FormSkeleton({
 
       {showSubmit && (
         <div className="flex justify-end gap-2">
-          <Skeleton className="h-9 w-24 rounded-md" />
-          <Skeleton className="h-9 w-32 rounded-md" />
+          <Skeleton className="h-9 w-24" />
+          <Skeleton className="h-9 w-32" />
         </div>
       )}
     </div>
@@ -231,7 +231,7 @@ export function FormFieldSkeleton({
       <Skeleton className="h-4 w-24" />
       <Skeleton
         className={cn(
-          "w-full rounded-md",
+          "w-full",
           type === "textarea" ? "h-24" : "h-10"
         )}
       />
@@ -251,7 +251,7 @@ export function PageHeaderSkeleton({ className }: { className?: string }) {
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-4 w-96" />
         </div>
-        <Skeleton className="h-10 w-32 rounded-md" />
+        <Skeleton className="h-10 w-32" />
       </div>
     </div>
   );
@@ -264,7 +264,7 @@ export function PageHeaderSkeleton({ className }: { className?: string }) {
 export function SidebarItemSkeleton({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-3 px-3 py-2", className)}>
-      <Skeleton className="h-4 w-4 rounded" />
+      <Skeleton className="h-4 w-4" />
       <Skeleton className="h-4 w-24" />
     </div>
   );
@@ -333,7 +333,7 @@ export function BadgeSkeleton({ className }: { className?: string }) {
  */
 export function WalletSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("flex items-center gap-2 rounded-md border p-2", className)}>
+    <div className={cn("flex items-center gap-2 border p-2", className)}>
       <Skeleton className="h-6 w-6 rounded-full" />
       <Skeleton className="h-4 w-28" />
     </div>
@@ -356,7 +356,7 @@ export function TransactionListSkeleton({
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between rounded-lg border p-4"
+          className="flex items-center justify-between border p-4"
         >
           <div className="flex items-center gap-3">
             <Skeleton className="h-10 w-10 rounded-full" />
@@ -381,7 +381,7 @@ export function TransactionListSkeleton({
  */
 export function ValidatorCardSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("rounded-lg border bg-card p-6 shadow-sm", className)}>
+    <div className={cn("border bg-card p-6 shadow-sm", className)}>
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <Skeleton className="h-12 w-12 rounded-full" />
@@ -417,12 +417,12 @@ export function ChartSkeleton({
   height?: number;
 }) {
   return (
-    <div className={cn("rounded-lg border bg-card p-4", className)}>
+    <div className={cn("border bg-card p-4", className)}>
       <div className="flex items-center justify-between mb-4">
         <Skeleton className="h-5 w-32" />
-        <Skeleton className="h-8 w-24 rounded-md" />
+        <Skeleton className="h-8 w-24" />
       </div>
-      <Skeleton className="w-full rounded-md" style={{ height }} />
+      <Skeleton className="w-full" style={{ height }} />
     </div>
   );
 }

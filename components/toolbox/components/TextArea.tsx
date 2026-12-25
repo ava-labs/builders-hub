@@ -25,10 +25,7 @@ export function Textarea({
 }: TextareaProps) {
   return (
     <div className="space-y-2">
-      <label
-        htmlFor={id}
-        className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-      >
+      <label htmlFor={id} className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
         {label}
       </label>
 

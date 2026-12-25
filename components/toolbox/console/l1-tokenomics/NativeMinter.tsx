@@ -21,14 +21,14 @@ import { generateConsoleToolGitHubUrl } from '@/components/toolbox/utils/githubU
 import { PrecompileCodeViewer } from '@/components/console/precompile-code-viewer';
 import { PrecompileCard } from '@/components/toolbox/components/PrecompileCard';
 import type { PrecompileRole } from '@/components/toolbox/components/PrecompileRoleBadge';
-import { Coins, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 // Default Native Minter address — subnet-evm fixed precompile slot.
 const DEFAULT_NATIVE_MINTER_ADDRESS = '0x0200000000000000000000000000000000000001';
 
 const metadata: ConsoleToolMetadata = {
   title: 'Native Minter',
-  description: 'Mint native tokens (AVAX) to any address on your L1',
+  description: 'Mint the native token of your L1 to any address.',
   toolRequirements: [WalletRequirementsConfigKey.EVMChainBalance],
   githubUrl: generateConsoleToolGitHubUrl(import.meta.url),
 };
@@ -134,9 +134,6 @@ function NativeMinter({ onSuccess }: BaseConsoleToolProps) {
         ]}
       >
         <PrecompileCard
-          icon={Coins}
-          iconWrapperClass="bg-amber-100 dark:bg-amber-900/30"
-          iconClass="text-amber-600 dark:text-amber-400"
           title="Mint Native Tokens"
           subtitle="Issue new native tokens to any address on this L1"
           precompileAddress={DEFAULT_NATIVE_MINTER_ADDRESS}
@@ -146,13 +143,13 @@ function NativeMinter({ onSuccess }: BaseConsoleToolProps) {
         >
           {/* Permission warning — explains the failed-tx case */}
           {role === 0 && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50">
+            <div className="flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50">
               <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
               <div className="text-xs text-red-700 dark:text-red-300">
                 Your wallet has <span className="font-semibold">no role</span> on the Native Minter allowlist. The
                 transaction will revert. An existing Admin must call{' '}
-                <code className="font-mono px-1 rounded bg-red-100/60 dark:bg-red-900/40">setEnabled</code> for your
-                address — open the
+                <code className="font-mono px-1 bg-red-100/60 dark:bg-red-900/40">setEnabled</code> for your address:
+                open the
                 <span className="font-medium"> Manage Allowlist Roles</span> section below.
               </div>
             </div>
@@ -171,12 +168,12 @@ function NativeMinter({ onSuccess }: BaseConsoleToolProps) {
             helperText={
               previewWei
                 ? `${formatEther(BigInt(previewWei))} native tokens (${previewWei} wei)`
-                : 'Amount in native token units (e.g. AVAX)'
+                : 'In whole tokens, for example 1.5'
             }
           />
 
           {txError && (
-            <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800 whitespace-pre-line">
+            <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800 whitespace-pre-line">
               {txError}
             </div>
           )}

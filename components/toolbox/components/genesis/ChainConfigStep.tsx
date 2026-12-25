@@ -64,7 +64,7 @@ export function ChainConfigStep({ chainName, onChainNameChange, vmId, onVmIdChan
             <button
               type="button"
               onClick={handleGenerateRandomName}
-              className="cursor-pointer font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+              className="cursor-pointer text-[13px] font-medium text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
               style={{ pointerEvents: 'auto' }}
             >
               Generate Random

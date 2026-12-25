@@ -104,7 +104,7 @@ function DeployProxyContract({ onSuccess }: BaseConsoleToolProps) {
         <p>
           If you created your L1 using the <strong>Builder Console</strong>, a proxy contract is{' '}
           <strong>already pre-deployed</strong> at address{' '}
-          <code className="bg-amber-100 dark:bg-amber-900/30 px-1 py-0.5 rounded">
+          <code className="bg-amber-100 dark:bg-amber-900/30 px-1 py-0.5">
             0xfacade0000000000000000000000000000000000
           </code>
         </p>

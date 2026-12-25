@@ -1,14 +1,15 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { fakeAuth } from '../lib/fake-auth';
+import { isPhoneLayout } from '../lib/skip';
 import { openAsReturningVisitor } from './helpers';
 
 test('console opens on its dashboard', { tags: ['smoke'] }, async ({ app, screen, browser }) => {
   await openAsReturningVisitor(app, browser, '/console');
   await expect(browser).toHaveTitle('Console | Avalanche Builder Hub');
   await expect(screen.getByRole('heading', 'Avalanche Builder Console', { level: 1 })).toBeAttached();
-  await expect(screen.getByRole('link', /^Layer 1 Create an L1/)).toHaveAttribute('href', '/console/create-l1');
-  await expect(screen.getByRole('link', /^Fuji Testnet faucet/)).toBeVisible();
+  await expect(screen.getByRole('link', /^Create an L1/)).toHaveAttribute('href', '/console/create-l1');
+  await expect(screen.getByRole('link', 'Get test AVAX')).toBeVisible();
 });
 
 test('unit converter shows its tool and converts without a wallet', async ({ app, browser }) => {
@@ -111,7 +112,7 @@ test('console greets a new visitor with the welcome dialog', async ({ app, scree
   await expect(welcome).toBeVisible();
   await welcome.getByRole('button', 'Skip').tap();
   await expect(welcome).toBeHidden();
-  await expect(screen.getByRole('link', /^Layer 1 Create an L1/)).toBeVisible();
+  await expect(screen.getByRole('link', /^Create an L1/)).toBeVisible();
 });
 
 test('console welcome dialog can be skipped while the privacy banner shows', async ({ app, screen }) => {
@@ -135,4 +136,22 @@ test('console does not greet a visitor again after they skip the welcome dialog'
   // The dialog opens 800 ms after it mounts (welcome-modal.tsx). Wait longer than that, then make sure it is not there.
   await browser.evaluate(() => new Promise<null>((resolve) => setTimeout(() => resolve(null), 2_000)));
   await expect(welcome).toHaveCount(0);
+});
+
+test('console connects to wallets on a computer, not on a phone', async ({ app, screen, browser }) => {
+  // A tool that needs a wallet
+  await openAsReturningVisitor(app, browser, '/console/layer-1/l1-validator-balance');
+  await expect(screen.getByRole('heading', 'To use this tool you need:')).toBeVisible();
+  const reason = screen.getByText(/The Console does not connect to wallets on phones or tablets\.$/);
+  const connect = screen.getByRole('button', 'Connect wallet');
+  if (await isPhoneLayout(browser)) {
+    await expect(reason).toBeVisible();
+    await expect(screen.getByRole('button', 'Console wallets')).toHaveCount(0);
+    await connect.tap();
+    await expect(reason).toHaveCount(2); // the page and the message
+  } else {
+    await expect(reason).toHaveCount(0);
+    await connect.tap();
+    await expect(screen.getByRole('dialog', 'Connect a Wallet')).toBeVisible();
+  }
 });

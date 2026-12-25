@@ -199,11 +199,11 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
 
   return (
     <ContractDeployViewer contracts={CONTRACT_SOURCES}>
-      <div className="flex flex-col h-[500px] rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col h-[500px] border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         {/* Scrollable content area */}
-        <div className="flex-1 overflow-auto p-5 space-y-4">
+        <div className="flex-1 overflow-auto px-5 py-4">
           {walletRpcMismatchUrl && viemChain && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+            <div className="border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
               Your wallet uses a different RPC URL for this chain (
               <code className="break-all">{walletRpcMismatchUrl}</code>
               ). Gas estimation and sending go through the wallet&apos;s URL: if a deploy fails with &quot;Unable to
@@ -214,18 +214,16 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
 
           {/* Step 1: Deploy Library */}
           <div
-            className={`p-4 rounded-xl border transition-colors ${
-              step1Complete
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
-                : 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
+              step1Complete ? 'border-zinc-200 dark:border-zinc-800' : 'border-zinc-200 dark:border-zinc-800'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${
                   step1Complete
-                    ? 'bg-green-500 text-white'
-                    : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
+                    : 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
                 }`}
               >
                 {step1Complete ? <Check className="w-4 h-4" /> : '1'}
@@ -242,7 +240,7 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
                 {step1Complete ? (
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center gap-2">
-                      <code className="px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-mono text-xs break-all">
+                      <code className="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-mono text-xs break-all">
                         {validatorMessagesLibAddress}
                       </code>
                       <button
@@ -253,7 +251,7 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
                           setCreateChainManagerAddress('');
                         }}
                         aria-label="Redeploy library"
-                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
+                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
                       >
                         Redeploy
                       </button>
@@ -289,22 +287,22 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
 
           {/* Step 2: Deploy Manager */}
           <div
-            className={`p-4 rounded-xl border transition-colors ${
+            className={`border-t py-5 first:border-t-0 first:pt-1 transition-colors ${
               step2Complete
-                ? 'bg-green-50 dark:bg-green-900/10 border-green-200 dark:border-green-800'
+                ? 'border-zinc-200 dark:border-zinc-800'
                 : step1Complete
-                  ? 'bg-zinc-50 dark:bg-zinc-800/50 border-zinc-200 dark:border-zinc-700'
-                  : 'bg-zinc-50/50 dark:bg-zinc-800/20 border-zinc-200/50 dark:border-zinc-800 opacity-50'
+                  ? 'border-zinc-200 dark:border-zinc-800'
+                  : 'border-zinc-200 dark:border-zinc-800 opacity-60'
             }`}
           >
             <div className="flex items-start gap-3">
               <div
                 className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${
                   step2Complete
-                    ? 'bg-green-500 text-white'
+                    ? 'border border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
                     : step1Complete
-                      ? 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
-                      : 'bg-zinc-200/50 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-600'
+                      ? 'border border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
+                      : 'border border-zinc-200 text-zinc-400 dark:border-zinc-800 dark:text-zinc-500'
                 }`}
               >
                 {step2Complete ? <Check className="w-4 h-4" /> : '2'}
@@ -325,14 +323,14 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
                   Core contract implementing{' '}
                   <Link
                     href="/docs/acps/99-validatorsetmanager-contract"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-zinc-900 dark:text-zinc-100 underline underline-offset-4"
                   >
                     ACP-99
                   </Link>{' '}
                   for validator lifecycle management. Part of{' '}
                   <Link
                     href="/docs/acps/77-reinventing-subnets"
-                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-zinc-900 dark:text-zinc-100 underline underline-offset-4"
                   >
                     ACP-77
                   </Link>{' '}
@@ -342,7 +340,7 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
                 {step2Complete ? (
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center gap-2">
-                      <code className="px-2 py-1 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 font-mono text-xs break-all">
+                      <code className="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-mono text-xs break-all">
                         {validatorManagerAddress}
                       </code>
                       <button
@@ -352,7 +350,7 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
                           setCreateChainManagerAddress('');
                         }}
                         aria-label="Redeploy manager"
-                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 rounded-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
+                        className="px-2 py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
                       >
                         Redeploy
                       </button>
@@ -395,7 +393,7 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
           {deployError && (
             <div
               role="alert"
-              className="rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-600 dark:text-red-400 break-words"
+              className="border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-600 dark:text-red-400 break-words"
             >
               {deployError}
             </div>
@@ -408,14 +406,14 @@ function DeployValidatorContracts({ onSuccess }: BaseConsoleToolProps) {
             <div className="flex items-center gap-2">
               <Link
                 href="/docs/avalanche-l1s/validator-manager/contract"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
               >
                 <BookOpen className="w-3.5 h-3.5" />
                 Docs
               </Link>
               <Link
                 href="/academy/avalanche-l1/permissioned-l1s/validator-manager-deployment"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
               >
                 <GraduationCap className="w-3.5 h-3.5" />
                 Academy

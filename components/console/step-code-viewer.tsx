@@ -241,7 +241,7 @@ export function StepCodeViewer({
 
   if (!displayStep) {
     return (
-      <div className={cn("lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 p-6", className)}>
+      <div data-code-panel className={cn("lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 p-6", className)}>
         <div className="text-center text-zinc-500 dark:text-zinc-400">
           <Code2 className="w-8 h-8 mx-auto mb-2 opacity-50" />
           <p className="text-sm">No code to display for this step</p>
@@ -253,7 +253,7 @@ export function StepCodeViewer({
   const stepIndex = steps.findIndex(s => s.id === displayStep.id);
 
   return (
-    <div className={cn("lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden", className)}>
+    <div data-code-panel className={cn("lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden", className)}>
       {/* Header - Shows current step info */}
       <div className="shrink-0 flex items-center gap-2 px-4 py-3 border-b border-zinc-200 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/40">
         {/* Step indicator */}
@@ -334,7 +334,7 @@ export function StepCodeViewer({
           <div className="flex items-center justify-center py-8">
             <div className="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
               <div className="h-3.5 w-3.5 border-2 border-zinc-300 border-t-zinc-700 rounded-full animate-spin dark:border-zinc-700 dark:border-t-zinc-300" />
-              <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]">Loading source…</span>
+              <span className="text-[13px] font-medium">Loading source…</span>
             </div>
           </div>
         ) : (
@@ -346,7 +346,7 @@ export function StepCodeViewer({
                   <div className="px-3 py-1.5 bg-zinc-50 dark:bg-zinc-800/50 border-b border-zinc-100 dark:border-zinc-800">
                     <span
                       className={cn(
-                        "border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]",
+                        "border px-1.5 py-0.5 text-[13px] font-medium",
                         idx === 0
                           ? "border-zinc-300 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
                           : "border-amber-200 text-amber-700 dark:border-amber-900/60 dark:text-amber-400"

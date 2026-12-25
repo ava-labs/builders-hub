@@ -5,14 +5,14 @@ import { ArrowUpRight, Check, Copy, Search, X } from 'lucide-react';
 import { idInk } from '@/components/explorer-v2/ui';
 import { cn } from '@/lib/cn';
 
-export const EYEBROW = 'font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400';
-export const COUNT = 'font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400 dark:text-zinc-500';
+export const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
+export const COUNT = 'text-[13px] tabular-nums text-zinc-400 dark:text-zinc-500';
 export const PRIMARY_BUTTON =
-  'inline-flex h-9 shrink-0 items-center justify-center gap-2 border border-zinc-900 bg-zinc-900 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300';
+  'inline-flex h-9 shrink-0 items-center justify-center gap-2 border border-zinc-900 bg-zinc-900 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300';
 export const SECONDARY_BUTTON =
-  'inline-flex h-11 shrink-0 items-center justify-center gap-2 border border-zinc-300 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-600 transition-colors hover:border-zinc-900 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:text-zinc-50';
+  'inline-flex h-11 shrink-0 items-center justify-center gap-2 border border-zinc-300 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-600 transition-colors hover:border-zinc-900 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:text-zinc-50';
 export const DANGER_BUTTON =
-  'inline-flex h-11 shrink-0 items-center justify-center gap-2 border border-red-200 bg-red-50/60 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-red-700 transition-colors hover:border-red-500 hover:bg-red-50 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300 dark:hover:border-red-500';
+  'inline-flex h-11 shrink-0 items-center justify-center gap-2 border border-red-200 bg-red-50/60 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-red-700 transition-colors hover:border-red-500 hover:bg-red-50 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300 dark:hover:border-red-500';
 
 export type Tone = 'success' | 'pending' | 'failed';
 
@@ -39,7 +39,7 @@ export function StatusDot({ tone, label }: { tone: Tone; label: string }) {
 
 export function StatusText({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
-    <span className={cn('font-mono text-[10px] font-bold uppercase tracking-[0.14em]', TEXT_TONE[tone])}>
+    <span className={cn('text-[13px] font-medium', TEXT_TONE[tone])}>
       {children}
     </span>
   );

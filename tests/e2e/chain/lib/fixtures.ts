@@ -1,5 +1,5 @@
 import { describe, test as base } from '@e2e-dev/web';
-import { expect, type Screen } from 'e2e';
+import { expect, type Locator, type Screen } from 'e2e';
 import { installWalletRoute } from '../wallet/bridge.ts';
 import { createSignerFromEnv, type Signer } from '../wallet/signer.ts';
 
@@ -44,9 +44,10 @@ export { describe };
 
 // The Console's connect flow on any Console page: 'Connect wallet' in the header opens the RainbowKit dialog, which
 // offers the e2e wallet as 'Core' (EIP-6963). The flow is done when the header shows the P-Chain balance: the
-// Console shows it only for a Core wallet, after it read the P-Chain address.
-export async function connectCore(screen: Screen): Promise<void> {
-  await screen.getByRole('button', 'Connect wallet').click();
+// Console shows it only for a Core wallet, after it read the P-Chain address. Create L1 has a second 'Connect wallet'
+// button on its desk: pass the part of the page to click in.
+export async function connectCore(screen: Screen, within: Screen | Locator = screen): Promise<void> {
+  await within.getByRole('button', 'Connect wallet').click();
   await screen.getByRole('dialog', 'Connect a Wallet').getByRole('button', /Core/).click();
   await expect(screen.getByRole('button', /P-Chain.*AVAX$/)).toBeVisible({ timeout: 60_000 });
 }

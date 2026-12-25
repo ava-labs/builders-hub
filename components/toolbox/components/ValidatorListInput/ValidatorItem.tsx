@@ -109,7 +109,7 @@ export function ValidatorItem({
           <div className="space-y-2">
             <label
               htmlFor={`${fieldId}-node`}
-              className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
+              className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
             >
               Node ID (must be unique)
             </label>
@@ -134,7 +134,7 @@ export function ValidatorItem({
               <div className="space-y-2">
                 <label
                   htmlFor={`${fieldId}-weight`}
-                  className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
+                  className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
                 >
                   Consensus Weight
                 </label>
@@ -157,7 +157,7 @@ export function ValidatorItem({
             <div className="space-y-2">
               <label
                 htmlFor={`${fieldId}-balance`}
-                className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
+                className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
               >
                 Validator Balance (P-Chain AVAX)
               </label>

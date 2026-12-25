@@ -407,7 +407,7 @@ const SubmitPChainTxWeightUpdate: React.FC<SubmitPChainTxWeightUpdateProps> = ({
                   type="button"
                   onClick={handleAggregateSignatures}
                   disabled={isProcessing}
-                  className="group/again inline-flex w-fit items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-900 underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-100"
+                  className="group/again inline-flex w-fit items-center gap-1.5 text-[13px] font-medium text-zinc-900 underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-zinc-100"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Re-aggregate signatures

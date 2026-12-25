@@ -9,7 +9,7 @@ import versions from '@/scripts/versions.json';
 const ICM_COMMIT = versions['ava-labs/icm-services'];
 
 /** The shared voice of the validator wizards (add, remove, and the submitters they share). */
-export const EYEBROW = 'font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400';
+export const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
 export const LEAD = 'text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400';
 export const MONO = 'font-mono tabular-nums';
 export const FRAME = 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950';
@@ -66,7 +66,7 @@ export function CommitLink() {
       href={`https://github.com/ava-labs/icm-services/tree/${ICM_COMMIT}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="group/commit inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-zinc-400 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-500 dark:hover:text-zinc-100"
+      className="group/commit inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-zinc-400 underline-offset-4 transition-colors hover:text-zinc-900 underline underline-offset-4 dark:text-zinc-500 dark:hover:text-zinc-100"
     >
       @{ICM_COMMIT.slice(0, 7)}
       <ArrowRight className="h-3 w-3 -translate-x-0.5 text-[#E6212F] opacity-0 transition-all group-hover/commit:translate-x-0 group-hover/commit:opacity-100" />
@@ -77,13 +77,7 @@ export function CommitLink() {
 /** A spinner and a mono caption, for reads still in flight. */
 export function Working({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p
-      role="status"
-      className={cn(
-        'flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400',
-        className,
-      )}
-    >
+    <p role="status" className={cn('flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400', className)}>
       <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
       {children}
     </p>
@@ -94,7 +88,7 @@ export function Working({ children, className }: { children: ReactNode; classNam
 export function Reveal({ label, value }: { label: string; value: string }) {
   return (
     <details className="group/reveal">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100 [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13px] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100 [&::-webkit-details-marker]:hidden">
         <ArrowRight className="h-3 w-3 text-[#E6212F] transition-transform group-open/reveal:rotate-90" />
         {label}
         <span className="text-zinc-400 dark:text-zinc-500">· {Math.floor(value.length / 2)} bytes</span>
@@ -110,9 +104,7 @@ export function Reveal({ label, value }: { label: string; value: string }) {
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-      <span className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-28 dark:text-zinc-500">
-        {label}
-      </span>
+      <span className="shrink-0 text-[13px] font-medium text-zinc-400 sm:w-28 dark:text-zinc-500">{label}</span>
       <span className="min-w-0 text-[13px] text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50">{children}</span>
     </div>
   );
@@ -123,7 +115,7 @@ export function Status({ tone, children }: { tone: 'ok' | 'warn' | 'error' | 'id
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
+        'inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium',
         tone === 'ok' && 'text-emerald-700 dark:text-emerald-400',
         tone === 'warn' && 'text-amber-700 dark:text-amber-400',
         tone === 'error' && 'text-red-700 dark:text-red-400',

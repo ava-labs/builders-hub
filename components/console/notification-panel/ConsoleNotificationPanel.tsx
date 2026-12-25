@@ -28,7 +28,7 @@ function NotificationItem({ notification }: { notification: ConsoleNotification 
     notification.status === 'loading' ? (
       <Loader2 className="h-3.5 w-3.5 text-zinc-400 animate-spin shrink-0" />
     ) : notification.status === 'success' ? (
-      <Check className="h-3.5 w-3.5 text-green-500 shrink-0" />
+      <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
     ) : (
       <X className="h-3.5 w-3.5 text-red-500 shrink-0" />
     );
@@ -37,11 +37,11 @@ function NotificationItem({ notification }: { notification: ConsoleNotification 
     notification.status === 'loading'
       ? 'bg-zinc-50 dark:bg-zinc-800/50'
       : notification.status === 'success'
-        ? 'bg-green-50/50 dark:bg-green-900/10'
+        ? 'bg-emerald-50/50 dark:bg-emerald-900/10'
         : 'bg-red-50/50 dark:bg-red-900/10';
 
   return (
-    <div className={`px-3 py-2 ${bgClass} rounded-lg transition-colors`}>
+    <div className={`px-3 py-2 ${bgClass} transition-colors`}>
       <div className="flex items-start gap-2">
         <div className="mt-0.5">{statusIcon}</div>
         <div className="flex-1 min-w-0">
@@ -55,7 +55,7 @@ function NotificationItem({ notification }: { notification: ConsoleNotification 
               href={notification.explorerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[10px] text-blue-600 dark:text-blue-400 hover:underline mt-1"
+              className="inline-flex items-center gap-1 text-[10px] text-zinc-900 dark:text-zinc-100 underline underline-offset-4 mt-1"
             >
               View in Explorer <ExternalLink className="h-2.5 w-2.5" />
             </a>
@@ -75,7 +75,7 @@ function NotificationItem({ notification }: { notification: ConsoleNotification 
         </div>
         <button
           onClick={() => removeNotification(notification.id)}
-          className="shrink-0 p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 opacity-0 group-hover:opacity-100 transition-opacity"
+          className="shrink-0 p-0.5 hover:bg-zinc-200 dark:hover:bg-zinc-700 opacity-0 group-hover:opacity-100 transition-opacity"
         >
           <X className="h-3 w-3 text-zinc-400" />
         </button>
@@ -95,10 +95,10 @@ export function ConsoleNotificationPanel() {
         <Button variant="ghost" size="icon" title="Transaction Activity" className="relative">
           <History className="h-4 w-4" />
           {hasActive && (
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-zinc-900 animate-pulse dark:bg-zinc-100" />
           )}
           {!hasActive && hasNotifications && (
-            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-green-500" />
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-500" />
           )}
         </Button>
       </PopoverTrigger>
@@ -110,7 +110,7 @@ export function ConsoleNotificationPanel() {
             {hasNotifications && (
               <button
                 onClick={clearAll}
-                className="p-1 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                 title="Clear all"
               >
                 <Trash2 className="h-3 w-3 text-zinc-400" />

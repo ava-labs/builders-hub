@@ -325,6 +325,6 @@ ${
 - \`lib/studio.config.ts\`: the contracts (addresses and ABIs), chains and token lists from your deployments. After you redeploy, update it, or export again.
 - \`lib/wagmi.ts\`: chains and wallets.
 - \`@x402/*\` in \`package.json\` are optional dependencies of the Coinbase wallet SDK that RainbowKit loads. The build fails to resolve them without the packages; you don't use them.
-- Test networks only: a Studio L1's managed node expires after 3 days, so point its entry in \`studio.config.ts\` at your own RPC before sharing the site.
+- Test networks only: a Studio L1's managed node expires after 7 days, so point its entry in \`studio.config.ts\` at your own RPC before sharing the site.
 - \`${name}\`'s footer, "Built on Builder Hub Studio", is ${react ? 'in `components/StudioRoot.tsx`' : 'part of the page markup in `lib/app-content.ts`'}; remove it if you don't want it.
 `;

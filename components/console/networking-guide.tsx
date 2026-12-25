@@ -107,7 +107,7 @@ export function NetworkingGuide({
         ) : (
           ports.map(({ port, description }) => (
             <div key={port} className="flex items-center gap-3 text-sm">
-              <code className="px-2 py-1 rounded bg-muted font-mono text-xs">{port}</code>
+              <code className="px-2 py-1 bg-muted font-mono text-xs">{port}</code>
               <span className="text-muted-foreground">{description}</span>
             </div>
           ))
@@ -115,7 +115,7 @@ export function NetworkingGuide({
       </div>
 
       {/* Firewall Commands - Expandable */}
-      <div className="border rounded-lg">
+      <div className="border">
         <button
           type="button"
           onClick={() => setShowFirewall(!showFirewall)}
@@ -141,11 +141,11 @@ export function NetworkingGuide({
                   Allow inbound TCP on {ports.length === 1 ? "port" : "ports"}{" "}
                   {ports.map((p, i) => (
                     <span key={p.port}>
-                      <code className="px-1 bg-muted rounded">{p.port}</code>
+                      <code className="px-1 bg-muted">{p.port}</code>
                       {i < ports.length - 1 && " and "}
                     </span>
                   ))}{" "}
-                  from <code className="px-1 bg-muted rounded">0.0.0.0/0</code>
+                  from <code className="px-1 bg-muted">0.0.0.0/0</code>
                 </div>
               </div>
             )}
@@ -154,7 +154,7 @@ export function NetworkingGuide({
               href="https://build.avax.network/docs/nodes/configure/configs-flags"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-xs text-primary underline underline-offset-4"
             >
               Full documentation
               <ExternalLink className="h-3 w-3" />

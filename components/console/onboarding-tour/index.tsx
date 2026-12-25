@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useOnboardingTour } from "@/hooks/useOnboardingTour";
 import { useWalletStore } from "@/components/toolbox/stores/walletStore";
-import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { useConnectWallet } from '@/components/toolbox/hooks/useConnectWallet';
+import { isPhone } from '@/lib/console/phone';
 import { CONSOLE_TOUR_STEPS, type TourStep } from "./types";
 import { TourSpotlight } from "./tour-spotlight";
 import { TourTooltip } from "./tour-tooltip";
@@ -15,7 +16,7 @@ function getVisibleSteps(isWalletConnected: boolean): TourStep[] {
     if (step.requiresWallet && !isWalletConnected) return false;
 
     // If step is wallet prompt but wallet already connected, skip
-    if (step.isWalletPrompt && isWalletConnected) return false;
+    if (step.isWalletPrompt && (isWalletConnected || isPhone())) return false;
 
     const target = document.querySelector(step.target);
     if (!target) return false;
@@ -43,7 +44,7 @@ export function OnboardingTour() {
   // Get wallet connection state and connect function
   const walletEVMAddress = useWalletStore((state) => state.walletEVMAddress);
   const isWalletConnected = !!walletEVMAddress;
-  const { openConnectModal } = useConnectModal();
+  const connectWallet = useConnectWallet();
 
   // Check if Core wallet is installed
   React.useEffect(() => {
@@ -149,7 +150,7 @@ export function OnboardingTour() {
       // Otherwise trigger wallet connection via RainbowKit modal
       setWaitingForWallet(true);
       try {
-        openConnectModal?.();
+        connectWallet();
       } catch {
         setWaitingForWallet(false);
       }

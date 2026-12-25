@@ -197,7 +197,7 @@ function TxLine({ hash, href }: { hash: string; href: string | null }) {
           target="_blank"
           rel="noreferrer"
           aria-label="Open transaction in explorer"
-          className="group/act inline-flex items-center gap-1 font-bold uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="group/act inline-flex items-center gap-1 font-bold uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 underline underline-offset-4 dark:text-zinc-400 dark:hover:text-zinc-100"
         >
           Explorer
           <HoverArrow />

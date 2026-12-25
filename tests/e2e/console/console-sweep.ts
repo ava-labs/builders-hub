@@ -35,6 +35,8 @@ const MOUNTED_VISIBLE = `${CONSOLE_TOOL_MOUNTED} >> visible=true`;
 // Key: the final path, after the redirects. Value: the heading name and level.
 const HEADINGS: Record<string, { name: string; level: number }> = {
   '/console': { name: 'Avalanche Builder Console', level: 1 },
+  // Level 1 is the name of the visitor's L1, which is a random suggestion
+  '/console/create-l1': { name: 'Create an L1', level: 2 },
   '/console/history': { name: 'What you deployed and signed.', level: 1 },
   '/console/studio': { name: 'What do you want to build?', level: 1 },
   '/console/toolbox': { name: 'Every console tool, in one place.', level: 1 },

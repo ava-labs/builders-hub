@@ -323,7 +323,7 @@ function CollapsibleSection({
     <Collapsible open={effectiveOpen} onOpenChange={onToggle}>
       <SidebarGroup className="py-1">
         <CollapsibleTrigger asChild>
-          <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-none transition-colors group/label font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
+          <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent/50 rounded-none transition-colors group/label text-[13px] font-medium">
             <div className="flex items-center justify-between w-full">
               <span>{group.title}</span>
               <ChevronRight
@@ -372,7 +372,7 @@ function PinnedNavMenuItem({
     <SidebarMenuItem>
       <div
         className={cn(
-          'group/pinned flex min-h-9 items-center gap-1 rounded-md pr-1 text-sidebar-foreground/70 transition-colors',
+          'group/pinned flex min-h-9 items-center gap-1 pr-1 text-sidebar-foreground/70 transition-colors',
           'hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
           isActive && 'bg-sidebar-accent text-sidebar-foreground',
         )}
@@ -389,7 +389,7 @@ function PinnedNavMenuItem({
           title={`Unpin ${item.title}`}
           aria-label={`Unpin ${item.title} from sidebar`}
           className={cn(
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-amber-500 transition-all',
+            'inline-flex h-6 w-6 shrink-0 items-center justify-center text-amber-500 transition-all',
             'opacity-100 hover:bg-sidebar-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
             'sm:opacity-0 sm:group-hover/pinned:opacity-100 sm:focus-visible:opacity-100',
           )}
@@ -550,7 +550,7 @@ function SearchResultMenuItem({
     <SidebarMenuItem data-tour={tourAttr}>
       <div
         className={cn(
-          'group/searchresult flex min-h-9 items-center gap-1 rounded-md pr-1 text-sidebar-foreground/70 transition-colors',
+          'group/searchresult flex min-h-9 items-center gap-1 pr-1 text-sidebar-foreground/70 transition-colors',
           'hover:bg-sidebar-accent/50 hover:text-sidebar-foreground',
           isActive && 'bg-sidebar-accent text-sidebar-foreground',
         )}
@@ -569,7 +569,7 @@ function SearchResultMenuItem({
           aria-label={starTitle}
           aria-pressed={isPinned}
           className={cn(
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+            'inline-flex h-6 w-6 shrink-0 items-center justify-center transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
             isPinned
               ? 'text-amber-500 opacity-100'
               : 'text-sidebar-foreground/40 opacity-0 hover:text-sidebar-foreground group-hover/searchresult:opacity-100 focus-visible:opacity-100',
@@ -766,7 +766,7 @@ export function ConsoleSidebar({ ...props }: ConsoleSidebarProps) {
                 setTimeout(() => searchInputRef.current?.focus(), 220);
               }}
               aria-label="Open search"
-              className="flex h-9 w-full items-center justify-center rounded-md text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors"
+              className="flex h-9 w-full items-center justify-center text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground transition-colors"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -780,7 +780,7 @@ export function ConsoleSidebar({ ...props }: ConsoleSidebarProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                className="w-full rounded-md border border-sidebar-border bg-sidebar-accent/50 pl-8 pr-8 py-1.5 text-sm text-sidebar-foreground placeholder:text-sidebar-foreground/50 focus:outline-none focus:ring-1 focus:ring-sidebar-ring focus:bg-sidebar-accent/70 focus:border-sidebar-ring transition-colors"
+                className="w-full border border-sidebar-border bg-sidebar-accent/50 pl-8 pr-8 py-1.5 text-sm text-sidebar-foreground placeholder:text-sidebar-foreground/50 focus:outline-none focus:ring-1 focus:ring-sidebar-ring focus:bg-sidebar-accent/70 focus:border-sidebar-ring transition-colors"
               />
               {searchQuery && (
                 <button

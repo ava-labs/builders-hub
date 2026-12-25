@@ -21,3 +21,5 @@
 .e2e/cache/2c4d5cec1995f39bb3f1ad25eb1041c29a79adf45c129b4db3f512fca4939e23.json
 # The output of the Console explore runs (explore/console/e2e.config.ts), the cache folder too: those runs commit nothing.
 explore/console/.e2e/
+# Console home to Create L1: the page suggests a random name for the L1
+.e2e/cache/1c4c49c57c44ee3a5dc6b9043a1709cfa1a69ea6309f6bfbed460d54b7d95ea1.json

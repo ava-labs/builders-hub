@@ -5,7 +5,7 @@ interface LibraryRequirementStatusProps {
   libraryName?: string;
 }
 
-const EYEBROW = 'font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]';
+const EYEBROW = 'text-[13px] font-medium';
 
 export function LibraryRequirementStatus({
   libraryAddress,

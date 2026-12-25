@@ -15,11 +15,11 @@ const metadata: ConsoleToolMetadata = {
   description: (
     <>
       Convert between{' '}
-      <Link href="/docs/rpcs/c-chain" className="text-primary hover:underline">
+      <Link href="/docs/rpcs/c-chain" className="text-primary underline underline-offset-4">
         C-Chain
       </Link>{' '}
       wei (10<sup>-18</sup>),{' '}
-      <Link href="/docs/rpcs/p-chain" className="text-primary hover:underline">
+      <Link href="/docs/rpcs/p-chain" className="text-primary underline underline-offset-4">
         P-Chain
       </Link>{' '}
       nAVAX (10<sup>-9</sup>), and AVAX. Type in any field to convert.
@@ -107,7 +107,7 @@ function UnitConverterInner(_props: BaseConsoleToolProps) {
                 <div className="text-[10px] text-zinc-400 dark:text-zinc-500">{unit.sublabel}</div>
               </div>
 
-              <div className="flex-1 flex items-center rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 focus-within:border-zinc-400 dark:focus-within:border-zinc-600 transition-colors">
+              <div className="flex-1 flex items-center border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 focus-within:border-zinc-400 dark:focus-within:border-zinc-600 transition-colors">
                 <input
                   type="text"
                   inputMode="decimal"
@@ -129,7 +129,7 @@ function UnitConverterInner(_props: BaseConsoleToolProps) {
                   aria-label={`Copy ${unit.label} value`}
                 >
                   {copied === unit.id ? (
-                    <Check className="h-3.5 w-3.5 text-green-500" />
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}

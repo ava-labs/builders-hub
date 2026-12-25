@@ -156,7 +156,7 @@ export type StepTable = Readonly<Record<string, StepSend>>;
 
 const EVM = 'eth_sendTransaction';
 
-/** The 9 create members of lib/create-l1.ts: the same steps for each validator type. */
+/** The txs of the create flow (lib/create-l1.ts): the same for each validator type. */
 export const CREATE_L1_SENDS: StepTable = {
   'create-subnet': { txType: 'pvm.CreateSubnetTx' },
   'deploy-validator-messages': { txType: EVM },

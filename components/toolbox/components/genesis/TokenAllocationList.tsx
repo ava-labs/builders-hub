@@ -163,9 +163,7 @@ export default function TokenAllocationList({ allocations, onAllocationsChange, 
         <div
           className={`flex items-center justify-between ${compact ? 'px-3 py-2' : 'px-4 py-3'} border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40`}
         >
-          <div className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            Token Allocations
-          </div>
+          <div className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Token Allocations</div>
           <div className="flex items-center gap-3 text-[12px] text-zinc-600 dark:text-zinc-400">
             <span>
               Total:{' '}

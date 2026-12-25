@@ -1,3 +1,4 @@
+import { shortId } from '@/components/console/room/parts';
 import { useState, useId } from 'react';
 import { useCreateChainStore } from '../stores/createChainStore';
 import { useL1ListStore } from '../stores/l1ListStore';
@@ -44,7 +45,7 @@ export default function SelectBlockchainId({
     for (const l1 of l1List) {
       result.push({
         id: l1.id,
-        name: `${l1.name} (${l1.id})`,
+        name: `${l1.name} (${shortId(l1.id)})`,
         description: 'From your chain list',
         logoUrl: l1.logoUrl,
       });
@@ -57,10 +58,7 @@ export default function SelectBlockchainId({
 
   return (
     <div className="mb-6 space-y-2">
-      <label
-        htmlFor={selectId}
-        className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-      >
+      <label htmlFor={selectId} className="block text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
         {label}
       </label>
 

@@ -21,7 +21,7 @@ export function ConsoleRouteError({
             <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
           </span>
           <div className="min-w-0">
-            <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-red-700 dark:text-red-400">
+            <p className="text-[13px] font-medium text-red-700 dark:text-red-400">
               Error
             </p>
             <h2 className="mt-1.5 text-[17px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">

@@ -18,14 +18,19 @@ import { NavbarDropdownInjector } from "@/components/navigation/navbar-dropdown-
 import { StepErrorBoundary } from "@/components/toolbox/components/StepErrorBoundary";
 import { CommandPalette } from "@/components/console/command-palette";
 import { ConsoleFooter } from "@/components/console/console-footer";
+import { useCodePanel } from "@/components/console/tool-chrome";
 import { cn } from "@/lib/utils";
+
+/** Create L1 is one room for all its stages: it stays mounted, and it takes the whole pane. */
+const CREATE_L1 = "/console/create-l1";
+const isRoom = (pathname: string) => pathname === CREATE_L1 || pathname.startsWith(`${CREATE_L1}/`);
 
 function ConsolePageTransition({ children, fill }: { children: ReactNode; fill: boolean }) {
   const pathname = usePathname();
 
   return (
     <motion.div
-      key={pathname}
+      key={isRoom(pathname) ? CREATE_L1 : pathname}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.21, 0.47, 0.32, 0.98] }}
@@ -41,7 +46,9 @@ const FILL_ROUTES = [/^\/console\/studio\/[^/]+$/];
 
 function ConsoleContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const fill = FILL_ROUTES.some((route) => route.test(pathname));
+  const room = isRoom(pathname) || pathname === "/console";
+  const codeOpen = useCodePanel((s) => s.open);
+  const fill = room || FILL_ROUTES.some((route) => route.test(pathname));
 
   return (
     <WalletProvider>
@@ -49,6 +56,7 @@ function ConsoleContent({ children }: { children: ReactNode }) {
         <NavbarDropdownInjector />
         <ConsoleViewport>
           <SidebarProvider
+            data-console-shell
             className="!fixed inset-x-0 bottom-0 z-20 !min-h-0 !overflow-hidden"
             style={
               {
@@ -60,21 +68,22 @@ function ConsoleContent({ children }: { children: ReactNode }) {
           >
             <ConsoleSidebar variant="inset" />
             <SidebarInset
-              className="m-2 h-[calc(100%-1rem)] min-h-0 overflow-hidden bg-white dark:bg-zinc-900"
+              className="m-2 h-[calc(100%-1rem)] min-h-0 overflow-hidden "
             >
               <SiteHeader />
               <div
                 data-console-pane
+                data-code={codeOpen ? "open" : "closed"}
                 className={cn(
                   "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain",
                   // Full-height workspaces bring their own inner padding; the page gutter stays narrow around them.
-                  fill ? "p-2 md:p-3 lg:overflow-hidden" : "p-4 md:p-8",
+                  room ? "lg:overflow-hidden" : fill ? "p-2 md:p-3 lg:overflow-hidden" : "p-4 md:p-8",
                 )}
               >
                 <StepErrorBoundary fallbackMessage="Something went wrong while this page rendered. The console sidebar still works: open a different tool.">
                   <ConsolePageTransition fill={fill}>{children}</ConsolePageTransition>
                 </StepErrorBoundary>
-                <ConsoleFooter />
+                {!room && <ConsoleFooter />}
               </div>
             </SidebarInset>
             <CommandPalette />

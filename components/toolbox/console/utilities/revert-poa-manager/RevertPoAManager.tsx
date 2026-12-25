@@ -105,13 +105,13 @@ function RevertPoAManager({ onSuccess }: BaseConsoleToolProps) {
                     </p>
                   )}
                   {ownerType === 'EOA' && (
-                    <p className="text-xs text-yellow-600 mt-1">
+                    <p className="text-xs text-amber-600 mt-1">
                       ⚠️ The ValidatorManager is owned by an EOA, not a PoAManager. This tool is for reverting from
                       PoAManager control.
                     </p>
                   )}
                   {ownerType === 'StakingManager' && (
-                    <p className="text-xs text-yellow-600 mt-1">
+                    <p className="text-xs text-amber-600 mt-1">
                       ⚠️ The ValidatorManager is owned by a StakingManager contract. This tool is specifically for
                       PoAManager contracts.
                     </p>
@@ -153,10 +153,10 @@ function RevertPoAManager({ onSuccess }: BaseConsoleToolProps) {
       </Steps>
 
       {poaManagerAddress?.toLowerCase() === newOwnerAddress?.toLowerCase() && newOwnerAddress && (
-        <p className="mt-4 text-yellow-600">The new owner address is the same as the current owner</p>
+        <p className="mt-4 text-amber-600">The new owner address is the same as the current owner</p>
       )}
 
-      {transferSuccess && <p className="mt-4 text-green-600">PoAManager revert initiated successfully!</p>}
+      {transferSuccess && <p className="mt-4 text-emerald-600">PoAManager revert initiated successfully!</p>}
     </>
   );
 }

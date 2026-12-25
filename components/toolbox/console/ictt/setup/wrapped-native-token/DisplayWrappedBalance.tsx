@@ -73,9 +73,7 @@ export default function DisplayWrappedBalance({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-1 bg-white px-4 py-3 dark:bg-zinc-950" aria-busy>
-        <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          Wrapped balance
-        </p>
+        <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Wrapped balance</p>
         <span aria-hidden className="mt-1 block h-5 w-28 animate-pulse bg-zinc-100 dark:bg-zinc-900" />
       </div>
     );
@@ -83,9 +81,7 @@ export default function DisplayWrappedBalance({
 
   return (
     <div className="flex flex-col gap-1 bg-white px-4 py-3 dark:bg-zinc-950">
-      <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-        Wrapped balance
-      </p>
+      <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Wrapped balance</p>
       <p className="font-mono text-[17px] tabular-nums text-zinc-900 dark:text-zinc-50">
         {parseFloat(wrappedBalance).toFixed(4)} {wrappedTokenSymbol}
       </p>
