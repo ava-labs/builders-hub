@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGasMarket, type GasRangeDays } from "@/lib/explorer-clickhouse";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 
 // Gas market history for one EVM chain: hourly/daily base-fee series,
 // fee seasonality, and the demand sections (protocol-attributed consumers,
@@ -21,7 +22,7 @@ export async function GET(
   { params }: { params: Promise<{ chainId: string }> },
 ) {
   const { chainId } = await params;
-  const evmChainId = Number(chainId);
+  const evmChainId = Number(toStatsChainId(chainId));
   if (!Number.isFinite(evmChainId) || evmChainId <= 0) {
     return NextResponse.json({ error: `invalid chain id '${chainId}'` }, { status: 400 });
   }

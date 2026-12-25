@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getVerifiedContractResolvingProxies } from "@/lib/sourcify";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 
 // Same-origin proxy for Sourcify contract verification, proxy-aware: an
 // EIP-1967/1167 proxy comes back with its implementation's ABI merged in,
@@ -22,7 +23,7 @@ export async function GET(
   { params }: { params: Promise<{ chainId: string; address: string }> },
 ) {
   const { chainId, address } = await params;
-  const id = Number(chainId);
+  const id = Number(toStatsChainId(chainId));
   const contract = await getVerifiedContractResolvingProxies(id, address);
   // a miss is an answer, not an error: a 404 here put one console error on a
   // page for every unverified contract it named

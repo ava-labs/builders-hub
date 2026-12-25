@@ -27,6 +27,7 @@ import { protocolShareParts } from "@/components/explorer-v2/gas/buyers";
 import { GasBurn } from "@/components/explorer-v2/gas/burn";
 import { FLOOR_DAY, FeeMarketNow, FloorNote } from "@/components/explorer-v2/gas/fee-market";
 import { CONTINUOUS_EXECUTION_CHAINS } from "@/components/explorer-v2/evm/useHeadStream";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 
 /* The chain's gas market as one instrument, in depth: what a unit of
    blockspace costs right now (RPC, live), what your transaction costs in
@@ -281,7 +282,7 @@ export function selectorName(selector: string, decoded?: string | null): string 
 /* ---------------------------------------------------------------- */
 
 export function GasMarketContent({ catalog, base }: { catalog: L1Chain; base: string }) {
-  const evmChainId = Number(catalog.chainId);
+  const evmChainId = Number(toStatsChainId(catalog.chainId));
   // the C-Chain and Fuji: Continuous Execution, the fee market block and its notes
   const ce = CONTINUOUS_EXECUTION_CHAINS.has(String(evmChainId));
   const symbol = catalog.networkToken?.symbol ?? "";

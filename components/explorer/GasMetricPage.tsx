@@ -31,6 +31,7 @@ import { GAS_METRICS, type GasMetricKey } from "@/components/explorer/gas-metric
 import { TargetDailyBlock, useTargetDays } from "@/components/explorer-v2/gas/capacity";
 import { useLiveTargetPct } from "@/components/explorer-v2/gas/live-target";
 import { AboveFloorBlock } from "@/components/explorer-v2/gas/above-floor";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 import type { GasDayPoint, GasHistoryDays, GasHourPoint, GasMarket } from "@/lib/explorer-clickhouse";
 import type { L1Chain } from "@/types/stats";
 
@@ -103,7 +104,7 @@ const GRID = "grid grid-cols-1 items-start gap-x-6 gap-y-8 lg:grid-cols-2";
 /* ---------------------------------------------------------------- */
 
 function BaseFeeSheet({ catalog, base }: { catalog: L1Chain; base: string }) {
-  const evmChainId = Number(catalog.chainId);
+  const evmChainId = Number(toStatsChainId(catalog.chainId));
   const unit = nanoUnit(catalog.networkToken?.symbol);
   const range = useExplorerTimeRange();
   const fee = useFeeHistory(catalog.rpcUrl);
@@ -236,7 +237,7 @@ function LiveBlocks({ utilization, height }: { utilization: number[]; height?: n
 }
 
 function UtilizationSheet({ catalog, base }: { catalog: L1Chain; base: string }) {
-  const evmChainId = Number(catalog.chainId);
+  const evmChainId = Number(toStatsChainId(catalog.chainId));
   const range = useExplorerTimeRange();
   const fee = useFeeHistory(catalog.rpcUrl);
   const { daily, missing } = useGasHistory(evmChainId, historyDays(range));
@@ -405,7 +406,7 @@ function HourList({ label, cells, unit, weekMedian }: { label: string; cells: He
 }
 
 function SeasonalitySheet({ catalog, base }: { catalog: L1Chain; base: string }) {
-  const evmChainId = Number(catalog.chainId);
+  const evmChainId = Number(toStatsChainId(catalog.chainId));
   const unit = nanoUnit(catalog.networkToken?.symbol);
   // the heatmap needs a full week for its 168 cells and the market fetch
   // caps at a quarter: the window clamps both ways and the label says so
@@ -496,7 +497,7 @@ function SeasonalitySheet({ catalog, base }: { catalog: L1Chain; base: string })
 /* ---------------------------------------------------------------- */
 
 function DemandSheet({ catalog, base }: { catalog: L1Chain; base: string }) {
-  const evmChainId = Number(catalog.chainId);
+  const evmChainId = Number(toStatsChainId(catalog.chainId));
   const symbol = catalog.networkToken?.symbol ?? "AVAX";
   const range = useExplorerTimeRange();
   // the demand aggregations scan raw_txs, which caps the window at 90d
