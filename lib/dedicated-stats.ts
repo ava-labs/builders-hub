@@ -18,7 +18,7 @@ export const DEDICATED_METRICS_CHAINS: Record<string, string> = {
 // Returns the EVM chainId on the dedicated source for a given route chainId, or
 // undefined if the chain is served by the shared Metrics API
 export function resolveDedicatedMetricsChain(chainId: string): string | undefined {
-  return DEDICATED_METRICS_CHAINS[chainId];
+  return Object.hasOwn(DEDICATED_METRICS_CHAINS, chainId) ? DEDICATED_METRICS_CHAINS[chainId] : undefined;
 }
 
 /**

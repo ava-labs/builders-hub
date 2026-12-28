@@ -26,6 +26,7 @@ import {
 } from "@/lib/pchain-node";
 import type { Tx } from "@/lib/pchain-explorer";
 import { cn } from "@/lib/utils";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 
 /* the live validator set's ledger columns */
 const SET_COLS = "md:grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)]";
@@ -333,7 +334,7 @@ function CatalogStrip({
         <span className="text-[14px] font-medium text-zinc-900 dark:text-zinc-100">{catalog.chainName}</span>
         {catalog.chainId && (
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
-            EVM Chain ID {catalog.chainId}
+            EVM Chain ID {toStatsChainId(catalog.chainId)}
           </span>
         )}
         <span className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2">

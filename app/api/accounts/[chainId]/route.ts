@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAccountsActivity, type GasRangeDays } from "@/lib/explorer-clickhouse";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 
 // Accounts leaderboards for one EVM chain: the most-called addresses and
 // the busiest senders over ?range=1|7|30|90 days. ClickHouse-backed; the
@@ -18,7 +19,7 @@ export async function GET(
   { params }: { params: Promise<{ chainId: string }> },
 ) {
   const { chainId } = await params;
-  const evmChainId = Number(chainId);
+  const evmChainId = Number(toStatsChainId(chainId));
   if (!Number.isFinite(evmChainId) || evmChainId <= 0) {
     return NextResponse.json({ error: `invalid chain id '${chainId}'` }, { status: 400 });
   }

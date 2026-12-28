@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getContractSources } from "@/lib/sourcify";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 
 /*
  * Source files for a verified contract, from whichever verifier has them:
@@ -21,7 +22,7 @@ export async function GET(
   { params }: { params: Promise<{ chainId: string; address: string }> },
 ) {
   const { chainId, address } = await params;
-  const sources = await getContractSources(Number(chainId), address);
+  const sources = await getContractSources(Number(toStatsChainId(chainId)), address);
 
   // a miss is an answer, as in the sibling route: no console error for it
   if (!sources) {
