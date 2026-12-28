@@ -24,7 +24,7 @@
       "callIndex": 0,
       "agent": "default"
     },
-    "summary": "The Testnet Faucet tool is open at /console/primary-network/faucet. The page title and breadcrumb both read \"Testnet Faucet\". The page shows a requirements panel (wallet, Builder Hub account), which is expected before use.",
+    "summary": "The Testnet Faucet tool is open at /console/primary-network/faucet. The page title and breadcrumb both read \"Testnet Faucet\". The page shows a requirements panel (Builder Hub account), which is expected before use.",
     "startPath": "/console",
     "endPath": "/console/primary-network/faucet",
     "endAnchors": [
@@ -36,23 +36,11 @@
         "name": "To use this tool you need:"
       },
       {
-        "text": "Wallet detected"
-      },
-      {
-        "text": "Wallet connected"
-      },
-      {
         "text": "Builder Hub Account"
       },
       {
         "role": "heading",
         "name": "How to meet these requirements"
-      },
-      {
-        "text": "Install a wallet extension"
-      },
-      {
-        "text": "Any EVM wallet works; Core is built for Avalanche and signs P-Chain transactions too"
       }
     ],
     "goneAnchors": [
