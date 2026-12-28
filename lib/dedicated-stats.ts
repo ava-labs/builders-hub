@@ -2,9 +2,10 @@ export const DEDICATED_STATS_BASE_URL = 'https://stats-api.avax.network';
 
 // Maps the chainId the routes receive (from l1-chains.json) -> EVM chainId on the
 // dedicated metrics source. KiteAI's route chainId is its Avalanche blockchain ID, so it
-// remaps to EVM 2366; every other chain already uses its EVM id as the route chainId
+// remaps to EVM 2366 (testnet 2368); every other chain already uses its EVM id as the route chainId
 export const DEDICATED_METRICS_CHAINS: Record<string, string> = {
   '3USaEfTcoUhHxpKXvpAG916UKCUEyjrtkg2hBArBG3JyDP7my': '2366', // KiteAI Mainnet
+  'nQ9iPT7ZQQx1qwBTs68EGiU8cu1GHMMjzvYktmA3oRs4esg3V': '2368', // KiteAI Testnet
   '43114': '43114', // C-Chain
   '43113': '43113', // Fuji C-Chain
   '27827': '27827', // zeroone Mainnet L1
