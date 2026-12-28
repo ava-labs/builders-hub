@@ -45,6 +45,7 @@ export const TESTNET_COUNTERPART: Record<string, string> = {
   "c-chain": "c-chain", // 43114 ↔ 43113
   beam: "beam-l1", // 4337 ↔ 13337
   dexalot: "dexalot-l1", // 432204 ↔ 432201
+  kite: "kiteai", // 2366 ↔ 2368
   // Add pairs here as their testnet indexing comes online.
 };
 

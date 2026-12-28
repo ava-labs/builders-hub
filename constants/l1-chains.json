@@ -2698,16 +2698,21 @@
   },
   {
     "chainId": "nQ9iPT7ZQQx1qwBTs68EGiU8cu1GHMMjzvYktmA3oRs4esg3V",
-    "chainName": "kiteaitestnet",
+    "chainName": "KiteAI Testnet",
     "chainLogoURI": "/images/kite-ai.jpg",
     "blockchainId": "0x6715950e0aad8a92efaade30bd427599e88c459c2d8e29ec350fc4bfb371a114",
     "subnetId": "LN3HF6L6WMdcjLTAwN9gUstNztNoaB4WhsbB3dKsggmJKXBk3",
     "slug": "kiteai",
     "color": "#615400",
-    "category": "AI",
+    "networkToken": {
+      "name": "Kite",
+      "symbol": "KITE",
+      "decimals": 18
+    },
     "isTestnet": true,
     "isActive": true,
     "isEvm": false,
+    "aliasVerified": true,
     "isIndexed": true
   },
   {
