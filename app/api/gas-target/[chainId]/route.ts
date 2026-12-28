@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { GasHistoryDays } from "@/lib/explorer-clickhouse";
 import { getGasTargets } from "@/lib/gas-target";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 
 // The ACP-176 gas target (gas per second) per UTC day over ?days=7|30|90|365,
 // read from the chain's headers. 404 for chains that price without ACP-176:
@@ -10,7 +11,7 @@ const WINDOWS: GasHistoryDays[] = [7, 30, 90, 365];
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ chainId: string }> }) {
   const { chainId } = await params;
-  const evmChainId = Number(chainId);
+  const evmChainId = Number(toStatsChainId(chainId));
   if (!Number.isFinite(evmChainId) || evmChainId <= 0) {
     return NextResponse.json({ error: `invalid chain id '${chainId}'` }, { status: 400 });
   }

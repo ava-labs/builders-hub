@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGasHistory, type GasHistoryDays } from "@/lib/explorer-clickhouse";
+import { toStatsChainId } from "@/lib/dedicated-stats";
 
 // Deep daily gas history for one EVM chain: fee percentiles, utilization,
 // gas used and block counts per day over ?days=7|30|90|365. Blocks-only
@@ -14,7 +15,7 @@ export async function GET(
   { params }: { params: Promise<{ chainId: string }> },
 ) {
   const { chainId } = await params;
-  const evmChainId = Number(chainId);
+  const evmChainId = Number(toStatsChainId(chainId));
   if (!Number.isFinite(evmChainId) || evmChainId <= 0) {
     return NextResponse.json({ error: `invalid chain id '${chainId}'` }, { status: 400 });
   }
