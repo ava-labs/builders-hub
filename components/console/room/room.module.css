@@ -1,5 +1,6 @@
 /* The control room: a window on the home page's range, a sill, and a desk of five instruments. */
 .room {
+  container: room / inline-size;
   --ink: #18181b;
   --ink2: #3f3f46;
   --mut: #71717a;
@@ -597,6 +598,9 @@
   font-size: 13.5px;
   margin-bottom: 7px;
 }
+.room fieldset {
+  min-width: 0;
+}
 .field {
   margin-bottom: 16px;
   min-width: 0;
@@ -746,6 +750,16 @@ textarea.input {
 }
 .even .rows {
   margin-top: 14px;
+}
+/* Five narrow instruments: the value takes what it needs, and never breaks inside a word. */
+.room[data-create-l1='design'] .row > .key {
+  width: auto;
+  flex: 1;
+}
+.room[data-create-l1='design'] .row > .value {
+  flex: 0 1 auto;
+  overflow-wrap: normal;
+  text-align: right;
 }
 .row small {
   display: block;
@@ -1120,7 +1134,8 @@ textarea.input {
     height: min(var(--desk), 70vh);
   }
 }
-@media (max-width: 1360px) {
+/* The width of the room, not of the window: the sidebar can be open or closed. */
+@container room (max-width: 1300px) {
   .body {
     padding: 2px 16px 16px;
   }
@@ -1133,6 +1148,14 @@ textarea.input {
   .wide {
     gap: 24px;
   }
+  /* All the genesis sections stay in sight. */
+  .room[data-create-l1='genesis'] .wide {
+    grid-template-columns: 128px minmax(0, 1fr);
+  }
+  .tabs {
+    gap: 10px;
+    font-size: 13px;
+  }
   .rest strong {
     font-size: 18px;
   }
@@ -1143,11 +1166,22 @@ textarea.input {
   .row > .key {
     width: 112px;
   }
+  .seg button {
+    padding: 6px 8px;
+  }
 }
 @media (max-width: 1023px) {
   .room {
     flex: none;
   }
+}
+@media (min-width: 1024px) {
+  /* A room that is narrow beside an open sidebar stacks, and scrolls here. */
+  .room {
+    overflow: hidden auto;
+  }
+}
+@container room (max-width: 960px) {
   .window {
     flex: none;
     height: 210px;
@@ -1211,6 +1245,7 @@ textarea.input {
     margin: 0;
   }
   .desk {
+    flex: none;
     height: auto;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
@@ -1234,7 +1269,8 @@ textarea.input {
   .task {
     padding: 0;
   }
-  .wide {
+  .wide,
+  .room[data-create-l1='genesis'] .wide {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }

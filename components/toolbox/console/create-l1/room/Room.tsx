@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Check, X } from 'lucide-react';
-import { useSidebar } from '@/components/ui/sidebar';
 import { useDeploymentStatus } from '@/hooks/useQuickL1Deploy';
 import { currentStage, stageDone } from '@/components/toolbox/stores/createL1RunStore';
 import { AvaxGame } from '@/components/toolbox/console/create-l1/basic/AvaxGame';
@@ -59,18 +58,6 @@ const useHydrated = () =>
     () => true,
     () => false,
   );
-
-/** The room needs the width: the sidebar closes on the way in, and opens again on the way out if it was open. */
-function useClosedSidebar() {
-  const { open, setOpen } = useSidebar();
-  const latest = useRef({ open, setOpen });
-  latest.current = { open, setOpen };
-  useEffect(() => {
-    if (!latest.current.open) return;
-    latest.current.setOpen(false);
-    return () => latest.current.setOpen(true);
-  }, []);
-}
 
 /** Do not wait for a wallet that never answers. */
 const WALLET_PATIENCE_MS = 2500;
@@ -149,7 +136,6 @@ export function Room({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
   const waited = useWaited(WALLET_PATIENCE_MS);
   const ready = hydrated && (settled || waited);
-  useClosedSidebar();
 
   const [options, setOptions] = useState<QuickOptions>(QUICK_DEFAULTS);
   const [open, setOpen] = useState(false);
@@ -220,11 +206,12 @@ export function Room({ children }: { children: ReactNode }) {
     null;
   const canHood = screen.id !== 'landing' && !(screen.id === 'job' && !shownJob);
   const hoodOn = canHood && hood;
-  // On a phone the room is longer than the screen. A new screen, and the diagram, start at its top.
+  // A stacked room is longer than the screen: the pane scrolls on a phone, the room itself beside an open sidebar. A new screen, and the diagram, start at its top.
   const self = useRef<HTMLDivElement>(null);
   const toTop = () => {
     const pane = self.current?.closest('[data-console-pane]');
     if (pane) pane.scrollTop = 0;
+    if (self.current) self.current.scrollTop = 0;
   };
   useEffect(toTop, [pathname]);
   const explainStep = (step: Step) => {
