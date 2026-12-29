@@ -5,7 +5,9 @@
 // dead URL, the value is the page to link to. builders-hub owns the fix; the upstream file stays as it is.
 //
 // The nightly link check (.github/workflows/link-check.yml) lists the dead links. A key matches a whole URL only,
-// so give the URL exactly as the upstream file writes it, with its #fragment if it has one.
+// so give the URL exactly as the upstream file writes it, with its #fragment if it has one. A page built from a
+// release (scripts/pinned-docs.mjs) links at that release's tag: write <release> in place of the tag, so the entry
+// still matches after the next version bump.
 export const MOVED_LINKS: Record<string, string> = {
   'https://book.getfoundry.sh/reference/cast/cast-send': 'https://www.getfoundry.sh/reference/cast/send',
   'https://www.avax.com': 'https://www.avalanche.com',
@@ -43,13 +45,19 @@ export const MOVED_LINKS: Record<string, string> = {
     'https://github.com/ava-labs/icm-services/blob/main/icm-contracts/avalanche/validator-manager/README.md',
   'https://github.com/ava-labs/icm-services/blob/main/icm-contracts/CONTRIBUTING.md':
     'https://github.com/ava-labs/icm-services/blob/main/CONTRIBUTING.md',
-  'https://github.com/ava-labs/icm-services/blob/main/relayer/tests/e2e_test.go#L68':
+  'https://github.com/ava-labs/icm-services/blob/<release>/relayer/tests/e2e_test.go#L68':
     'https://github.com/ava-labs/icm-services/blob/49b0b048d16886076ba9d5ee9aadfe5c960e461f/icm-contracts/tests/suites/services/services_suite_test.go#L209',
 };
 
 // A URL ends at white space, a closing bracket or a quote, so a key never matches the start of a longer URL.
 const URL_PATTERN = /https?:\/\/[^\s)\]>"']+/g;
 
+// The tag of an avalanchego (v1.14.2) or ICM relayer (icm-relayer-v1.8.4) release in a GitHub file URL.
+const RELEASE_TAG = /\/blob\/(?:icm-relayer-)?v\d+\.\d+\.\d+[^/]*\//;
+
 export function rewriteMovedLinks(content: string): string {
-  return content.replace(URL_PATTERN, (url) => MOVED_LINKS[url] ?? url);
+  return content.replace(
+    URL_PATTERN,
+    (url) => MOVED_LINKS[url] ?? MOVED_LINKS[url.replace(RELEASE_TAG, '/blob/<release>/')] ?? url,
+  );
 }

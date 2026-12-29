@@ -83,6 +83,16 @@ describe("rewriteMovedLinks", () => {
     expect(rewriteMovedLinks("[site](https://www.avax.com/about)")).toBe("[site](https://www.avax.com/about)");
   });
 
+  it("matches a <release> entry at any release tag, and at no other ref", () => {
+    const link = (ref: string) =>
+      `[test descriptions](https://github.com/ava-labs/icm-services/blob/${ref}/relayer/tests/e2e_test.go#L68)`;
+    const moved = `[test descriptions](${MOVED_LINKS["https://github.com/ava-labs/icm-services/blob/<release>/relayer/tests/e2e_test.go#L68"]})`;
+    expect(moved).toContain("services_suite_test.go");
+    expect(rewriteMovedLinks(link("icm-relayer-v1.8.4"))).toBe(moved);
+    expect(rewriteMovedLinks(link("icm-relayer-v1.9.0-fuji"))).toBe(moved);
+    expect(rewriteMovedLinks(link("some-branch"))).toBe(link("some-branch"));
+  });
+
   it("points no entry at another dead URL", () => {
     for (const target of Object.values(MOVED_LINKS)) {
       expect(MOVED_LINKS[target]).toBeUndefined();
