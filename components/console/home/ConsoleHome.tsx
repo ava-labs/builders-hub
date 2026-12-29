@@ -184,6 +184,7 @@ export function ConsoleHome() {
         <Doors
           list={[
             ['Add one', '/console/add-validator'],
+            ['Change weight (PoA)', '/console/permissioned-l1s/change-validator-weight'],
             ['Remove one', '/console/remove-validator'],
             ['Top up', '/console/layer-1/l1-validator-balance'],
             ['Set up a node', '/console/layer-1/l1-node-setup'],

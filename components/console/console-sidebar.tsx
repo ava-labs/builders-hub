@@ -24,6 +24,7 @@ import {
   ExternalLink,
   BookKey,
   ShieldOff,
+  SlidersVertical,
   Activity,
   ChevronRight,
   Rocket,
@@ -231,11 +232,12 @@ const data = {
     // L1 Validators — flat list of the highest-traffic actions for L1-side
     // validator operations, ordered by validator lifecycle: Node Setup runs
     // the AvalancheGo container that backs the validator; Add Validator
-    // registers it (unified across PoA/PoS-Native/PoS-ERC20); Remove Validator
+    // registers it (unified across PoA/PoS-Native/PoS-ERC20); Change Weight sets
+    // its weight on a PoA L1 (on PoS the stake sets it); Remove Validator
     // tears it down (unified — PoS attempts uptime-proof removal first and
     // falls back to force-removal on ineligibility). Validator Balance is the
     // running-cost top-up. The remaining matrix (disable, force-remove,
-    // change-weight, delegations, etc.) lives in /console/toolbox so power
+    // delegations, etc.) lives in /console/toolbox so power
     // users can still find them while the sidebar stays focused.
     {
       id: 'validators',
@@ -251,6 +253,11 @@ const data = {
           title: 'Add Validator',
           url: '/console/add-validator',
           icon: SquarePlus,
+        },
+        {
+          title: 'Change Weight (PoA)',
+          url: '/console/permissioned-l1s/change-validator-weight',
+          icon: SlidersVertical,
         },
         {
           title: 'Remove Validator',

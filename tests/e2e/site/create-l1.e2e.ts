@@ -1,5 +1,6 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
+import { isPhoneLayout } from '../lib/skip';
 import { openAsReturningVisitor } from './helpers';
 
 // Create L1 without a wallet: what a visitor can see and set before the first signature. The transactions are in
@@ -53,4 +54,13 @@ test('a step of the old create L1 flow opens the start page', async ({ app, scre
   await openAsReturningVisitor(app, browser, '/console/create-l1/create-subnet');
   await expect(browser).toHaveURL(/\/console\/create-l1$/);
   await expect(screen.getByRole('heading', 'Create an L1', { level: 2 })).toBeVisible();
+});
+
+test('create L1 leaves the sidebar open', async ({ app, screen, browser }) => {
+  await openAsReturningVisitor(app, browser, '/console/create-l1');
+  await expect(screen.getByRole('heading', 'Create an L1', { level: 2 })).toBeVisible();
+  // A phone has no sidebar beside the page
+  if (await isPhoneLayout(browser)) return;
+  await expect(screen.getByRole('link', 'My L1 Dashboard')).toBeVisible();
+  await expect(screen.getByRole('link', 'Change Weight (PoA)')).toBeAttached();
 });
