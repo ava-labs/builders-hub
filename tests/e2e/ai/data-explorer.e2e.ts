@@ -172,6 +172,14 @@ function nano(value: number, unit: string): number {
   return unit.trim().toLowerCase() === 'wei' ? value / 1e9 : value;
 }
 
+// The value of a dollar amount's last digit, as the explorer writes it (formatDollars in components/explorer-v2/format.ts):
+// a cent from $1, a tenth of a cent from $0.01, and three digits below that. So "$0.014" holds two digits, "$0.00236" three.
+function usdStep(usd: number): number {
+  if (usd >= 1) return 0.01;
+  if (usd >= 0.01) return 0.001;
+  return 10 ** -(Math.ceil(-Math.log10(usd)) + 2);
+}
+
 // The fee market now at the top of the C-Chain gas page (components/explorer-v2/gas/fee-market.tsx). Its figures are
 // live and refresh every 2 s, so the test reads them at one moment and checks the relations that always hold: the price
 // in the cost table's heading is the base fee plus the suggested priority fee, each action costs its gas times that price,
@@ -213,14 +221,16 @@ test('mainnet c-chain gas page fee market figures agree with each other', async 
   // The page writes prices to three places, so the sum agrees to the rounding of each part.
   expect(Math.abs(price - (base + tip))).toBeLessThanOrEqual(0.0015);
   expect(facts.rows).toHaveLength(4);
-  const usdPerAvax = facts.rows[0].usd / facts.rows[0].avax;
-  expect(usdPerAvax).toBeGreaterThan(0);
   for (const row of facts.rows) {
     // AVAX amounts are cut to six places, and the price is rounded to three
     expect(Math.abs(row.avax - (row.gas * price) / 1e9)).toBeLessThanOrEqual((row.gas * 0.0005) / 1e9 + 1e-6);
-    // one AVAX price for every row, to the rounding of a sub-cent dollar amount (three digits) and of the AVAX amount
-    expect(Math.abs(row.usd / row.avax - usdPerAvax) / usdPerAvax).toBeLessThan(0.03);
+    expect(row.avax).toBeGreaterThan(0);
+    expect(row.usd).toBeGreaterThan(0);
   }
+  // One AVAX price fits every row: each row gives the range of prices that round to its figures, and the ranges overlap.
+  const lowest = Math.max(...facts.rows.map((r) => (r.usd - usdStep(r.usd) / 2) / (r.avax + 1e-6)));
+  const highest = Math.min(...facts.rows.map((r) => (r.usd + usdStep(r.usd) / 2) / r.avax));
+  expect(lowest).toBeLessThanOrEqual(highest);
   expect(facts.bands).toHaveLength(3);
   expect(Math.abs(facts.bands.reduce((s, b) => s + b, 0) - 100)).toBeLessThanOrEqual(1.5);
 });
