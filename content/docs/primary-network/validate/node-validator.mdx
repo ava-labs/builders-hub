@@ -28,6 +28,10 @@ the correct values in the API calls below. If you're not sure, feel free to join
 our [Discord](https://chat.avalabs.org/) to ask questions.
 </Callout>
 
+<Callout type="warn" title="Use a new address each staking period">
+To reduce public-key exposure as part of post-quantum best practices, use a fresh, previously unused P-Chain address for each staking period and direct your staking outputs to unused addresses. You do not need a new seed phrase, as your existing seed phrase can derive additional addresses. See the [Avalanche post-quantum security update](https://www.avalanche.com/about/blog/avalanche-publishes-working-proof-of-concept-post-quantum-signature-verification) for details.
+</Callout>
+
 ## Requirements
 
 You've completed [Run an Avalanche Node](/docs/nodes/run-a-node/from-source) and are familiar with
