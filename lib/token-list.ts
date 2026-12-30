@@ -170,13 +170,28 @@ export function formatTokenAmount(amount: bigint, decimals: number): string {
   return neg ? `-${text}` : text;
 }
 
-/** the symbol an unlisted token declares, when it can stand as the unit of its amounts: short plain ASCII, and
- *  neither the chain's coin nor a listed token's symbol (a token that calls itself USDC is not USDC); else null */
+/** how a symbol reads at a glance: no case, no marks, and characters that look alike made one */
+const look = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/vv/g, "w").replace(/0/g, "o").replace(/[1i]/g, "l").replace(/5/g, "s");
+/* with its bridge suffix and without: the list has USDT.e as USDTE, and WETH.e as WETH */
+const looks = (s: string) => [look(s), look(s.replace(/\.[a-z]$/i, ""))];
+
+const taken = new WeakMap<TokenMap, Set<string>>();
+function looksTaken(listed: TokenMap): Set<string> {
+  let set = taken.get(listed);
+  if (!set) taken.set(listed, (set = new Set(["USD", ...[...listed.values()].map((t) => t.symbol)].flatMap(looks))));
+  return set;
+}
+
+/** the symbol an unlisted token declares, when it can stand as the unit of its amounts: short plain ASCII that is not a
+ *  site's name or a figure, and does not read as a dollar, the chain's coin or a listed token (a token that calls
+ *  itself USDC is not USDC); else null */
 export function declaredSymbol(symbol: string | undefined, listed: TokenMap, native: string): string | null {
-  if (!symbol || !/^[A-Za-z0-9.$_+-]{1,16}$/.test(symbol)) return null;
-  const s = symbol.toLowerCase();
-  if (s === native.toLowerCase() || [...listed.values()].some((t) => t.symbol.toLowerCase() === s)) return null;
-  return symbol;
+  // letters and digits, a $ only in front, single marks only between them
+  if (!symbol || symbol.length > 16 || !/^\$?[a-z0-9]+([._+-][a-z0-9]+)*\+?$/i.test(symbol)) return null;
+  // a site ("claim.com"; a bridge suffix is one letter), a figure ("5000USD"), or no letter at all
+  if (/\.[a-z]{2}|\d{3}/i.test(symbol) || !/[a-z]/i.test(symbol)) return null;
+  const coin = looks(native);
+  return looks(symbol).some((l) => looksTaken(listed).has(l) || coin.includes(l)) ? null : symbol;
 }
 
 /* Every C-Chain wallet is asked about these, whatever its transfers say. The
