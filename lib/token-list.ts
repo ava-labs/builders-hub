@@ -19,31 +19,37 @@ export interface TokenInfo {
 export type TokenMap = Map<string, TokenInfo>;
 
 const cache = new Map<string, TokenMap>();
-const pending = new Map<string, Promise<TokenMap>>();
+/* what the hook gives until the list answers: an empty list is the answer of a chain that has none */
+const NOT_LOADED: TokenMap = new Map();
+const pending = new Map<string, Promise<TokenMap | null>>();
+const LIST_RETRY_MS = 5_000;
+const LIST_RETRY_MAX_MS = 2 * 60_000;
 
-async function loadTokenList(chainId: string): Promise<TokenMap> {
+/** the chain's list, or null when it did not load */
+async function loadTokenList(chainId: string): Promise<TokenMap | null> {
   const hit = cache.get(chainId);
   if (hit) return hit;
   let p = pending.get(chainId);
   if (!p) {
     p = fetch(`/api/token-list/${chainId}`)
-      .then((r) => (r.ok ? r.json() : { tokens: {} }))
-      .then((body: { tokens?: Record<string, TokenInfo> }) => {
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { tokens?: Record<string, TokenInfo> } | null) => {
+        if (!body) return null;
         const map: TokenMap = new Map(Object.entries(body.tokens ?? {}));
         cache.set(chainId, map);
         return map;
       })
-      .catch(() => new Map<string, TokenInfo>())
+      .catch(() => null)
       .finally(() => pending.delete(chainId));
     pending.set(chainId, p);
   }
   return p;
 }
 
-/** the chain's token map; empty until loaded, then stable for the session */
+/** the chain's token map; empty until loaded, then stable for the session. A list that fails to load is asked again */
 export function useTokenList(chainId: string | number | undefined): TokenMap {
   const key = chainId == null ? "" : String(chainId);
-  const [map, setMap] = useState<TokenMap>(() => (key && cache.get(key)) || new Map());
+  const [map, setMap] = useState<TokenMap>(() => (key && cache.get(key)) || NOT_LOADED);
   useEffect(() => {
     if (!key) return;
     const hit = cache.get(key);
@@ -52,12 +58,26 @@ export function useTokenList(chainId: string | number | undefined): TokenMap {
       return;
     }
     let live = true;
-    void loadTokenList(key).then((m) => live && setMap(m));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
+    const load = () =>
+      void loadTokenList(key).then((m) => {
+        if (!live) return;
+        if (m) setMap(m);
+        else timer = setTimeout(load, Math.min(LIST_RETRY_MS * 2 ** failures++, LIST_RETRY_MAX_MS));
+      });
+    load();
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [key]);
   return map;
+}
+
+/** whether the hook's map is the chain's answer, not the empty map it holds until then */
+export function listLoaded(map: TokenMap): boolean {
+  return map !== NOT_LOADED;
 }
 
 /** Trust Wallet's per-address logo, for tokens the list does not carry */
