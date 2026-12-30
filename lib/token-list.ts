@@ -159,11 +159,24 @@ export function declaredSymbol(symbol: string | undefined, listed: TokenMap, nat
   return symbol;
 }
 
+/* Every C-Chain wallet is asked about these, whatever its transfers say. The
+   index of moved tokens can be down, and wrapping AVAX emits no Transfer. */
+const MAJORS = new Set(["USDT", "USDC", "USDC.E", "USDT.E", "WAVAX", "BTC.B", "WETH.E", "SAVAX", "JOE", "GMX", "QI", "PNG", "COQ", "GGP", "AUSD", "EURC", "DAI.E", "LINK.E", "AAVE.E", "WBTC.E"]);
+
+/** the listed tokens an address is asked its balance of: the majors, and the ones among `moved` */
+export function balanceCandidates(listed: TokenMap, moved: string[]): string[] {
+  const set = new Set<string>();
+  for (const a of moved) if (listed.has(a.toLowerCase())) set.add(a.toLowerCase());
+  for (const [a, t] of listed) if (MAJORS.has(t.symbol.toUpperCase())) set.add(a);
+  return [...set];
+}
+
 /* ------------------------------------------------------------------ */
 /* Prices: DefiLlama by way of /api/token-price, batched per address set */
 
 const priceCache = new Map<string, { at: number; usd: number | null }>();
 const PRICE_TTL_MS = 60_000;
+const PRICE_BATCH = 60;
 
 /** USD per token for the given contracts; entries appear as they resolve */
 export function useTokenPrices(chainId: string | number | undefined, addresses: string[]): Map<string, number> {
@@ -181,14 +194,18 @@ export function useTokenPrices(chainId: string | number | undefined, addresses: 
     });
     if (!missing.length) return;
     let live = true;
-    fetch(`/api/token-price/${key}?addresses=${missing.join(",")}`)
-      .then((r) => (r.ok ? r.json() : { prices: {} }))
-      .then((body: { prices?: Record<string, number> }) => {
-        const at = Date.now();
-        for (const a of missing) priceCache.set(`${key}:${a}`, { at, usd: body.prices?.[a] ?? null });
-        if (live) setTick((t) => t + 1);
-      })
-      .catch(() => {});
+    // the route prices this many addresses a request and drops the rest
+    for (let i = 0; i < missing.length; i += PRICE_BATCH) {
+      const chunk = missing.slice(i, i + PRICE_BATCH);
+      fetch(`/api/token-price/${key}?addresses=${chunk.join(",")}`)
+        .then((r) => (r.ok ? r.json() : { prices: {} }))
+        .then((body: { prices?: Record<string, number> }) => {
+          const at = Date.now();
+          for (const a of chunk) priceCache.set(`${key}:${a}`, { at, usd: body.prices?.[a] ?? null });
+          if (live) setTick((t) => t + 1);
+        })
+        .catch(() => {});
+    }
     return () => {
       live = false;
     };

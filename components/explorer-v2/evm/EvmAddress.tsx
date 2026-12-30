@@ -9,6 +9,7 @@ import { ageWords, formatTime } from "@/components/explorer-v2/format";
 import { formatEther } from "./format";
 import { FeedDown } from "./bits";
 import { useEvmData, useMorePages, usePrice } from "./hooks";
+import { useRememberedJson } from "../page-data";
 import { EvmContract, useIsContract, useVerifiedContract } from "./EvmContract";
 import { EvmToken } from "./EvmToken";
 import { TokenMark, NativeMark } from "./TokenMark";
@@ -16,9 +17,9 @@ import { TxTable, TransferTable, EmptyRow } from "./AddressTables";
 import { AddressAtomicTable } from "./AddressAtomicTable";
 import { AddressChips, OverviewCards, PillTabs, type Who } from "./AddressOverview";
 import { useAddressBalances } from "./useErc20";
-import { formatPriceUsd, formatTokenAmount, formatUsd, usdOfToken, usdValue, useTokenList, useTokenPrices } from "@/lib/token-list";
+import { balanceCandidates, formatPriceUsd, formatTokenAmount, formatUsd, usdOfToken, usdValue, useTokenList, useTokenPrices } from "@/lib/token-list";
 import { useChainContext } from "@/app/(home)/explorer/[network]/[chain]/layout.client";
-import { ADDRESS_TX_PAGE, knownAddress, type AddressSummary, type Transfer, type TxListResponse, type TxSummary, type TransferListResponse } from "@/lib/evm-explorer";
+import { ADDRESS_TX_PAGE, evmApiPath, knownAddress, type AddressSummary, type AddressTokens, type Transfer, type TxListResponse, type TxSummary, type TransferListResponse } from "@/lib/evm-explorer";
 import { isPchainNetwork } from "@/lib/pchain-explorer";
 import { readRpc } from "@/lib/explorer-rpc";
 
@@ -36,11 +37,6 @@ const TABS = Object.keys(LABELS) as Tab[];
 function tabOf(param: string | undefined): Tab {
   return TABS.includes(param as Tab) ? (param as Tab) : "txs";
 }
-
-/* Tokens every C-Chain wallet is asked about even when its recent
-   transfers do not mention them: the majors, by symbol, resolved against
-   the chain's token list at runtime. */
-const MAJORS = new Set(["USDT", "USDC", "USDC.E", "USDT.E", "WAVAX", "BTC.B", "WETH.E", "SAVAX", "JOE", "GMX", "QI", "PNG", "COQ", "GGP", "AUSD", "EURC", "DAI.E", "LINK.E", "AAVE.E", "WBTC.E"]);
 
 export function EvmAddress({
   network,
@@ -92,18 +88,19 @@ export function EvmAddress({
   const tokens = useTokenList(c.chainId);
   const listed = tokens.get(me) ?? null;
 
-  // what it holds: native balance from the RPC; tokens = the ones its
-  // recent transfers touched plus the majors, asked with one balanceOf batch
+  // what it holds: native balance from the RPC; tokens = the listed ones it
+  // has received or sent plus the majors, asked through balanceOf. The page
+  // does not wait for the index of moved tokens: until it answers, or when it
+  // cannot, the recent transfers stand in. A listed token shows its own page
+  const moved = useRememberedJson<AddressTokens>(tokens.size && !listed ? evmApiPath(c.chainId, `address/${addr}/tokens`) : null);
   const liveRpc = readRpc(c.chainId, c.rpcUrl);
   const { price } = usePrice(c.chainId);
   const usd = price?.price ?? null;
 
-  const candidates = useMemo(() => {
-    const set = new Set<string>();
-    for (const x of transfers.data?.transfers ?? []) if (tokens.has(x.token.toLowerCase())) set.add(x.token.toLowerCase());
-    for (const [a, t] of tokens) if (MAJORS.has(t.symbol.toUpperCase())) set.add(a);
-    return [...set];
-  }, [transfers.data, tokens]);
+  const candidates = useMemo(
+    () => balanceCandidates(tokens, [...(transfers.data?.transfers ?? []).map((x) => x.token), ...(moved?.tokens ?? [])]),
+    [transfers.data, moved, tokens],
+  );
   const { nativeWei, balances, ready: tokensRead } = useAddressBalances(liveRpc, addr, candidates);
   // a chain with no token list (most L1s) has no candidates: nothing to wait for once the transfers are in
   const balancesReady = tokensRead || (candidates.length === 0 && !!transfers.data && nativeWei !== null);
@@ -240,7 +237,7 @@ export function EvmAddress({
                     {balancesReady && holdings.length === 0 && <EmptyRow>no listed tokens held</EmptyRow>}
                     {!balancesReady && <EmptyRow>Loading…</EmptyRow>}
                     <div className="px-5 py-2.5 font-mono text-[10px] text-zinc-400 md:px-6 dark:text-zinc-500">
-                      balances read from the chain for tokens on the Token List: the majors plus any this address moved recently
+                      balances read from the chain for tokens on the Token List: the majors plus any this address moved{moved?.complete ? "" : " recently"}
                     </div>
                   </Board>
                 )}

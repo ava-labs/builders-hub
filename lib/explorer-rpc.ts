@@ -37,7 +37,8 @@ export function ethBalanceCall(addr: string): { to: string; data: string } {
 }
 
 /** Run eth_calls through Multicall3.aggregate3 with allowFailure, in chunks of
- *  MULTICALL_MAX sent as one JSON-RPC batch. Results come back in request
+ *  MULTICALL_MAX, one request per chunk: two chunks in one body are over the
+ *  proxy's cap. Results come back in request
  *  order: the return data of each call, or null where that call reverted,
  *  the same shape a batch of plain eth_calls gives. Throws when the request
  *  or a whole chunk fails. */
@@ -49,32 +50,33 @@ export async function multicall3(
   if (!calls.length) return [];
   const chunks: (typeof calls)[] = [];
   for (let i = 0; i < calls.length; i += MULTICALL_MAX) chunks.push(calls.slice(i, i + MULTICALL_MAX));
-  const body = chunks.map((chunk, id) => ({
-    jsonrpc: "2.0",
-    id,
-    method: "eth_call",
-    params: [
-      {
-        to: MULTICALL3,
-        data: encodeFunctionData({
-          abi: multicall3Abi,
-          functionName: "aggregate3",
-          args: [chunk.map((c) => ({ target: c.to as Hex, allowFailure: true, callData: c.data as Hex }))],
-        }),
-      },
-      "latest",
-    ],
-  }));
-  const res = await fetch(rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const out = (await res.json()) as { id: number; result?: Hex | null }[];
-  const byId = new Map(out.map((r) => [r.id, r.result ?? null]));
-  return chunks.flatMap((chunk, id) => {
-    const raw = byId.get(id);
-    if (!raw) throw new Error("multicall failed");
-    const results = decodeFunctionResult({ abi: multicall3Abi, functionName: "aggregate3", data: raw });
-    return chunk.map((_, i) => (results[i]?.success ? results[i].returnData : null));
-  });
+  const parts = await Promise.all(
+    chunks.map(async (chunk) => {
+      const body = {
+        jsonrpc: "2.0",
+        id: 0,
+        method: "eth_call",
+        params: [
+          {
+            to: MULTICALL3,
+            data: encodeFunctionData({
+              abi: multicall3Abi,
+              functionName: "aggregate3",
+              args: [chunk.map((c) => ({ target: c.to as Hex, allowFailure: true, callData: c.data as Hex }))],
+            }),
+          },
+          "latest",
+        ],
+      };
+      const res = await fetch(rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const raw = ((await res.json()) as { result?: Hex | null }).result;
+      if (!raw) throw new Error("multicall failed");
+      const results = decodeFunctionResult({ abi: multicall3Abi, functionName: "aggregate3", data: raw });
+      return chunk.map((_, i) => (results[i]?.success ? results[i].returnData : null));
+    }),
+  );
+  return parts.flat();
 }
 
 /* A catalog RPC that a public page can call without the reader asking:
