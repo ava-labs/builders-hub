@@ -285,7 +285,7 @@ export function SwitchChainRail({
         <button
           type="button"
           onClick={handleUnhideAll}
-          className="w-fit px-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100"
+          className="w-fit px-1 text-[13px] text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100"
         >
           Show {hiddenL1s.length} hidden {hiddenL1s.length === 1 ? 'chain' : 'chains'}
         </button>
@@ -505,7 +505,7 @@ function ExpiryPip({ expiresAt }: { expiresAt: string }) {
   }, []);
 
   const ms = new Date(expiresAt).getTime() - now;
-  const chip = 'inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] tabular-nums';
+  const chip = 'inline-flex items-center gap-1 text-[13px] tabular-nums';
   if (ms <= 0) {
     return (
       <span className={cn(chip, 'text-red-600 dark:text-red-400')} aria-label="Managed nodes expired">

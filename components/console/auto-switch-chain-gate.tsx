@@ -112,7 +112,7 @@ export function AutoSwitchChainGate({
             type="button"
             onClick={() => handleSwitch(false)}
             disabled={isSwitching}
-            className="inline-flex items-center gap-1 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            className="inline-flex items-center gap-1 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
           >
             {isSwitching ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />

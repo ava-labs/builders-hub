@@ -221,16 +221,14 @@ function CustomJsonEditor({
       {/* JSON Editor */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            Genesis JSON
-          </label>
+          <label className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Genesis JSON</label>
           <div className="flex items-center gap-2">
             {value && (
               <>
                 <button
                   type="button"
                   onClick={handleFormat}
-                  className="text-[11px] font-mono uppercase tracking-[0.1em] text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+                  className="text-[13px] text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
                   disabled={!validation.valid}
                 >
                   Format
@@ -239,7 +237,7 @@ function CustomJsonEditor({
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="flex items-center gap-1 text-[11px] font-mono uppercase tracking-[0.1em] text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+                  className="flex items-center gap-1 text-[13px] text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
                 >
                   <Copy className="h-3 w-3" />
                   {copied ? 'Copied!' : 'Copy'}
@@ -248,7 +246,7 @@ function CustomJsonEditor({
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="flex items-center gap-1 text-[11px] font-mono uppercase tracking-[0.1em] text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+                  className="flex items-center gap-1 text-[13px] text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
                 >
                   <Download className="h-3 w-3" />
                   Download
@@ -382,9 +380,7 @@ function GenesisWizardContent({
             {genesisData && genesisData.length > 0 && !genesisData.startsWith('Error:') && (
               <div className="border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
                 <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50/60 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/40">
-                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-                    Genesis JSON Preview
-                  </span>
+                  <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Genesis JSON Preview</span>
                   <span className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
                     {(new Blob([genesisData]).size / 1024).toFixed(2)} KiB
                   </span>
@@ -413,9 +409,7 @@ function GenesisWizardContent({
     <div className="flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       {/* Mode Toggle Header */}
       <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-50/60 px-5 py-3 dark:border-zinc-800 dark:bg-zinc-900/40">
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          Genesis Configuration
-        </span>
+        <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Genesis Configuration</span>
         <ModeToggle mode={mode} onModeChange={handleModeChange} />
       </div>
 

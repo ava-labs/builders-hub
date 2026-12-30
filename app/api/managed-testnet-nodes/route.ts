@@ -51,7 +51,7 @@ async function handleGetNodes(): Promise<NextResponse> {
 /**
  * POST /api/managed-testnet-nodes
  * Creates a new managed node for a subnet by calling Builder Hub, then stores
- * the node in the database. Enforces a 3-day expiration window in DB.
+ * the node in the database. Enforces a 7-day expiration window in DB.
  */
 async function handleCreateNode(request: NextRequest): Promise<NextResponse> {
   const { userId, error } = await getUserId();

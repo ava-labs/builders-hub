@@ -78,9 +78,7 @@ export function ListContractEvents({
 
   return (
     <div className="mt-6 space-y-4">
-      <h3 className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-        {title}
-      </h3>
+      <h3 className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{title}</h3>
 
       {latestBlock && (
         <div className="text-[12px] text-zinc-500 dark:text-zinc-400">
@@ -122,9 +120,7 @@ export function ListContractEvents({
                   <div className="mt-3 grid grid-cols-1 gap-2">
                     {Object.entries(decodedEvent.args || {}).map(([key, value]) => (
                       <div key={key} className="flex flex-col">
-                        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-                          {key}
-                        </span>
+                        <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{key}</span>
                         <span className="break-all font-mono text-[12px] text-zinc-900 dark:text-zinc-100">
                           {typeof value === 'object' ? JSON.stringify(value) : String(value)}
                         </span>

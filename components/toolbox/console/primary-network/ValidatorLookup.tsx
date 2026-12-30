@@ -49,7 +49,7 @@ function formatAvax(nAvax: number): string {
 
 function MetricCard({ label, value, color, sub }: { label: string; value: string; color?: string; sub?: string }) {
   return (
-    <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-3">
+    <div className="bg-zinc-50 dark:bg-zinc-800/50 p-3">
       <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">{label}</p>
       <p className={`text-lg font-semibold ${color || 'text-zinc-900 dark:text-zinc-100'}`}>{value}</p>
       {sub && <p className="text-xs text-zinc-400 mt-0.5">{sub}</p>}
@@ -77,7 +77,7 @@ function DetailRow({
             <span className="cursor-help text-zinc-300 dark:text-zinc-600 hover:text-zinc-500 dark:hover:text-zinc-400 text-xs">
               ⓘ
             </span>
-            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover:block w-52 px-2.5 py-1.5 text-xs text-white bg-zinc-900 dark:bg-zinc-700 rounded-md shadow-lg z-10 leading-relaxed pointer-events-none">
+            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover:block w-52 px-2.5 py-1.5 text-xs text-white bg-zinc-900 dark:bg-zinc-700 shadow-lg z-10 leading-relaxed pointer-events-none">
               {tooltip}
             </span>
           </span>
@@ -131,19 +131,19 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
     v >= 99
       ? 'text-emerald-600 dark:text-emerald-400'
       : v >= 80
-        ? 'text-yellow-600 dark:text-yellow-400'
+        ? 'text-amber-600 dark:text-amber-400'
         : 'text-red-600 dark:text-red-400';
   const missColor = (v: number) =>
     v === 0
       ? 'text-emerald-600 dark:text-emerald-400'
       : v < 5
-        ? 'text-yellow-600 dark:text-yellow-400'
+        ? 'text-amber-600 dark:text-amber-400'
         : 'text-red-600 dark:text-red-400';
   const daysColor = (v: number) =>
     v < 7
       ? 'text-red-600 dark:text-red-400'
       : v < 30
-        ? 'text-yellow-600 dark:text-yellow-400'
+        ? 'text-amber-600 dark:text-amber-400'
         : 'text-emerald-600 dark:text-emerald-400';
 
   return (
@@ -158,13 +158,13 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
             value={nodeId}
             onChange={(e) => setNodeId(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleLookup()}
-            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2.5 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
           />
         </div>
         <button
           onClick={handleLookup}
           disabled={loading || !nodeId.trim()}
-          className="px-5 py-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-lg text-sm font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-5 py-2.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {loading ? 'Looking up...' : 'Lookup'}
         </button>
@@ -172,7 +172,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
 
       {/* Error */}
       {error && (
-        <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-600 dark:text-red-400">
+        <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-sm text-red-600 dark:text-red-400">
           {error}
         </div>
       )}
@@ -188,7 +188,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
               </h3>
               <button
                 onClick={copyNodeId}
-                className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded transition-colors shrink-0 translate-y-1.5"
+                className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0 translate-y-1.5"
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -199,7 +199,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
             </div>
             <div className="flex items-center gap-3 flex-wrap">
               {data.version && (
-                <span className="text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded">
+                <span className="text-xs text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5">
                   {data.version}
                 </span>
               )}
@@ -208,7 +208,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
                 href={`/explorer/mainnet/p-chain/node/${encodeURIComponent(data.node_id)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                className="text-xs text-zinc-900 dark:text-zinc-100 underline underline-offset-4"
               >
                 Full Details &rarr;
               </a>
@@ -243,7 +243,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
 
           {/* Staking Details */}
           <div className="grid md:grid-cols-2 gap-4">
-            <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
+            <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4">
               <h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-2 flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-zinc-400" /> Staking
               </h4>
@@ -275,7 +275,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
               />
             </div>
 
-            <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
+            <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4">
               <h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-2 flex items-center gap-1.5">
                 <Activity className="h-3.5 w-3.5 text-zinc-400" /> Health
               </h4>
@@ -308,7 +308,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
                 value={String(data.bench_observers)}
                 color={
                   data.bench_observers > 0
-                    ? 'text-yellow-600 dark:text-yellow-400'
+                    ? 'text-amber-600 dark:text-amber-400'
                     : 'text-emerald-600 dark:text-emerald-400'
                 }
                 tooltip="Number of peers that have benched this validator due to repeated unresponsiveness (failing to reply to messages). Non-zero values may indicate connectivity or performance issues."
@@ -341,7 +341,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
               const pct = (v: number) => ((v / total) * 100).toFixed(1);
 
               return (
-                <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
+                <div className="bg-zinc-50 dark:bg-zinc-800/50 p-4">
                   <h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-3 flex items-center gap-1.5">
                     <Blocks className="h-3.5 w-3.5 text-zinc-400" /> Proposal Timing (14d)
                   </h4>
@@ -352,7 +352,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
                     />
                     {slot1 > 0 && (
                       <div
-                        className="bg-yellow-500 dark:bg-yellow-400 transition-all"
+                        className="bg-amber-500 dark:bg-amber-400 transition-all"
                         style={{ width: `${pct(slot1)}%` }}
                       />
                     )}
@@ -365,19 +365,19 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
                   </div>
                   <div className="grid grid-cols-3 gap-4 text-center text-sm">
                     <div>
-                      <span className="inline-block w-2 h-2 rounded-sm bg-emerald-500 mr-1" />
+                      <span className="inline-block w-2 h-2 bg-emerald-500 mr-1" />
                       <span className="text-zinc-500 dark:text-zinc-400">Slot 0</span>
                       <p className="font-semibold text-emerald-600 dark:text-emerald-400">{pct(slot0)}%</p>
                       <p className="text-xs text-zinc-400">{slot0.toLocaleString()}</p>
                     </div>
                     <div>
-                      <span className="inline-block w-2 h-2 rounded-sm bg-yellow-500 mr-1" />
+                      <span className="inline-block w-2 h-2 bg-amber-500 mr-1" />
                       <span className="text-zinc-500 dark:text-zinc-400">Slot 1</span>
-                      <p className="font-semibold text-yellow-600 dark:text-yellow-400">{pct(slot1)}%</p>
+                      <p className="font-semibold text-amber-600 dark:text-amber-400">{pct(slot1)}%</p>
                       <p className="text-xs text-zinc-400">{slot1.toLocaleString()}</p>
                     </div>
                     <div>
-                      <span className="inline-block w-2 h-2 rounded-sm bg-red-500 mr-1" />
+                      <span className="inline-block w-2 h-2 bg-red-500 mr-1" />
                       <span className="text-zinc-500 dark:text-zinc-400">Slot 2+</span>
                       <p className="font-semibold text-red-600 dark:text-red-400">{pct(slot2plus)}%</p>
                       <p className="text-xs text-zinc-400">{slot2plus.toLocaleString()}</p>
@@ -388,7 +388,7 @@ function ValidatorLookupInner(_props: BaseConsoleToolProps) {
             })()}
 
           {data.bench_observers > 0 && (
-            <div className="flex items-center gap-2 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-sm text-yellow-700 dark:text-yellow-400">
+            <div className="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-sm text-amber-700 dark:text-amber-400">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               This validator currently has {data.bench_observers} bench observer(s). This may indicate connectivity or
               performance issues.

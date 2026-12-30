@@ -21,7 +21,7 @@ export function SetupStatusPill({ l1 }: { l1: CombinedL1 }) {
   if (isComplete) {
     return (
       <span
-        className="inline-flex h-9 items-center gap-1.5 border border-emerald-300 bg-emerald-50 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/30 dark:text-emerald-300"
+        className="inline-flex h-9 items-center gap-1.5 border border-emerald-300 bg-emerald-50 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/30 dark:text-emerald-300"
         aria-label="L1 fully configured"
       >
         <Check className="w-3 h-3" aria-hidden="true" />
@@ -40,7 +40,7 @@ export function SetupStatusPill({ l1 }: { l1: CombinedL1 }) {
               ? `Configuration ${done} of ${steps.length} complete. Next step: ${nextStep.shortLabel}. Click to view checklist.`
               : `Configuration ${done} of ${steps.length} complete. Click to view checklist.`
           }
-          className="inline-flex h-9 cursor-pointer items-center gap-2.5 border border-amber-300 bg-amber-50 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-amber-800 transition-colors hover:border-amber-500 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:border-amber-600"
+          className="inline-flex h-9 cursor-pointer items-center gap-2.5 border border-amber-300 bg-amber-50 px-3 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-amber-800 transition-colors hover:border-amber-500 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:border-amber-600"
         >
           <span className="tabular-nums">
             {done}/{steps.length} configured

@@ -198,7 +198,7 @@ function StatCell({
 }) {
   return (
     <div className="flex flex-col gap-1.5 px-5 py-5 md:px-6">
-      <span className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
+      <span className="flex items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
         {live ? <LiveDot /> : <Icon className="h-3 w-3" />}
         {label}
       </span>

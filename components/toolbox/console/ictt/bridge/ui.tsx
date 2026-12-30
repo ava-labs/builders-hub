@@ -11,7 +11,7 @@ import type { L1ListItem } from '@/components/toolbox/stores/l1ListStore';
 /* The ICTT wizard's shared voice: square hairline surfaces, mono eyebrows, ink outlines for the chosen option,
    underline + red arrow on hover (never a fill). */
 
-export const EYEBROW = 'font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400';
+export const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
 export const BODY = 'text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400';
 export const INK_TEXT = 'text-zinc-900 dark:text-zinc-50';
 export const MONO = 'font-mono text-[12.5px] tabular-nums text-zinc-900 dark:text-zinc-50';
@@ -24,7 +24,7 @@ export const MONO_FIELD = cn(FIELD, 'font-mono text-[12.5px] tabular-nums');
 
 /** A small square button fused to the right edge of a field (Max, Self, Verify). */
 export const FIELD_ADDON =
-  '-ml-px inline-flex h-10 shrink-0 items-center gap-1.5 border border-zinc-200 bg-white px-3 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-600 transition-colors hover:z-10 hover:border-zinc-900 hover:text-zinc-900 disabled:cursor-not-allowed disabled:text-zinc-400 disabled:hover:border-zinc-200 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:text-zinc-50 dark:disabled:text-zinc-600 dark:disabled:hover:border-zinc-800';
+  '-ml-px inline-flex h-10 shrink-0 items-center gap-1.5 border border-zinc-200 bg-white px-3 font-mono text-[10.5px] font-bold uppercase tracking-[0.08em] text-zinc-600 transition-colors hover:z-10 hover:border-zinc-900 hover:text-zinc-900 disabled:cursor-not-allowed disabled:text-zinc-400 disabled:hover:border-zinc-200 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:text-zinc-50 dark:disabled:text-zinc-600 dark:disabled:hover:border-zinc-800';
 
 /** The red arrow that slides in on hover; give the parent `group/<name>` and pass the matching hover class. */
 export function HoverArrow({ className }: { className?: string }) {
@@ -58,7 +58,7 @@ export function TextAction({
   className?: string;
 }) {
   const cls = cn(
-    'group/act inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] underline-offset-4 transition-colors hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50',
+    'group/act inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium underline-offset-4 transition-colors hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50',
     tone === 'ink'
       ? 'text-zinc-900 dark:text-zinc-100'
       : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
@@ -387,12 +387,7 @@ export function Dot({ tone, pulse = false, className }: { tone: Tone; pulse?: bo
 
 export function StatusTag({ tone, children, pulse }: { tone: Tone; children: ReactNode; pulse?: boolean }) {
   return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
-        WORD_TONE[tone],
-      )}
-    >
+    <span className={cn('inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium', WORD_TONE[tone])}>
       <Dot tone={tone} pulse={pulse} />
       {children}
     </span>
@@ -461,7 +456,7 @@ export function TimelineStep({
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="group/act inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="group/act inline-flex items-center gap-1 text-[13px] font-medium text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 underline underline-offset-4 dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             Explorer
             <HoverArrow />
@@ -479,13 +474,7 @@ export function TimelineStep({
 /* Loading, skeleton and empty states                                  */
 export function Loading({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p
-      role="status"
-      className={cn(
-        'flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400',
-        className,
-      )}
-    >
+    <p role="status" className={cn('flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400', className)}>
       <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" />
       {children}
     </p>
@@ -533,7 +522,7 @@ export const ChromeButton = forwardRef<
       ref={ref}
       type={type ?? 'button'}
       className={cn(
-        'group/act inline-flex h-9 items-center gap-2 border border-zinc-200 bg-white px-3 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100',
+        'group/act inline-flex h-9 items-center gap-2 border border-zinc-200 bg-white px-3 font-mono text-[10.5px] font-bold uppercase tracking-[0.08em] text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100',
         className,
       )}
       {...rest}

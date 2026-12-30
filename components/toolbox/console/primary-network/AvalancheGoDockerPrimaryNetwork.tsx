@@ -451,9 +451,7 @@ function AvalancheGoDockerPrimaryNetworkInner() {
                   aria-expanded={showAdvancedSettings}
                   className="group/adv flex h-11 w-full items-center justify-between gap-3 border border-zinc-200 bg-white/80 px-4 text-left transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950/80 dark:hover:border-zinc-600"
                 >
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-900 dark:text-zinc-100">
-                    Advanced settings
-                  </span>
+                  <span className="text-[13px] font-medium text-zinc-900 dark:text-zinc-100">Advanced settings</span>
                   <ChevronDown
                     className={cn(
                       'h-4 w-4 text-zinc-400 transition-transform group-hover/adv:text-zinc-900 dark:group-hover/adv:text-zinc-100',
@@ -768,9 +766,7 @@ function AvalancheGoDockerPrimaryNetworkInner() {
             <div className="h-fit min-w-0 lg:sticky lg:top-4">
               <div className="border border-zinc-200 bg-white/80 dark:border-zinc-800 dark:bg-zinc-950/80">
                 <div className="flex min-h-9 items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-50/80 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-900/40">
-                  <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 dark:text-zinc-400">
-                    Configuration Preview
-                  </h4>
+                  <h4 className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Configuration Preview</h4>
                   <span className={COUNT}>C-Chain config.json</span>
                 </div>
                 <div className="max-h-[600px] overflow-auto bg-zinc-50 p-3 dark:bg-zinc-900">
@@ -1356,7 +1352,7 @@ function Port({
         <span className="font-mono text-lg tabular-nums text-zinc-900 dark:text-zinc-50">{port}</span>
         <span
           className={cn(
-            'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
+            'inline-flex items-center gap-1.5 text-[13px] font-medium',
             required ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400',
           )}
         >
@@ -1391,7 +1387,7 @@ function KeyFile({
           {label}
         </span>
         {secret && (
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-red-700 dark:text-red-400">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-red-700 dark:text-red-400">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-red-500" />
             Secret
           </span>
@@ -1407,7 +1403,7 @@ function DocLink({ href, children }: { href: string; children: React.ReactNode }
   return (
     <a
       href={href}
-      className="group/doc inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+      className="group/doc inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-700 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
     >
       {children}
       <ArrowRight className="h-3 w-3 -translate-x-1 text-[#E6212F] opacity-0 transition-all group-hover/doc:translate-x-0 group-hover/doc:opacity-100" />

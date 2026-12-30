@@ -98,7 +98,7 @@ export function IrreversibilityWarning({
   return (
     <div
       className={cn(
-        "rounded-xl border p-4",
+        "border p-4",
         config.container,
         className
       )}
@@ -132,13 +132,13 @@ export function IrreversibilityWarning({
             <label
               key={index}
               className={cn(
-                "flex items-center gap-3 cursor-pointer group p-2 rounded-xl transition-colors",
+                "flex items-center gap-3 cursor-pointer group p-2 transition-colors",
                 "hover:bg-black/5 dark:hover:bg-white/5"
               )}
             >
               <div
                 className={cn(
-                  "flex h-5 w-5 items-center justify-center rounded border-2 transition-all",
+                  "flex h-5 w-5 items-center justify-center border-2 transition-all",
                   checkedItems.has(index)
                     ? config.checkboxChecked
                     : config.checkboxBorder
@@ -175,7 +175,7 @@ export function IrreversibilityWarning({
               onClick={onCancel}
               disabled={isLoading}
               className={cn(
-                "px-4 py-2 text-sm font-medium rounded-xl transition-colors",
+                "px-4 py-2 text-sm font-medium transition-colors",
                 "border border-zinc-300 dark:border-zinc-600",
                 "text-zinc-700 dark:text-zinc-300",
                 "hover:bg-zinc-100 dark:hover:bg-zinc-800",
@@ -191,7 +191,7 @@ export function IrreversibilityWarning({
               onClick={onConfirm}
               disabled={!canProceed || isLoading}
               className={cn(
-                "px-4 py-2 text-sm font-medium rounded-xl transition-all",
+                "px-4 py-2 text-sm font-medium transition-all",
                 config.confirmBtn,
                 "disabled:opacity-50 disabled:cursor-not-allowed"
               )}

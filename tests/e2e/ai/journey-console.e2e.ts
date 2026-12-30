@@ -7,7 +7,7 @@ import { NAVIGATION_TIMEOUT, openAsReturningVisitor } from '../site/helpers';
 // A visitor without a wallet opens a Console tool from the Console home. Each tool page checks the wallet
 // later (ai/console-wallet-gate.e2e.ts), so these tests check only that the visitor reaches the tool.
 
-// The Console home and sidebar link "Create L1" to /console/create-l1, the questionnaire flow.
+// The Console home and sidebar link "Create L1" to /console/create-l1, where the visitor names the L1.
 test('visitor finds the tool to create an L1 from the Console home', async (fixtures) => {
   needsModel();
   const { app, agent, browser } = fixtures;

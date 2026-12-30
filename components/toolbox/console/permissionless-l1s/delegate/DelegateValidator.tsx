@@ -109,9 +109,11 @@ export default function DelegateValidator({ tokenType, onSuccess }: DelegateVali
           />
 
           {validatorSelection.nodeId && (
-            <div className="mt-3 bg-green-50 dark:bg-green-900/20 rounded-lg p-3 border border-green-200 dark:border-green-800">
-              <p className="text-xs text-green-700 dark:text-green-300 font-medium">Selected Validator</p>
-              <p className="text-sm font-mono text-green-900 dark:text-green-100 mt-1">{validatorSelection.nodeId}</p>
+            <div className="mt-3 bg-emerald-50 dark:bg-emerald-900/20 p-3 border border-emerald-200 dark:border-emerald-800">
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Selected Validator</p>
+              <p className="text-sm font-mono text-emerald-900 dark:text-emerald-100 mt-1">
+                {validatorSelection.nodeId}
+              </p>
             </div>
           )}
         </Step>

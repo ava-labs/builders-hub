@@ -113,7 +113,7 @@ const buttonVariants = ({
   className?: string;
 } = {}) =>
   cn(
-    'inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors sm:w-auto',
+    'inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors sm:w-auto',
     VARIANTS[variant],
     'disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-50 disabled:text-zinc-400 dark:disabled:border-zinc-800 dark:disabled:bg-zinc-900 dark:disabled:text-zinc-500',
     className,

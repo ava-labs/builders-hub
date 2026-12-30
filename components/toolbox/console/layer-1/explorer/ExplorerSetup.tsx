@@ -108,7 +108,7 @@ export default function ExplorerSetup() {
               href="https://github.com/ava-labs/avalanche-deploy"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-500 hover:underline"
+              className="text-zinc-900 underline underline-offset-4 dark:text-zinc-100"
             >
               avalanche-deploy
             </a>{' '}
@@ -120,9 +120,9 @@ export default function ExplorerSetup() {
                 key={m.value}
                 type="button"
                 onClick={() => setMethod(m.value)}
-                className={`p-3 rounded-xl border-2 text-left transition-all ${
+                className={`p-3 border-2 text-left transition-all ${
                   method === m.value
-                    ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
+                    ? 'border-zinc-900 bg-zinc-50 dark:bg-zinc-900/20 dark:border-zinc-100'
                     : 'border-zinc-200 dark:border-zinc-700 hover:border-zinc-300 dark:hover:border-zinc-600'
                 }`}
               >
@@ -164,7 +164,7 @@ export default function ExplorerSetup() {
           )}
 
           {networkMismatch && (
-            <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-sm">
+            <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 text-sm">
               This chain is on <strong>{chainIsTestnet ? 'Fuji' : 'Mainnet'}</strong> but your wallet is connected to{' '}
               <strong>{walletIsTestnet ? 'Fuji' : 'Mainnet'}</strong>. The commands below target the chain's network.
             </div>

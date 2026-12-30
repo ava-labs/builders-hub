@@ -7,11 +7,11 @@ import { AvaxLogo } from '@/components/toolbox/console/create-l1/icons';
 import type { L1ListItem } from '@/components/toolbox/stores/l1ListStore';
 import type { RelayerConfig } from './types';
 
-export const EYEBROW = 'font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400';
-export const COUNT = 'font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400 dark:text-zinc-500';
+export const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
+export const COUNT = 'text-[13px] tabular-nums text-zinc-400 dark:text-zinc-500';
 
 const BTN =
-  'group/btn inline-flex h-9 shrink-0 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'group/btn inline-flex h-9 shrink-0 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 export const BTN_PRIMARY = cn(
   BTN,
   'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300',
@@ -71,9 +71,7 @@ export function ChainMark({
       ) : logoUrl ? (
         <img src={logoUrl} alt="" className="h-full w-full object-contain p-0.5" />
       ) : (
-        <span className="font-mono text-[11px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
-          {name.charAt(0)}
-        </span>
+        <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{name.charAt(0)}</span>
       )}
     </span>
   );
@@ -158,9 +156,7 @@ function ChainColumn({
           <span className="font-mono text-[11px] font-bold tabular-nums text-[#E6212F]">
             {String(n).padStart(2, '0')}
           </span>
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
-            {title}
-          </span>
+          <span className="text-[13px] font-medium text-zinc-900 dark:text-zinc-100">{title}</span>
           <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
           <span className={COUNT}>{selected.length} picked</span>
         </p>
@@ -187,9 +183,7 @@ function ChainColumn({
 export function NoChains() {
   return (
     <div className="flex flex-col items-start gap-2 border border-zinc-200 bg-white/80 px-5 py-6 dark:border-zinc-800 dark:bg-zinc-950/80">
-      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-        No L1s in your list yet
-      </p>
+      <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">No L1s in your list yet</p>
       <p className="text-[13px] text-zinc-500 dark:text-zinc-400">Create an L1 first, then set up a relayer for it.</p>
     </div>
   );
@@ -309,7 +303,7 @@ export function BalanceRows({
           type="button"
           onClick={onRefresh}
           disabled={isLoadingBalances}
-          className="-m-1.5 inline-flex items-center gap-1.5 p-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 transition-colors hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="-m-1.5 inline-flex items-center gap-1.5 p-1.5 text-[13px] text-zinc-500 transition-colors hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:text-zinc-100"
         >
           <RefreshCw className={cn('h-3 w-3', isLoadingBalances && 'animate-spin')} />
           Refresh

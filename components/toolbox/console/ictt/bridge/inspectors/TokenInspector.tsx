@@ -419,7 +419,7 @@ function WrapNativePanel({ existingAddress, onTokenSelected }: WrapNativePanelPr
           />
           {isAlreadyActive ? (
             <div
-              className="flex h-10 items-center justify-center gap-2 border border-zinc-200 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-600 dark:border-zinc-800 dark:text-zinc-300"
+              className="flex h-10 items-center justify-center gap-2 border border-zinc-200 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-600 dark:border-zinc-800 dark:text-zinc-300"
               aria-disabled
             >
               <Check aria-hidden className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -631,7 +631,7 @@ function WrapField({ id, label, unit, amount, onChange, onMax, onSubmit, isBusy,
               placeholder="0.0"
               className={`${MONO_FIELD} pr-16`}
             />
-            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-[10.5px] uppercase tracking-[0.12em] text-zinc-400">
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] text-zinc-400">
               {unit}
             </span>
           </div>

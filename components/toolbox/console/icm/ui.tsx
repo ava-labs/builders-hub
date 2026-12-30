@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, Check, Copy, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LiveDot } from '@/components/explorer-v2/ui';
 
-export const EYEBROW = 'font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400';
+export const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
 export const MONO_VALUE = 'font-mono text-[12.5px] tabular-nums text-zinc-900 dark:text-zinc-50';
 export const BODY = 'text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400';
 /** The selected-cell outline every choice grid shares. */
@@ -33,7 +33,7 @@ export function DocsLink({ href, children }: { href: string; children: ReactNode
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group/link inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-50"
+      className="group/link inline-flex items-center gap-1.5 text-[13px] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 underline underline-offset-4 dark:text-zinc-400 dark:hover:text-zinc-50"
     >
       {children}
       <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
@@ -87,9 +87,7 @@ export function Facts({ children }: { children: ReactNode }) {
 export function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:gap-6">
-      <dt className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-36 dark:text-zinc-500">
-        {label}
-      </dt>
+      <dt className="shrink-0 text-[13px] font-medium text-zinc-400 sm:w-36 dark:text-zinc-500">{label}</dt>
       <dd className="min-w-0 text-[13px] font-medium text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50">
         {children}
       </dd>
@@ -219,14 +217,12 @@ export function CommandBlock({ title = 'Shell', command }: { title?: string; com
   return (
     <div className="border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex min-h-9 items-center justify-between gap-4 border-b border-zinc-200 px-4 py-2 dark:border-zinc-800">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 dark:text-zinc-400">
-          {title}
-        </p>
+        <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{title}</p>
         <button
           type="button"
           onClick={copy}
           aria-label={copied ? 'Copied' : 'Copy command'}
-          className="-m-1 inline-flex items-center gap-1.5 p-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="-m-1 inline-flex items-center gap-1.5 p-1 text-[13px] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
         >
           {copied ? (
             <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />

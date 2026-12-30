@@ -113,15 +113,11 @@ const ClaimDelegationFees: React.FC<ClaimDelegationFeesProps> = ({
 
       <dl className="divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-6">
-          <dt className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-32 dark:text-zinc-500">
-            Staking
-          </dt>
+          <dt className="shrink-0 text-[13px] font-medium text-zinc-400 sm:w-32 dark:text-zinc-500">Staking</dt>
           <dd className="font-mono text-[13px] text-zinc-900 dark:text-zinc-50">{tokenLabel}</dd>
         </div>
         <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-6">
-          <dt className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-32 dark:text-zinc-500">
-            Validation ID
-          </dt>
+          <dt className="shrink-0 text-[13px] font-medium text-zinc-400 sm:w-32 dark:text-zinc-500">Validation ID</dt>
           <dd className="min-w-0">
             {validationID ? (
               <HashChip value={validationID} len={18} />
@@ -133,9 +129,7 @@ const ClaimDelegationFees: React.FC<ClaimDelegationFeesProps> = ({
       </dl>
 
       <div className="flex flex-col gap-2">
-        <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          About delegation fees
-        </p>
+        <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">About delegation fees</p>
         <ul className="flex flex-col gap-1.5 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
           {[
             'The fee rate is set when the validator registers (delegation fee basis points).',
@@ -162,10 +156,7 @@ const ClaimDelegationFees: React.FC<ClaimDelegationFeesProps> = ({
       </Button>
 
       {txHash && !confirmed && (
-        <p
-          role="status"
-          className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-        >
+        <p role="status" className="flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
           Submitted · waiting for confirmation
         </p>

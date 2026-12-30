@@ -167,36 +167,28 @@ export function StorageRequirements({
   return (
     <div className="mt-4 border border-zinc-200 bg-white/80 dark:border-zinc-800 dark:bg-zinc-950/80">
       <div className="flex min-h-9 items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-50/80 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-900/40">
-        <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 dark:text-zinc-400">
-          Storage Requirements
-        </h4>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+        <h4 className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Storage Requirements</h4>
+        <span className="text-[13px] text-zinc-400 dark:text-zinc-500">
           {network === 'fuji' ? 'Fuji' : 'Mainnet'} · estimate
         </span>
       </div>
 
       <dl className="grid grid-cols-3 divide-x divide-zinc-200 border-b border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
         <div className="flex flex-col gap-1 px-4 py-3">
-          <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-            Initial
-          </dt>
+          <dt className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Initial</dt>
           <dd className="font-mono text-lg tabular-nums tracking-tight text-zinc-900 dark:text-zinc-50">
             {formatStorage(estimate.initial)}
           </dd>
         </div>
         <div className="flex flex-col gap-1 px-4 py-3">
-          <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-            Growth
-          </dt>
+          <dt className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Growth</dt>
           <dd className="font-mono text-lg tabular-nums tracking-tight text-zinc-900 dark:text-zinc-50">
             +{formatStorage(estimate.monthlyGrowth)}
             <span className="text-sm font-normal text-zinc-400 dark:text-zinc-500">/mo</span>
           </dd>
         </div>
         <div className="flex flex-col gap-1 px-4 py-3">
-          <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-            After 1 yr
-          </dt>
+          <dt className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">After 1 yr</dt>
           <dd className="font-mono text-lg tabular-nums tracking-tight text-zinc-900 dark:text-zinc-50">
             {formatStorage(estimate.oneYearTotal)}
           </dd>
@@ -244,7 +236,7 @@ export function StorageRequirements({
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.12em]">
+        <div className="flex items-center gap-4 text-[13px]">
           <div className="flex items-center gap-1.5">
             <span className={`h-0.5 w-3 ${isArchival ? 'bg-[#E6212F]' : 'bg-zinc-900 dark:bg-zinc-100'}`} aria-hidden />
             <span className="text-zinc-600 dark:text-zinc-400">Your config</span>
@@ -278,11 +270,5 @@ const TAG_TONES = {
 } as const;
 
 function Tag({ tone, children }: { tone: keyof typeof TAG_TONES; children: React.ReactNode }) {
-  return (
-    <span
-      className={`border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] ${TAG_TONES[tone]}`}
-    >
-      {children}
-    </span>
-  );
+  return <span className={`border px-1.5 py-0.5 text-[13px] font-medium ${TAG_TONES[tone]}`}>{children}</span>;
 }

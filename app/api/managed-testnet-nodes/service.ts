@@ -193,7 +193,7 @@ export async function createDbNode(params: {
   const { userId, subnetId, blockchainId, newestNode, chainName } = params;
 
   const existingNode = await prisma.nodeRegistration.findFirst({
-    // Only treat nodes as "existing" if they're still within the 3-day TTL window.
+    // Only treat nodes as "existing" if they're still within the 7-day TTL window.
     // We intentionally do NOT mutate rows to mark them expired; expiry is time-based via `expires_at`.
     where: { user_id: userId, subnet_id: subnetId, node_index: newestNode.nodeIndex, expires_at: { gt: new Date() } }
   });

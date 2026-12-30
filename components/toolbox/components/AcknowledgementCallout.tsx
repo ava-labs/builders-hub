@@ -65,11 +65,7 @@ export function AcknowledgementCallout({
         <div className="flex items-start gap-3">
           <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', styles.icon)} />
           <div className="min-w-0 flex-1">
-            {title && (
-              <p className={cn('mb-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]', styles.eyebrow)}>
-                {title}
-              </p>
-            )}
+            {title && <p className={cn('mb-1.5 text-[13px] font-medium', styles.eyebrow)}>{title}</p>}
             <div className="text-[13px] leading-relaxed">{children}</div>
           </div>
         </div>

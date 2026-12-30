@@ -285,7 +285,7 @@ function BridgeLog({ events }: { events: ActivityEvent[] }) {
               <span className="md:hidden">↓</span>
               <span className="hidden md:inline">→</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors group-hover/act:text-zinc-900 group-hover/act:underline dark:text-zinc-400 dark:group-hover/act:text-zinc-100">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-500 underline-offset-4 transition-colors group-hover/act:text-zinc-900 group-hover/act:underline dark:text-zinc-400 dark:group-hover/act:text-zinc-100">
               {hasPending && <Dot tone="pending" pulse />}
               ICM log
               {hasEvents && <span className="tabular-nums">{count > 99 ? '99+' : count}</span>}

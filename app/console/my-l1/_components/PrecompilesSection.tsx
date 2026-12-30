@@ -98,7 +98,7 @@ export function PrecompilesSection({ l1, state }: { l1: CombinedL1; state: UseL1
       <div className={cn(NOTICE_WARN, 'flex items-start gap-4 p-5')}>
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <div className="min-w-0">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-900 dark:text-amber-200">
+          <p className="text-[13px] font-medium text-amber-900 dark:text-amber-200">
             Precompile state unavailable from this RPC
           </p>
           <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
@@ -147,7 +147,7 @@ function PrecompileTile({ precompile, active }: { precompile: PrecompileRow; act
         />
         <span
           className={cn(
-            'inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
+            'inline-flex items-center gap-1.5 text-[13px] font-medium',
             active ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400 dark:text-zinc-500',
           )}
         >
@@ -180,7 +180,7 @@ function PrecompileTile({ precompile, active }: { precompile: PrecompileRow; act
         {precompile.description}
       </span>
       {active && (
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500 transition-colors group-hover/door:text-zinc-900 dark:text-zinc-400 dark:group-hover/door:text-zinc-100">
+        <span className="text-[13px] font-medium text-zinc-500 transition-colors group-hover/door:text-zinc-900 dark:text-zinc-400 dark:group-hover/door:text-zinc-100">
           Open tool
         </span>
       )}

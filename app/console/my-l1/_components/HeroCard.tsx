@@ -156,7 +156,7 @@ function HealthPulse({ status, blockAgeSec }: { status: L1HealthStatus | undefin
     <UITooltip>
       <TooltipTrigger asChild>
         <span
-          className="inline-flex shrink-0 cursor-help items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400"
+          className="inline-flex shrink-0 cursor-help items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
           aria-label={tooltipLabel}
           role="status"
         >
@@ -274,7 +274,7 @@ function Tag({ children, tone }: { children: React.ReactNode; tone?: 'testnet' |
   return (
     <span
       className={cn(
-        'inline-flex items-center border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
+        'inline-flex items-center border px-1.5 py-0.5 text-[13px] font-medium',
         toneClass,
       )}
     >

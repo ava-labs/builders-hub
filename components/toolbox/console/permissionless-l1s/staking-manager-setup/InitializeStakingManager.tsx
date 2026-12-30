@@ -324,7 +324,7 @@ export function InitializeStakingManagerInner({ onSuccess, initialStakingType }:
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Left: Initialize Controls */}
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         <div className="p-4 space-y-3">
           {/* Step 1: Verify Contract Addresses */}
           <div onFocus={() => setActiveStep(0)}>
@@ -338,7 +338,7 @@ export function InitializeStakingManagerInner({ onSuccess, initialStakingType }:
                 <SelectSubnetId value={subnetIdInput} onChange={setSubnetIdInput} hidePrimaryNetwork={true} />
                 {vmcData.isLoading && <p className="text-xs text-zinc-400">Resolving validator manager...</p>}
                 {validatorManagerAddressInput && blockchainIdInput && (
-                  <div className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 text-xs space-y-1">
+                  <div className="p-2 bg-zinc-50 dark:bg-zinc-800/50 text-xs space-y-1">
                     <div className="flex justify-between">
                       <span className="text-zinc-500">Validator Manager</span>
                       <code className="text-zinc-700 dark:text-zinc-300 font-mono">
@@ -365,7 +365,7 @@ export function InitializeStakingManagerInner({ onSuccess, initialStakingType }:
                   <button
                     onClick={checkIfInitialized}
                     disabled={isChecking || !stakingManagerAddressInput}
-                    className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50 mb-0.5"
+                    className="p-1.5 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50 mb-0.5"
                     title="Check status"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 text-zinc-500 ${isChecking ? 'animate-spin' : ''}`} />
@@ -399,7 +399,7 @@ export function InitializeStakingManagerInner({ onSuccess, initialStakingType }:
 
                 {isInitialized !== null && (
                   <div
-                    className={`text-xs flex items-center gap-1 ${isInitialized ? 'text-amber-600' : 'text-green-600'}`}
+                    className={`text-xs flex items-center gap-1 ${isInitialized ? 'text-amber-600' : 'text-emerald-600'}`}
                   >
                     {isInitialized ? (
                       <>

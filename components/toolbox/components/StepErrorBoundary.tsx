@@ -102,9 +102,7 @@ export class StepErrorBoundary extends React.Component<StepErrorBoundaryProps, S
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-red-700 dark:text-red-400">
-                Step error
-              </p>
+              <p className="text-[13px] font-medium text-red-700 dark:text-red-400">Step error</p>
               <p className="text-[13px] font-medium text-red-800 dark:text-red-300">
                 {this.props.fallbackMessage || 'This step encountered an error'}
               </p>
@@ -114,7 +112,7 @@ export class StepErrorBoundary extends React.Component<StepErrorBoundaryProps, S
               <button
                 type="button"
                 onClick={this.handleManualRetry}
-                className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-red-700 underline-offset-4 transition-colors hover:text-red-900 hover:underline dark:text-red-300 dark:hover:text-red-100"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-red-700 underline-offset-4 transition-colors hover:text-red-900 hover:underline dark:text-red-300 dark:hover:text-red-100"
               >
                 <RotateCcw className="h-3 w-3" />
                 Try again

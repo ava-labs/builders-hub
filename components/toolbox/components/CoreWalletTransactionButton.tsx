@@ -2,8 +2,9 @@
 
 import { type ReactNode, useId } from 'react';
 import { cn } from '../lib/utils';
+import { Button } from './Button';
 import { useWalletStore } from '../stores/walletStore';
-import { ArrowRight, Loader2, Terminal } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 import { CliAlternative } from '@/components/console/cli-alternative';
 import { ConnectedWalletIcon, useConnectedWalletName } from './ConnectedWalletIcon';
 
@@ -28,7 +29,7 @@ interface CoreWalletTransactionButtonProps {
 
 /**
  * A P-Chain transaction button that adapts based on wallet type:
- * - Core or a Console wallet: a transaction card that signs in the browser, marked with the signing wallet
+ * - Core or a Console wallet: a button that signs in the browser, with the signing wallet named beside it
  * - Any other EVM wallet: the platform-cli command becomes the way to run it
  */
 export function CoreWalletTransactionButton({
@@ -48,30 +49,25 @@ export function CoreWalletTransactionButton({
   if (coreWalletClient) {
     return (
       <div className={cn('flex flex-col gap-4', className)}>
-        <button
-          type="button"
-          onClick={onClick}
-          disabled={disabled || loading}
-          aria-busy={loading}
-          aria-describedby={descriptionId}
-          className="group flex w-full items-center gap-4 border border-zinc-900 bg-zinc-900 px-5 py-4 text-left text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-50 disabled:text-zinc-400 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:disabled:border-zinc-800 dark:disabled:bg-zinc-900 dark:disabled:text-zinc-500"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-current/20 bg-white/10 group-disabled:bg-transparent dark:bg-zinc-900/10">
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ConnectedWalletIcon className="h-4 w-4" />}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button
+            onClick={onClick}
+            disabled={disabled}
+            loading={loading}
+            loadingText={loadingText}
+            aria-describedby={descriptionId}
+          >
+            {children}
+          </Button>
+          {/* A description, not part of the name: the button's name is the plain action ('Convert to L1'). */}
+          <span
+            id={descriptionId}
+            className="inline-flex items-center gap-1.5 text-[13px] text-zinc-500 dark:text-zinc-400"
+          >
+            <ConnectedWalletIcon className="h-3.5 w-3.5" />
+            {loading ? 'Waiting on the P-Chain' : `Signs with ${walletName}`}
           </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-mono text-[12px] font-bold uppercase tracking-[0.14em]">
-              {loading ? loadingText || 'Working…' : children}
-            </span>
-            {/* A description, not part of the name: the button's name is the plain action ('Convert to L1'). */}
-            <span id={descriptionId} aria-hidden="true" className="mt-0.5 block text-[12px] opacity-70">
-              {loading ? 'Waiting on the P-Chain' : `Signs with ${walletName}`}
-            </span>
-          </span>
-          {!loading && (
-            <ArrowRight className="h-4 w-4 shrink-0 text-[#E6212F] transition-transform group-hover:translate-x-0.5 group-disabled:text-current" />
-          )}
-        </button>
+        </div>
         {cliCommand && <CliAlternative command={cliCommand} download={downloadFile} />}
       </div>
     );
@@ -90,13 +86,7 @@ export function CoreWalletTransactionButton({
           <CliAlternative command={cliCommand} download={downloadFile} />
         </>
       ) : (
-        <button
-          type="button"
-          disabled
-          className="inline-flex h-10 w-full cursor-not-allowed items-center justify-center border border-zinc-200 bg-zinc-50 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500"
-        >
-          {children}
-        </button>
+        <Button disabled>{children}</Button>
       )}
     </div>
   );

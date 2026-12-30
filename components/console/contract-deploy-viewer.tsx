@@ -146,7 +146,7 @@ export function ContractDeployViewer({
       <div>{children}</div>
 
       {/* Right: Source Code Viewer - Sticky on scroll */}
-      <div className="lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden h-[500px]">
+      <div data-code-panel className="lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden h-[500px]">
         {/* Tab Bar */}
         <div className="shrink-0 flex items-center gap-5 px-4 border-b border-zinc-200 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/40">
           {contracts.map((contract, i) => (
@@ -154,7 +154,7 @@ export function ContractDeployViewer({
               key={contract.filename}
               onClick={() => setActiveTab(i)}
               className={cn(
-                "-mb-px flex items-center gap-2 border-b-2 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-colors",
+                "-mb-px flex items-center gap-2 border-b-2 py-2.5 text-[13px] font-medium transition-colors",
                 activeTab === i
                   ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
                   : "border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"

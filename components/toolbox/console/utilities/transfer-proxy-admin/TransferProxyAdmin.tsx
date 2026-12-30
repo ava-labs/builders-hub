@@ -211,7 +211,7 @@ function TransferProxyAdmin({ onSuccess }: BaseConsoleToolProps) {
       </Steps>
 
       {currentOwner?.toLowerCase() === newOwner?.toLowerCase() && newOwner && (
-        <p className="mt-4 text-yellow-600">The new owner address is the same as the current owner</p>
+        <p className="mt-4 text-amber-600">The new owner address is the same as the current owner</p>
       )}
     </>
   );

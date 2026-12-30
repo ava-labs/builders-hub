@@ -44,7 +44,7 @@ export default function DeleteConfirmDialog({
             <div className="space-y-3">
               <p>Are you sure you want to delete this API key? This action cannot be undone.</p>
 
-              <div className="bg-zinc-50 dark:bg-zinc-900 rounded-lg p-3 space-y-2">
+              <div className="bg-zinc-50 dark:bg-zinc-900 p-3 space-y-2">
                 <div>
                   <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Alias:</span>
                   <span className="ml-2 font-mono text-zinc-900 dark:text-white">{apiKey.alias}</span>
@@ -55,7 +55,7 @@ export default function DeleteConfirmDialog({
                 </div>
               </div>
 
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3">
                 <p className="text-sm text-red-800 dark:text-red-200">
                   <strong>Warning:</strong> Any applications using this API key will immediately lose access to the
                   Glacier API.

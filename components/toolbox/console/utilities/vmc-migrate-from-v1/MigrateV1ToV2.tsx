@@ -136,7 +136,7 @@ function MigrateV1ToV2({ onSuccess }: BaseConsoleToolProps) {
   return (
     <>
       <div className="space-y-6">
-        <div className="bg-zinc-100 dark:bg-zinc-800 p-4 rounded-xl text-sm mb-4">
+        <div className="bg-zinc-100 dark:bg-zinc-800 p-4 text-sm mb-4">
           <p className="mb-2">
             <strong>Note:</strong> This tool is only required if your L1 has the Validator Manager contract version 1
             deployed. If you have deployed the Validator Manager contract with this Toolbox, it is already the version
@@ -161,7 +161,7 @@ function MigrateV1ToV2({ onSuccess }: BaseConsoleToolProps) {
               href="https://github.com/ava-labs/icm-services/blob/validator-manager-v2.1.0/contracts/validator-manager/MigratingFromV1.md"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-500 hover:underline inline-flex items-center gap-1"
+              className="text-zinc-900 underline underline-offset-4 inline-flex items-center gap-1 dark:text-zinc-100"
             >
               official migration guide
               <ExternalLink className="h-3 w-3" />
@@ -203,7 +203,7 @@ function MigrateV1ToV2({ onSuccess }: BaseConsoleToolProps) {
             Migrate Validator
           </Button>
 
-          {error && <div className="text-red-500 text-sm p-3 bg-red-50 dark:bg-red-900/30 rounded-xl">{error}</div>}
+          {error && <div className="text-red-500 text-sm p-3 bg-red-50 dark:bg-red-900/30">{error}</div>}
 
           {txHash && (
             <div className="space-y-2">
@@ -212,7 +212,7 @@ function MigrateV1ToV2({ onSuccess }: BaseConsoleToolProps) {
                 href={`https://explorer.avax.network/tx/${txHash}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-blue-500 hover:underline flex items-center gap-1"
+                className="text-sm text-zinc-900 underline underline-offset-4 flex items-center gap-1 dark:text-zinc-100"
               >
                 View on Explorer
                 <ExternalLink className="h-3 w-3" />

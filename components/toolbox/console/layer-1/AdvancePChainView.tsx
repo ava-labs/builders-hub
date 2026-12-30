@@ -146,7 +146,7 @@ function AdvancePChainView({ onSuccess }: BaseConsoleToolProps) {
       ) : (
         <>
           {/* The three heights, in the docs page's vocabulary */}
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 space-y-3">
+          <div className="border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 {selectedL1 ? `${selectedL1.name}: P-Chain view` : 'P-Chain view'}
@@ -189,18 +189,18 @@ function AdvancePChainView({ onSuccess }: BaseConsoleToolProps) {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="text-xs text-zinc-400 dark:text-zinc-500 font-mono">{HEIGHTS_FOOTER}</div>
               {status.status.state === 'satisfied' && (
-                <span className="text-xs px-2 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                <span className="text-xs px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400">
                   {explicitTarget !== null ? 'covers your target' : 'current'}
                 </span>
               )}
               {(status.status.state === 'stale-sealable' || status.status.state === 'stale-waiting') && (
-                <span className="text-xs px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                <span className="text-xs px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
                   stale
                   {status.status.heightLag !== null ? `, ${formatHeight(status.status.heightLag)} blocks behind` : ''}
                 </span>
               )}
               {status.status.state === 'unknown' && (
-                <span className="text-xs px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300">
+                <span className="text-xs px-2 py-0.5 bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300">
                   unknown
                 </span>
               )}
@@ -216,7 +216,7 @@ function AdvancePChainView({ onSuccess }: BaseConsoleToolProps) {
                   block-producing transactions without verifying the result. To read the state yourself, run this
                   against your own node:
                 </span>
-                <pre className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 rounded p-2 overflow-x-auto whitespace-pre">
+                <pre className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 p-2 overflow-x-auto whitespace-pre">
                   {curlSnippet}
                 </pre>
               </div>

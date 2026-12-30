@@ -375,24 +375,24 @@ const SubmitPChainTxRemoval: React.FC<SubmitPChainTxRemovalProps> = ({
         </div>
         {step1Complete && eventData && (
           <div className="mt-2 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs text-green-700 dark:text-green-400 font-mono">
-              <span className="text-green-600 font-sans font-medium">Validation ID:</span>
-              <code className="bg-green-100 dark:bg-green-900/30 px-1.5 py-0.5 rounded text-[10px]">
+            <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-mono">
+              <span className="text-emerald-600 font-sans font-medium">Validation ID:</span>
+              <code className="bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 text-[10px]">
                 {eventData.validationID}
               </code>
             </div>
             {eventData.weight > 0n && (
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-green-600 dark:text-green-400 font-medium">Weight:</span>
-                <code className="bg-green-100 dark:bg-green-900/30 px-1.5 py-0.5 rounded text-[10px] font-mono">
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Weight:</span>
+                <code className="bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 text-[10px] font-mono">
                   {eventData.weight.toString()}
                 </code>
               </div>
             )}
             {eventData.endTime > 0n && (
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-green-600 dark:text-green-400 font-medium">End Time:</span>
-                <code className="bg-green-100 dark:bg-green-900/30 px-1.5 py-0.5 rounded text-[10px] font-mono">
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">End Time:</span>
+                <code className="bg-emerald-100 dark:bg-emerald-900/30 px-1.5 py-0.5 text-[10px] font-mono">
                   {eventData.endTime.toString()}
                 </code>
               </div>
@@ -419,7 +419,7 @@ const SubmitPChainTxRemoval: React.FC<SubmitPChainTxRemovalProps> = ({
       >
         {step2Complete ? (
           <div className="mt-2 space-y-1">
-            <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400">
+            <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
               <Check className="w-3.5 h-3.5" />
               <span className="text-xs font-medium">Signatures aggregated</span>
             </div>

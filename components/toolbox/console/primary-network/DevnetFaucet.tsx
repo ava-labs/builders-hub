@@ -67,7 +67,7 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
       className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
       title={`Copy ${label || text}`}
     >
-      {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
       {copied ? 'Copied' : label || 'Copy'}
     </button>
   );
@@ -255,7 +255,7 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
           <div className="flex items-center justify-between">
             <span className="text-sm text-zinc-600 dark:text-zinc-400">RPC Endpoint</span>
             <div className="flex items-center gap-2">
-              <code className="text-sm font-mono text-zinc-900 dark:text-white bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded">
+              <code className="text-sm font-mono text-zinc-900 dark:text-white bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5">
                 {DEVNET_RPC_URL}
               </code>
               <CopyButton text={DEVNET_RPC_URL} label="RPC" />
@@ -264,7 +264,7 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
           <div className="flex items-center justify-between">
             <span className="text-sm text-zinc-600 dark:text-zinc-400">Chain ID</span>
             <div className="flex items-center gap-2">
-              <code className="text-sm font-mono text-zinc-900 dark:text-white bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded">
+              <code className="text-sm font-mono text-zinc-900 dark:text-white bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5">
                 {DEVNET_CHAIN_ID}
               </code>
               <CopyButton text={DEVNET_CHAIN_ID.toString()} label="Chain ID" />
@@ -305,7 +305,7 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
             <div className="flex items-center justify-between">
               <span className="text-sm text-zinc-600 dark:text-zinc-400">Faucet Address</span>
               <div className="flex items-center gap-2">
-                <code className="text-xs font-mono text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded truncate max-w-[200px]">
+                <code className="text-xs font-mono text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 truncate max-w-[200px]">
                   {faucetAddress}
                 </code>
                 <CopyButton text={faucetAddress} label="Address" />
@@ -316,7 +316,7 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
           <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800">
             <button
               onClick={handleSwitchNetwork}
-              className="w-full px-4 py-2 text-sm font-medium bg-zinc-800 dark:bg-zinc-700 text-white hover:bg-zinc-900 dark:hover:bg-zinc-600 transition-colors rounded flex items-center justify-center gap-2"
+              className="w-full px-4 py-2 text-sm font-medium bg-zinc-800 dark:bg-zinc-700 text-white hover:bg-zinc-900 dark:hover:bg-zinc-600 transition-colors flex items-center justify-center gap-2"
             >
               <ExternalLink className="w-4 h-4" />
               Add / Switch to Devnet in Wallet
@@ -366,14 +366,14 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                     setResult(null);
                   }}
                   placeholder="Enter your coupon code"
-                  className="w-full px-3 py-2 text-sm font-mono bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full px-3 py-2 text-sm font-mono bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900"
                 />
                 {couponError && <p className="text-xs text-red-500">{couponError}</p>}
                 <p className="text-xs text-zinc-500">Required to claim devnet AVAX without an Ava Labs account.</p>
               </div>
             )}
             {walletEVMAddress && (
-              <div className="flex items-center justify-between bg-zinc-100 dark:bg-zinc-800 rounded px-3 py-2">
+              <div className="flex items-center justify-between bg-zinc-100 dark:bg-zinc-800 px-3 py-2">
                 <div className="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
                   <Wallet className="w-3.5 h-3.5" />
                   Your Balance
@@ -433,7 +433,7 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                   setHasEditedRecipientAddress(true);
                 }}
                 placeholder="0x..."
-                className="w-full px-3 py-2 text-sm font-mono bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full px-3 py-2 text-sm font-mono bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900"
               />
               {recipientError && <p className="text-xs text-red-500">{recipientError}</p>}
             </div>
@@ -454,7 +454,7 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                     setAmountError(null);
                     setResult(null);
                   }}
-                  className="w-full px-3 py-2 pr-16 text-sm font-mono bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full px-3 py-2 pr-16 text-sm font-mono bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500">
                   AVAX
@@ -471,7 +471,7 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
             <button
               onClick={handleDrip}
               disabled={isDripping || !recipientAddress.trim() || !dripAmount.trim()}
-              className="w-full px-4 py-2 text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:bg-zinc-400 disabled:cursor-not-allowed rounded flex items-center justify-center gap-2"
+              className="w-full px-4 py-2 text-sm font-medium bg-zinc-900 text-white hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:bg-zinc-400 disabled:cursor-not-allowed flex items-center justify-center gap-2 dark:bg-zinc-100 dark:text-zinc-900"
             >
               <Droplets className="w-4 h-4" />
               {isDripping
@@ -484,7 +484,7 @@ function DevnetFaucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
             <div
               className={`mt-4 p-3 rounded text-sm ${
                 result.success
-                  ? 'bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-300'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
                   : 'bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300'
               }`}
             >

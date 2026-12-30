@@ -39,19 +39,18 @@ import { createMockValidator, type MockValidator } from './lib/mock-validator.ts
 import { aggregateThenSend, completeOnManager, registerOnPChain } from './lib/validator-steps.ts';
 
 // Tier 1 of the nightly Console suite: a fresh PoA L1 whose Validator Manager runs on the Fuji C-Chain, made with
-// the Console, one member per Console step. No node runs the L1: the validators are mock validators
+// the Console, one member per Console stage. No node runs the L1: the validators are mock validators
 // (lib/mock-validator.ts), and the Primary Network signs every Warp message for a C-Chain manager.
 // lib/console-map.md lists the controls, success signals and traps of each step.
 //
-// Members 1 to 9 are the create flow of lib/create-l1.ts (questionnaire to Initialize Validator Set), which makes the
-// L1 with V0. The validator tools then add V1, change its weight, top up V0 and remove V1. Disable V0 refunds its
-// balance; teardown.ts is the backstop for a run that stops before it. The last member audits every send of the wallet
+// Members 1 to 5 are the create flow of lib/create-l1.ts (Design to Convert), which makes the L1 with V0. The
+// validator tools then add V1, change its weight, top up V0 and remove V1. Disable V0 refunds its balance; teardown.ts is the backstop for a run that stops before it. The last member audits every send of the wallet
 // (lib/audit.ts, TIER1_SENDS), so the group needs the signer to itself: member 1 stops when an earlier test file of
 // the process used it.
 //
 // The run also checks how the pages handle a wrong input, with no extra L1 and no extra tx:
-//   - the create flow (uxChecks): a reload between the two proxy deploys keeps the ProxyAdmin, and a blockchain ID in
-//     the Subnet ID field of Initialize Validator Set gets the 'not a blockchain ID' text;
+//   - the create flow (uxChecks): a wrong ID in 'Use a Subnet ID I already have' gets an error, a reload after Register
+//     keeps both IDs, and a rejection at the first contract shows its text and 'Try again' goes on;
 //   - Add V1: a weight of 25 (25% of the L1) gets the page's warning and its refusal, and no wallet request (the
 //     wallet rejects each eth_sendTransaction during the check, so a regressed page sends nothing);
 //   - a reload on the P-Chain Registration step keeps the L1 that the flow store holds;
@@ -632,7 +631,11 @@ describe('tier 1: PoA L1, manager on the C-Chain', { serial: true, retries: 0, t
     const { counts, problems } = expectedSends(readLedger(LEDGER), TIER1_SENDS);
     const audit = auditSends(signer, { ledgerPath: LEDGER, expect: counts, problems });
     note(`audit: ${audit.types.map((t) => `${t.txType} ${t.sent}`).join(', ')}`);
-    // The one user rejection of the run: the first click of the top-up. The 25% check rejected nothing.
-    expect(audit.userRejections, 'the user rejections of the run').toEqual(['avalanche_sendTransaction']);
+    // The two user rejections of the run: the first contract of the create flow (uxChecks) and the first click of the
+    // top-up. The 25% check rejected nothing.
+    expect(audit.userRejections, 'the user rejections of the run').toEqual([
+      'eth_sendTransaction',
+      'avalanche_sendTransaction',
+    ]);
   });
 });

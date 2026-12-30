@@ -317,10 +317,7 @@ function CreateManagedTestnetRelayerBase() {
         <h2>Fund relayer</h2>
         <p>Send gas tokens to the relayer address on every chain it serves.</p>
         {createdRelayerResponse && !createdRelayer && (
-          <div
-            role="status"
-            className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-          >
+          <div role="status" className="flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Loading relayer details
           </div>

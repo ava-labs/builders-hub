@@ -326,9 +326,9 @@ function RemoveExpiredValidatorRegistration() {
   const statusBadgeClass = (status?: number) => {
     switch (status) {
       case 1:
-        return 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300';
+        return 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900/30 dark:text-zinc-100';
       case 2:
-        return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300';
+        return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300';
       case 3:
         return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300';
       case 4:
@@ -470,15 +470,15 @@ function RemoveExpiredValidatorRegistration() {
       {/* Left: Controls and Results */}
       <div className="space-y-4">
         {/* Info Card */}
-        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800">
+        <div className="p-4 bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
             <div>
               <h3 className="text-sm font-medium text-amber-900 dark:text-amber-100">About Expired Registrations</h3>
               <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
                 When a validator registration is initiated but not completed before the expiry time, it gets stuck in{' '}
-                <code className="px-1 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40">PendingAdded</code> state. This
-                tool finds those expired registrations and allows you to remove them.
+                <code className="px-1 py-0.5 bg-amber-100 dark:bg-amber-900/40">PendingAdded</code> state. This tool
+                finds those expired registrations and allows you to remove them.
               </p>
             </div>
           </div>
@@ -487,7 +487,7 @@ function RemoveExpiredValidatorRegistration() {
         {error && <Alert variant="error">Error: {error}</Alert>}
 
         {/* L1 Selection */}
-        <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+        <div className="p-4 border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900">
           <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-3">1. Select L1</h3>
           <SelectSubnetId
             value={subnetId}
@@ -529,7 +529,7 @@ function RemoveExpiredValidatorRegistration() {
         </div>
 
         {/* Search Controls */}
-        <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+        <div className="p-4 border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900">
           <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100 mb-3">2. Search for Events</h3>
 
           <div className="space-y-3">
@@ -547,11 +547,11 @@ function RemoveExpiredValidatorRegistration() {
                   value={fromBlock}
                   onChange={(e) => setFromBlock(e.target.value)}
                   placeholder="Enter block number or leave blank"
-                  className="flex-1 px-3 py-2 text-sm border border-zinc-200 dark:border-zinc-700 rounded-xl bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+                  className="flex-1 px-3 py-2 text-sm border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
                 />
                 <button
                   onClick={() => setFromBlock('0')}
-                  className="px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-xl border border-zinc-200 dark:border-zinc-700 transition-colors"
+                  className="px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition-colors"
                 >
                   Search All
                 </button>
@@ -581,7 +581,7 @@ function RemoveExpiredValidatorRegistration() {
 
         {/* Results */}
         {events.length > 0 && (
-          <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+          <div className="p-4 border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">3. Expired Registrations</h3>
               <div className="flex items-center gap-2">
@@ -593,12 +593,14 @@ function RemoveExpiredValidatorRegistration() {
             </div>
 
             {filteredEvents.length === 0 ? (
-              <div className="p-4 rounded-xl bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800">
+              <div className="p-4 bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-medium text-green-900 dark:text-green-100">No Expired Registrations</p>
-                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                    <p className="text-sm font-medium text-emerald-900 dark:text-emerald-100">
+                      No Expired Registrations
+                    </p>
+                    <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-1">
                       All validator registrations are either active or have been properly processed.
                     </p>
                   </div>
@@ -614,7 +616,7 @@ function RemoveExpiredValidatorRegistration() {
                   return (
                     <div
                       key={`${ev.txHash}-${idx}`}
-                      className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50"
+                      className="p-4 border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50"
                     >
                       {/* Header */}
                       <div className="flex items-start justify-between gap-3 mb-3">
@@ -678,7 +680,7 @@ function RemoveExpiredValidatorRegistration() {
                           href={explorerUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                          className="mt-2 inline-flex items-center gap-1 text-xs text-zinc-900 dark:text-zinc-100 underline underline-offset-4"
                         >
                           View Transaction <ExternalLink className="w-3 h-3" />
                         </a>
@@ -686,7 +688,7 @@ function RemoveExpiredValidatorRegistration() {
 
                       {/* Action Result */}
                       {state?.error && (
-                        <div className="mt-3 p-2 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+                        <div className="mt-3 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
                           <div className="flex items-start gap-2">
                             <XCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                             <p className="text-xs text-red-700 dark:text-red-300">{state.error}</p>
@@ -694,16 +696,16 @@ function RemoveExpiredValidatorRegistration() {
                         </div>
                       )}
                       {state?.evmTxHash && (
-                        <div className="mt-3 p-2 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+                        <div className="mt-3 p-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
                           <div className="flex items-start gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                             <div className="text-xs">
-                              <p className="text-green-700 dark:text-green-300 font-medium">Removal Successful</p>
+                              <p className="text-emerald-700 dark:text-emerald-300 font-medium">Removal Successful</p>
                               <a
                                 href={getExplorerTxUrl(state.evmTxHash as unknown as string)}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-green-600 dark:text-green-400 hover:underline break-all"
+                                className="text-emerald-600 dark:text-emerald-400 underline underline-offset-4 break-all"
                               >
                                 {state.evmTxHash}
                               </a>
@@ -726,7 +728,7 @@ function RemoveExpiredValidatorRegistration() {
 
         {/* Empty State */}
         {!isLoading && !error && events.length === 0 && validatorManagerAddress && (
-          <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700">
+          <div className="p-4 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700">
             <div className="flex items-start gap-3">
               <Search className="w-5 h-5 text-zinc-400 shrink-0 mt-0.5" />
               <div>

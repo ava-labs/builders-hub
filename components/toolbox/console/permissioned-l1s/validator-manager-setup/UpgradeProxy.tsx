@@ -220,7 +220,7 @@ function UpgradeProxy({ onSuccess }: BaseConsoleToolProps) {
       </Steps>
 
       {!isUpgradeNeeded && currentImplementation && (
-        <p className="mt-4 text-green-600">No change needed - Already up to date</p>
+        <p className="mt-4 text-emerald-600">No change needed - Already up to date</p>
       )}
     </>
   );

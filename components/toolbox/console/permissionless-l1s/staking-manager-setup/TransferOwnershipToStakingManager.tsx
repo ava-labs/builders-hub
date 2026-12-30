@@ -44,7 +44,7 @@ export function TransferOwnershipToStakingManagerInner({
 
   return (
     <ContractDeployViewer contracts={CONTRACT_SOURCES}>
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         <div className="p-5 space-y-4">
           {!stakingManagerAddress && (
             <Alert variant="warning">No staking manager address found. Deploy and initialize first.</Alert>

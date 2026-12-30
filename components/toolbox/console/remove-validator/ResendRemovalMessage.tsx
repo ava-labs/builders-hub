@@ -75,9 +75,7 @@ export function ResendRemovalMessage({
       <div className="flex items-start gap-3">
         <RefreshCcw className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400">
-            Removal pending on the P-Chain
-          </p>
+          <p className="text-[13px] font-medium text-amber-700 dark:text-amber-400">Removal pending on the P-Chain</p>
           <p className="text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
             This validator is <code className="font-mono text-[12px]">PendingRemoved</code> on the L1, but the P-Chain
             hasn&apos;t acknowledged it yet. Usually the last warp message failed P-Chain verification because the
@@ -96,9 +94,7 @@ export function ResendRemovalMessage({
 
       {lastTxHash && !error && (
         <div className="flex flex-col gap-1.5 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            Resent · new transaction
-          </p>
+          <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Resent · new transaction</p>
           <HashChip value={lastTxHash} len={18} />
           <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
             Press <strong className="font-medium text-zinc-900 dark:text-zinc-100">Next</strong> to go to the P-Chain

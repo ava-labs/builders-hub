@@ -405,10 +405,7 @@ const InitiateValidatorRegistration: React.FC<InitiateValidatorRegistrationProps
       {error && <Alert variant="error">{error}</Alert>}
 
       {nodeID && preflight.isLoading && (
-        <p
-          role="status"
-          className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
-        >
+        <p role="status" className="flex items-center gap-2 text-[13px] text-zinc-500 dark:text-zinc-400">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
           Checking node status
         </p>
@@ -426,9 +423,7 @@ const InitiateValidatorRegistration: React.FC<InitiateValidatorRegistrationProps
       >
         {/* Contract parameters with presets */}
         <div className="flex flex-col gap-4">
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            Staking parameters
-          </p>
+          <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Staking parameters</p>
           <Input
             label="Stake Amount"
             value={stakeAmount}

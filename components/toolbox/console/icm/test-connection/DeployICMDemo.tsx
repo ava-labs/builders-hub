@@ -319,7 +319,7 @@ function DeployICMDemo({ onSuccess }: BaseConsoleToolProps) {
               href={`/explorer/fuji/c-chain/address/${SENDER_C_CHAIN_ADDRESS}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="group/link inline-flex max-w-full items-center gap-1.5 font-mono text-[12.5px] text-[#0061E2] underline-offset-4 hover:underline dark:text-[#5f9dff]"
+              className="group/link inline-flex max-w-full items-center gap-1.5 font-mono text-[12.5px] text-[#0061E2] underline-offset-4 underline underline-offset-4 dark:text-[#5f9dff]"
             >
               <span className="min-w-0 break-all">{SENDER_C_CHAIN_ADDRESS}</span>
               <HoverArrow />

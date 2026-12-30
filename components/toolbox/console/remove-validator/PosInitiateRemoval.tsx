@@ -261,9 +261,7 @@ function ProbeBanner({ probe, onRetry }: { probe: ProbeState; onRetry: () => voi
       <div className="flex items-start gap-3 border border-emerald-300 bg-white px-4 py-3 dark:border-emerald-900/70 dark:bg-zinc-950">
         <Shield className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400">
-            Keeps staking rewards
-          </p>
+          <p className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400">Keeps staking rewards</p>
           <p className="text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
             The L1 reports <span className="font-mono text-zinc-900 dark:text-zinc-100">{hours.toFixed(1)} h</span> of
             uptime. A signed uptime proof goes into the removal transaction.
@@ -285,9 +283,7 @@ function ProbeBanner({ probe, onRetry }: { probe: ProbeState; onRetry: () => voi
     <div className="flex items-start gap-3 border border-amber-300 bg-white px-4 py-3 dark:border-amber-900/70 dark:bg-zinc-950">
       <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400">
-          Forfeits staking rewards
-        </p>
+        <p className="text-[13px] font-medium text-amber-700 dark:text-amber-400">Forfeits staking rewards</p>
         <p className="text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-400">
           {reasonText} Force removal skips the uptime proof and goes ahead without rewards. To retry the uptime path
           against another node, add a custom Validators API URL below.
@@ -296,7 +292,7 @@ function ProbeBanner({ probe, onRetry }: { probe: ProbeState; onRetry: () => voi
           <button
             type="button"
             onClick={onRetry}
-            className="group/retry mt-1 inline-flex w-fit items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+            className="group/retry mt-1 inline-flex w-fit items-center gap-1 text-[13px] font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
           >
             Retry uptime probe
             <ArrowRight className="h-3 w-3 -translate-x-0.5 text-[#E6212F] transition-transform group-hover/retry:translate-x-0.5" />
@@ -330,7 +326,7 @@ function CustomUrlDetails({
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left"
       >
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+        <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
           Custom Validators API URL · optional
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${open ? 'rotate-180' : ''}`} />

@@ -117,7 +117,7 @@ export default function InitiateDelegatorRemovalStep() {
       <div className="space-y-4">
         {!store.subnetIdL1 && <Alert variant="warning">No L1 selected. Go back to the previous step.</Alert>}
 
-        <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
           <div className="p-4 space-y-4">
             {!isLoadingDelegations && allDelegations.length === 0 && walletEVMAddress && stakingManagerAddress && (
               <Alert variant="warning">No delegations found for your address on this L1.</Alert>

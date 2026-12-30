@@ -158,11 +158,11 @@ const CopyableSuccess = ({ label, value }: { label: string; value: string }) => 
   }, [value]);
 
   return (
-    <div className="p-4 bg-white dark:bg-zinc-800 rounded-lg space-y-2 border border-zinc-200 dark:border-zinc-700">
+    <div className="p-4 bg-white dark:bg-zinc-950 space-y-2 border border-zinc-200 dark:border-zinc-800">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <p className="text-zinc-700 dark:text-zinc-200 font-semibold">{label}:</p>
-          <Check className="h-5 w-5 text-green-500" />
+          <Check className="h-5 w-5 text-emerald-500" />
         </div>
         <button
           onClick={handleCopy}
@@ -170,7 +170,7 @@ const CopyableSuccess = ({ label, value }: { label: string; value: string }) => 
           title="Copy to clipboard"
         >
           {copied ? (
-            <span className="text-green-500 text-sm font-medium flex items-center">
+            <span className="text-emerald-500 text-sm font-medium flex items-center">
               <Check className="h-4 w-4 mr-1" /> Copied!
             </span>
           ) : (
@@ -179,7 +179,7 @@ const CopyableSuccess = ({ label, value }: { label: string; value: string }) => 
         </button>
       </div>
       <div
-        className="bg-white dark:bg-zinc-800 p-3 rounded border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+        className="bg-white dark:bg-zinc-950 p-3 border border-zinc-200 dark:border-zinc-800 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
         onClick={handleCopy}
         title="Click to copy"
       >
@@ -265,7 +265,7 @@ export default function FormatConverter() {
     >
       <div className="space-y-6">
         {/* Hex to CB58 */}
-        <div className="space-y-4 p-4 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700">
+        <div className="space-y-4 p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
           <h3 className="text-base font-semibold">Hex to CB58 Encoded</h3>
           <Input
             label="Hex"
@@ -283,7 +283,7 @@ export default function FormatConverter() {
         </div>
 
         {/* CB58 to Hex */}
-        <div className="space-y-4 p-4 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700">
+        <div className="space-y-4 p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
           <h3 className="text-base font-semibold">CB58 Encoded to Hex</h3>
           <Input
             label="CB58"
@@ -299,7 +299,7 @@ export default function FormatConverter() {
         </div>
 
         {/* CB58 to Hex with Checksum */}
-        <div className="space-y-4 p-4 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700">
+        <div className="space-y-4 p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
           <h3 className="text-base font-semibold">CB58 Encoded to Hex with Checksum</h3>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             This tool converts a CB58 encoded string to a hex string with checksum. It has 0x as prefix and 4 bytes
@@ -321,7 +321,7 @@ export default function FormatConverter() {
         </div>
 
         {/* Clean Hex String */}
-        <div className="space-y-4 p-4 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700">
+        <div className="space-y-4 p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
           <h3 className="text-base font-semibold">Clean Hex String</h3>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Formats hex by adding spaces between each byte. Preserves 0x prefix if present.
@@ -339,7 +339,7 @@ export default function FormatConverter() {
         </div>
 
         {/* Unformat Hex */}
-        <div className="space-y-4 p-4 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700">
+        <div className="space-y-4 p-4 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
           <h3 className="text-base font-semibold">Clean up Hex</h3>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Removes all spaces from hex string. Preserves 0x prefix if present.

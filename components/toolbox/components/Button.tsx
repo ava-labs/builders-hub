@@ -16,19 +16,20 @@ interface ButtonProps {
   className?: string;
   stickLeft?: boolean;
   error?: string;
+  'aria-describedby'?: string;
 }
 
 const SIZES = {
-  sm: 'h-8 px-3 text-[10.5px]',
-  default: 'h-10 px-4 text-[11px]',
-  lg: 'h-12 px-6 text-[12px]',
+  sm: 'min-h-9 px-3.5 text-[11px]',
+  default: 'min-h-11 px-5 text-[12px]',
+  lg: 'min-h-12 px-6 text-[12px]',
 } as const;
 
 const VARIANTS = {
   primary:
     'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300',
   secondary:
-    'border-zinc-200 bg-zinc-50 text-zinc-900 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600',
+    'border-zinc-300 bg-transparent text-zinc-900 hover:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:hover:border-zinc-300',
   outline:
     'border-zinc-300 bg-transparent text-zinc-900 hover:border-zinc-900 dark:border-zinc-700 dark:text-zinc-100 dark:hover:border-zinc-300',
   danger:
@@ -54,6 +55,7 @@ export function Button({
   className,
   stickLeft = false,
   error,
+  'aria-describedby': describedBy,
 }: ButtonProps) {
   return (
     <>
@@ -61,9 +63,10 @@ export function Button({
         onClick={onClick}
         disabled={disabled || loading}
         aria-busy={loading}
+        aria-describedby={describedBy}
         className={cn(
-          stickLeft ? 'whitespace-nowrap -ml-px' : 'w-full',
-          'inline-flex cursor-pointer items-center justify-center gap-2 border font-mono font-bold uppercase tracking-[0.14em] transition-colors',
+          stickLeft ? 'whitespace-nowrap -ml-px' : 'w-full sm:w-fit',
+          'inline-flex cursor-pointer items-center justify-center gap-2 border font-mono font-bold uppercase tracking-[0.08em] transition-colors',
           SIZES[size],
           VARIANTS[variant],
           DISABLED,

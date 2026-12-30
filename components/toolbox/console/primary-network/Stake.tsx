@@ -59,11 +59,11 @@ import {
 } from '@/components/toolbox/utils/primaryValidatorLookup';
 import { stakeBalanceError, stakeTxErrorText } from '@/components/toolbox/utils/stakeTxText';
 
-const EYEBROW = 'font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400';
+const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
 const LINK =
   'text-zinc-700 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:decoration-zinc-600 dark:hover:text-zinc-100';
 const BUTTON =
-  'group/btn inline-flex h-10 w-full items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'group/btn inline-flex h-10 w-full items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 const SECONDARY_BUTTON = cn(
   BUTTON,
   'border-zinc-300 text-zinc-700 hover:border-zinc-900 hover:text-zinc-900 disabled:hover:border-zinc-300 disabled:hover:text-zinc-700 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50',
@@ -366,7 +366,7 @@ function Field({
         {unit && (
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500"
+            className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] font-medium text-zinc-400 dark:text-zinc-500"
           >
             {unit}
           </span>
@@ -408,7 +408,7 @@ function Presets({
           aria-pressed={item.active}
           onClick={item.onSelect}
           className={cn(
-            'h-9 bg-white px-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] tabular-nums transition-colors dark:bg-zinc-950',
+            'h-9 bg-white px-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] tabular-nums transition-colors dark:bg-zinc-950',
             item.active
               ? 'relative z-10 text-zinc-900 outline outline-2 -outline-offset-2 outline-zinc-900 dark:text-zinc-50 dark:outline-zinc-100'
               : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
@@ -518,7 +518,7 @@ function Status({ tone, children }: { tone: 'ok' | 'warn' | 'idle'; children: Re
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em]',
+        'inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium',
         tone === 'ok' && 'text-emerald-700 dark:text-emerald-400',
         tone === 'warn' && 'text-amber-700 dark:text-amber-400',
         tone === 'idle' && 'text-zinc-400 dark:text-zinc-500',

@@ -187,7 +187,7 @@ const InitiateValidatorRemovalUptime: React.FC<InitiateValidatorRemovalUptimePro
         <button
           type="button"
           onClick={() => setShowCustomUrl(!showCustomUrl)}
-          className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+          className="text-xs text-zinc-900 dark:text-zinc-100 hover:underline"
         >
           {showCustomUrl ? 'Hide custom endpoint' : 'Custom Validators API URL (optional)'}
         </button>
@@ -204,8 +204,8 @@ const InitiateValidatorRemovalUptime: React.FC<InitiateValidatorRemovalUptimePro
       </div>
 
       {uptimeInfo && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
-          <div className="text-xs space-y-1 text-blue-700 dark:text-blue-300">
+        <div className="bg-zinc-50 dark:bg-zinc-900/20 p-3 border border-zinc-200 dark:border-zinc-800">
+          <div className="text-xs space-y-1 text-zinc-900 dark:text-zinc-100">
             <p>
               <strong>Uptime:</strong> {(Number(uptimeInfo.seconds) / 3600).toFixed(1)} hours (
               {uptimeInfo.seconds.toString()} seconds)

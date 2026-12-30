@@ -14,7 +14,9 @@ import dynamic from 'next/dynamic';
 import { Fragment } from 'react';
 import { useBreadcrumbs } from '@/hooks/use-breadcrumbs';
 import { pathToBreadcrumb } from './breadcrumbs-mapping';
-import { HelpCircle, Gamepad2, Book, MessageCircle, RotateCcw } from 'lucide-react';
+import { HelpCircle, Gamepad2, Book, Bug, Code2, FileCode, MessageCircle, RotateCcw } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import newGithubIssueUrl from 'new-github-issue-url';
 import Link from 'next/link';
 import { ConsoleNotificationPanel } from './notification-panel';
 import {
@@ -24,6 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useCodePanel, useOpenTool } from './tool-chrome';
 import { useOnboardingTour } from '@/hooks/useOnboardingTour';
 import { resetAllStores } from '@/components/toolbox/stores/reset';
 
@@ -46,9 +49,24 @@ const EvmNetworkWallet = dynamic(
   { ssr: false },
 );
 
+/** The issue form, filled in with the open tool and its page. */
+function issueUrl(tool: string | undefined, pathname: string) {
+  const page = `https://build.avax.network${pathname}`;
+  return newGithubIssueUrl({
+    user: 'ava-labs',
+    repo: 'builders-hub',
+    title: tool ? `Issue with ${tool}` : `Issue on "${page}"`,
+    body: `**Tool:** ${tool ?? 'Unknown'}\n**Page URL:** ${page}\n\n<!-- Please describe the issue you encountered below -->`,
+    labels: ['Console'],
+  });
+}
+
 export function SiteHeader() {
   const breadcrumbs = useBreadcrumbs(pathToBreadcrumb);
   const { startTour, resetTour } = useOnboardingTour();
+  const pathname = usePathname();
+  const tool = useOpenTool((s) => s.tool);
+  const code = useCodePanel();
 
   const handleRestartTour = () => {
     resetTour();
@@ -59,7 +77,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="console-header sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-2 border-b backdrop-blur  transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) rounded-t-2xl overflow-x-hidden min-w-0">
+    <header className="console-header sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-2 border-b backdrop-blur  transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) overflow-x-hidden min-w-0">
       <div className="flex w-full items-center gap-1 lg:gap-2 min-w-0">
         {/* Pulls the icon, not its hit area, onto the page's left edge. */}
         <SidebarTrigger className="-ml-1.5" />
@@ -89,6 +107,17 @@ export function SiteHeader() {
           </BreadcrumbList>
         </Breadcrumb>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <Button
+            data-code-toggle
+            variant="outline"
+            size="sm"
+            aria-pressed={code.open}
+            onClick={code.toggle}
+            className="hidden h-8 gap-2 rounded-none text-[13px] lg:inline-flex"
+          >
+            <Code2 className="h-4 w-4" />
+            {code.open ? 'Hide the code' : 'Under the hood'}
+          </Button>
           <div data-tour="network-switch">
             <TestnetMainnetSwitch />
           </div>
@@ -124,6 +153,26 @@ export function SiteHeader() {
                 <a href="https://discord.gg/avax" target="_blank" rel="noopener noreferrer" className="cursor-pointer">
                   <MessageCircle className="mr-2 h-4 w-4" />
                   Discord Support
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {tool?.githubUrl && (
+                <DropdownMenuItem asChild>
+                  <a href={tool.githubUrl} target="_blank" rel="noopener noreferrer" className="cursor-pointer">
+                    <FileCode className="mr-2 h-4 w-4" />
+                    Edit on GitHub
+                  </a>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem asChild>
+                <a
+                  href={issueUrl(tool?.title, pathname)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cursor-pointer"
+                >
+                  <Bug className="mr-2 h-4 w-4" />
+                  Report an issue
                 </a>
               </DropdownMenuItem>
               <DropdownMenuSeparator />

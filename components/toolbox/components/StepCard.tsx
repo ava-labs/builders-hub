@@ -2,7 +2,7 @@ import { ArrowRight, Check, CheckCircle, Clock, ChevronRight } from 'lucide-reac
 
 /**
  * Lightweight step card used by the validator management flows.
- * Renders a numbered square (or checkmark when complete) with title, description, and children.
+ * Renders a numbered circle (or checkmark when complete) with title, description, and children.
  */
 export interface StepFlowCardProps {
   step: number;
@@ -21,16 +21,12 @@ export const StepFlowCard: React.FC<StepFlowCardProps> = ({
   isActive = true,
   children,
 }) => {
-  const cardClasses = isComplete
-    ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/60'
-    : isActive
-      ? 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800'
-      : 'bg-zinc-50/60 dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800 opacity-50';
+  const cardClasses = `border-zinc-200 dark:border-zinc-800 ${isComplete || isActive ? '' : 'opacity-60'}`;
 
   const circleClasses = isComplete
-    ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500'
+    ? 'border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400'
     : isActive
-      ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
+      ? 'border-zinc-300 text-zinc-900 dark:border-zinc-700 dark:text-zinc-100'
       : 'border-zinc-200 bg-transparent text-zinc-400 dark:border-zinc-800';
 
   const titleClasses = isComplete || isActive ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-400 dark:text-zinc-600';
@@ -39,16 +35,16 @@ export const StepFlowCard: React.FC<StepFlowCardProps> = ({
     isComplete || isActive ? 'text-zinc-500 dark:text-zinc-400' : 'text-zinc-400 dark:text-zinc-600';
 
   return (
-    <div className={`border p-3 transition-colors ${cardClasses}`}>
+    <div className={`border-t py-5 transition-colors first:border-t-0 first:pt-1 ${cardClasses}`}>
       <div className="flex items-start gap-3">
         <div
-          className={`flex h-6 w-6 shrink-0 items-center justify-center border font-mono text-[11px] font-bold tabular-nums ${circleClasses}`}
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[13px] font-medium tabular-nums ${circleClasses}`}
         >
           {isComplete ? <Check className="h-3 w-3" /> : step}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className={`text-[13px] font-medium ${titleClasses}`}>{title}</h3>
-          {description && <p className={`mt-1 text-[12px] ${descriptionClasses}`}>{description}</p>}
+          <h3 className={`text-[15px] font-medium ${titleClasses}`}>{title}</h3>
+          {description && <p className={`mt-1 text-[13px] ${descriptionClasses}`}>{description}</p>}
           {children}
         </div>
       </div>

@@ -27,9 +27,7 @@ function ChainMark({ l1 }: { l1: L1ListItem }) {
       {l1.logoUrl ? (
         <img src={l1.logoUrl} alt="" className="h-full w-full object-contain p-0.5" />
       ) : (
-        <span className="font-mono text-[11px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
-          {l1.name.charAt(0)}
-        </span>
+        <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{l1.name.charAt(0)}</span>
       )}
     </span>
   );
@@ -56,11 +54,9 @@ export function NetworkSelector({
               {String(n).padStart(2, '0')}
             </span>
           )}
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-900 dark:text-zinc-100">
-            {title}
-          </span>
+          <span className="text-[13px] font-medium text-zinc-900 dark:text-zinc-100">{title}</span>
           <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400 dark:text-zinc-500">
+          <span className="text-[13px] tabular-nums text-zinc-400 dark:text-zinc-500">
             {selectedNetworks.length} picked
           </span>
         </p>

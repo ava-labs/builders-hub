@@ -136,9 +136,7 @@ export function ValidatorPreflightChecklist({ preflight, currentFlow }: Validato
       <div className="border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 px-4 py-3">
         <div className="flex items-center gap-3">
           <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-zinc-400" />
-          <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            Checking validator state…
-          </span>
+          <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Checking validator state…</span>
         </div>
       </div>
     );
@@ -166,16 +164,11 @@ export function ValidatorPreflightChecklist({ preflight, currentFlow }: Validato
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-3.5 w-3.5 text-zinc-400" />
-            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+            <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
               {FLOW_LABELS[currentFlow]} Preflight
             </span>
           </div>
-          <span
-            className={cn(
-              'border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]',
-              badgeStyle,
-            )}
-          >
+          <span className={cn('border px-1.5 py-0.5 text-[13px] font-medium', badgeStyle)}>
             {preflight.statusLabel}
           </span>
         </div>
@@ -210,7 +203,7 @@ export function ValidatorPreflightChecklist({ preflight, currentFlow }: Validato
               <div className="ml-7">
                 <Link
                   href={item.check.suggestion.path}
-                  className="group/sug inline-flex items-center gap-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+                  className="group/sug inline-flex items-center gap-1 text-[13px] font-medium text-zinc-900 underline-offset-4 underline underline-offset-4 dark:text-zinc-100"
                 >
                   {item.check.suggestion.label}
                   <ArrowRight className="h-3 w-3 text-[#E6212F] transition-transform group-hover/sug:translate-x-0.5" />

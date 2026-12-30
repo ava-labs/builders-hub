@@ -109,14 +109,14 @@ export function ValidatorManagerDecision({
   return (
     <div
       className={cn(
-        "rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden",
+        "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden",
         className
       )}
     >
       {/* Header */}
       <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 dark:bg-violet-900/30 text-violet-500">
+          <div className="flex h-10 w-10 items-center justify-center bg-zinc-100 dark:bg-zinc-900/30 text-zinc-900 dark:text-zinc-100">
             <HelpCircle className="h-5 w-5" />
           </div>
           <div>
@@ -145,9 +145,9 @@ export function ValidatorManagerDecision({
                 onMouseEnter={() => setHoveredOption(option.id)}
                 onMouseLeave={() => setHoveredOption(null)}
                 className={cn(
-                  "relative p-4 rounded-xl border text-left transition-all duration-200",
+                  "relative p-4 border text-left transition-all duration-200",
                   isSelected
-                    ? "border-violet-500 bg-violet-50 dark:bg-violet-950/20 ring-2 ring-violet-500/20"
+                    ? "border-zinc-900 bg-zinc-50 dark:bg-zinc-900/20 ring-2 ring-zinc-900/20 dark:border-zinc-100"
                     : isHovered
                     ? "border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/50"
                     : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-600"
@@ -156,7 +156,7 @@ export function ValidatorManagerDecision({
                 {/* Selection indicator */}
                 {isSelected && (
                   <div className="absolute top-3 right-3">
-                    <CheckCircle2 className="h-5 w-5 text-violet-500" />
+                    <CheckCircle2 className="h-5 w-5 text-zinc-900 dark:text-zinc-100" />
                   </div>
                 )}
 
@@ -164,9 +164,9 @@ export function ValidatorManagerDecision({
                 <div className="flex items-center gap-3 mb-3">
                   <div
                     className={cn(
-                      "flex h-12 w-12 items-center justify-center rounded-xl",
+                      "flex h-12 w-12 items-center justify-center",
                       isSelected
-                        ? "bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400"
+                        ? "bg-zinc-100 dark:bg-zinc-900/30 text-zinc-900 dark:text-zinc-100"
                         : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
                     )}
                   >
@@ -187,7 +187,7 @@ export function ValidatorManagerDecision({
                   {option.pros.slice(0, 2).map((pro, index) => (
                     <div
                       key={index}
-                      className="flex items-center gap-2 text-sm text-green-700 dark:text-green-400"
+                      className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" />
                       <span>{pro}</span>
@@ -206,7 +206,7 @@ export function ValidatorManagerDecision({
 
                 {/* Recommendation badge */}
                 {option.recommendation && (
-                  <div className="mt-3 flex items-center gap-2 text-xs font-medium text-violet-700 dark:text-violet-300 bg-violet-100 dark:bg-violet-900/50 px-2 py-1 rounded-full w-fit">
+                  <div className="mt-3 flex items-center gap-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 bg-zinc-100 dark:bg-zinc-900/50 px-2 py-1 rounded-full w-fit">
                     <Lightbulb className="h-3 w-3" />
                     {option.recommendation}
                   </div>
@@ -248,7 +248,7 @@ export function ValidatorManagerDecision({
 
                   {/* All Pros */}
                   <div>
-                    <h6 className="text-xs font-medium uppercase tracking-wider text-green-600 dark:text-green-400 mb-2">
+                    <h6 className="text-xs font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">
                       Advantages
                     </h6>
                     <ul className="space-y-1.5">
@@ -257,7 +257,7 @@ export function ValidatorManagerDecision({
                           key={index}
                           className="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300"
                         >
-                          <CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0 mt-0.5" />
                           {pro}
                         </li>
                       ))}
@@ -284,7 +284,7 @@ export function ValidatorManagerDecision({
 
                   {/* Best For */}
                   <div>
-                    <h6 className="text-xs font-medium uppercase tracking-wider text-violet-600 dark:text-violet-400 mb-2">
+                    <h6 className="text-xs font-medium uppercase tracking-wider text-zinc-900 dark:text-zinc-100 mb-2">
                       Best For
                     </h6>
                     <ul className="space-y-1.5">
@@ -293,7 +293,7 @@ export function ValidatorManagerDecision({
                           key={index}
                           className="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300"
                         >
-                          <Users className="h-4 w-4 text-violet-500 flex-shrink-0 mt-0.5" />
+                          <Users className="h-4 w-4 text-zinc-900 flex-shrink-0 mt-0.5 dark:text-zinc-100" />
                           {use}
                         </li>
                       ))}
@@ -331,7 +331,7 @@ export function ValidatorManagerDecision({
                       <Coins className="h-4 w-4 text-zinc-400" />
                       Transaction Fees
                     </td>
-                    <td className="py-2 px-3 text-center text-green-600 dark:text-green-400">Lower</td>
+                    <td className="py-2 px-3 text-center text-emerald-600 dark:text-emerald-400">Lower</td>
                     <td className="py-2 px-3 text-center text-amber-600 dark:text-amber-400">Higher</td>
                   </tr>
                   <tr className="border-b border-zinc-200 dark:border-zinc-800">
@@ -340,7 +340,7 @@ export function ValidatorManagerDecision({
                       Setup Complexity
                     </td>
                     <td className="py-2 px-3 text-center text-amber-600 dark:text-amber-400">Higher</td>
-                    <td className="py-2 px-3 text-center text-green-600 dark:text-green-400">Lower</td>
+                    <td className="py-2 px-3 text-center text-emerald-600 dark:text-emerald-400">Lower</td>
                   </tr>
                   <tr className="border-b border-zinc-200 dark:border-zinc-800">
                     <td className="py-2 px-3 flex items-center gap-2">
@@ -356,7 +356,7 @@ export function ValidatorManagerDecision({
                       Bootstrap Required
                     </td>
                     <td className="py-2 px-3 text-center text-amber-600 dark:text-amber-400">Yes</td>
-                    <td className="py-2 px-3 text-center text-green-600 dark:text-green-400">No</td>
+                    <td className="py-2 px-3 text-center text-emerald-600 dark:text-emerald-400">No</td>
                   </tr>
                 </tbody>
               </table>
@@ -365,10 +365,10 @@ export function ValidatorManagerDecision({
         )}
 
         {/* Quick tip */}
-        <div className="mt-4 p-3 rounded-xl bg-violet-50 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-800">
+        <div className="mt-4 p-3 bg-zinc-50 dark:bg-zinc-900/20 border border-zinc-200 dark:border-zinc-800">
           <div className="flex items-start gap-2">
-            <Lightbulb className="h-4 w-4 text-violet-600 dark:text-violet-400 mt-0.5 flex-shrink-0" />
-            <p className="text-sm text-violet-800 dark:text-violet-200">
+            <Lightbulb className="h-4 w-4 text-zinc-900 dark:text-zinc-100 mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-zinc-900 dark:text-zinc-100">
               <strong>Tip:</strong> Most production teams choose to deploy on their L1 for significant gas cost savings. Start with C-Chain during initial development if you need faster iteration.
             </p>
           </div>

@@ -30,9 +30,9 @@ type FlowCompletionModalProps = {
   onClose?: () => void;
 };
 
-const EYEBROW = 'font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400';
+const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
 const BTN =
-  'inline-flex h-10 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors';
+  'inline-flex h-10 items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors';
 const BTN_PRIMARY = `${BTN} border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300`;
 const BTN_QUIET = `${BTN} border-transparent text-zinc-500 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100`;
 const ICON_BTN =
@@ -52,7 +52,7 @@ function TxHash({ hash, explorerUrl }: { hash: string; explorerUrl?: string }) {
 
   return (
     <div className="flex items-center gap-3 border border-zinc-200 bg-zinc-50/60 px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+      <span className="shrink-0 text-[13px] text-zinc-400 dark:text-zinc-500">
         Tx
       </span>
       <code className="flex-1 truncate font-mono text-[12px] text-zinc-900 dark:text-zinc-100">
@@ -101,7 +101,7 @@ function NextStepCard({ step, index, isRecommended }: { step: FlowNextStep; inde
               {step.title}
             </h4>
             {isRecommended && (
-              <span className="shrink-0 border border-zinc-900 px-1.5 py-px font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-zinc-900 dark:border-zinc-100 dark:text-zinc-100">
+              <span className="shrink-0 border border-zinc-900 px-1.5 py-px text-[13px] font-medium text-zinc-900 dark:border-zinc-100 dark:text-zinc-100">
                 Recommended
               </span>
             )}
@@ -148,7 +148,7 @@ export function FlowCompletionModal({
               <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={2.5} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400">
+              <p className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
                 Complete
               </p>
               <DialogTitle className="mt-1.5 text-[17px] font-semibold leading-snug tracking-tight text-zinc-900 dark:text-zinc-50">
@@ -205,7 +205,7 @@ export function FlowCompletionModal({
                 {recommended.length > 0 && (
                   <div className="mb-3 flex items-center gap-4">
                     <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-                    <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                    <span className="text-[13px] font-medium text-zinc-400 dark:text-zinc-500">
                       or
                     </span>
                     <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />

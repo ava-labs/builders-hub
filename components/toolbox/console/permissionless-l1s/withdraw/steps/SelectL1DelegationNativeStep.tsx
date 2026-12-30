@@ -204,7 +204,7 @@ export default function SelectL1DelegationNativeStep() {
           />
 
           {selectedDelegation && (
-            <div className="mt-3 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-200 dark:border-zinc-700">
+            <div className="mt-3 p-3 bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700">
               <div className="text-sm space-y-1">
                 <div className="flex items-center justify-between">
                   <p className="text-zinc-700 dark:text-zinc-300">
@@ -214,7 +214,7 @@ export default function SelectL1DelegationNativeStep() {
                     className={`text-xs px-2 py-0.5 rounded-full ${
                       selectedDelegation.status === 'completed'
                         ? 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-400'
-                        : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                        : 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
                     }`}
                   >
                     {selectedDelegation.status === 'completed' ? 'Completed' : 'Active'}

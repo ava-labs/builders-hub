@@ -19,7 +19,7 @@ import { generateConsoleToolGitHubUrl } from '@/components/toolbox/utils/githubU
 import { PrecompileCodeViewer } from '@/components/console/precompile-code-viewer';
 import { PrecompileCard, StateGroup, StateRow } from '@/components/toolbox/components/PrecompileCard';
 import type { PrecompileRole } from '@/components/toolbox/components/PrecompileRoleBadge';
-import { Settings, RefreshCw, Eye, Pencil, AlertTriangle } from 'lucide-react';
+import { RefreshCw, Eye, Pencil, AlertTriangle } from 'lucide-react';
 import { cn } from '@/components/toolbox/lib/utils';
 
 const DEFAULT_FEE_MANAGER_ADDRESS = '0x0200000000000000000000000000000000000003';
@@ -201,9 +201,6 @@ function FeeManager({ onSuccess }: BaseConsoleToolProps) {
         ]}
       >
         <PrecompileCard
-          icon={Settings}
-          iconWrapperClass="bg-blue-100 dark:bg-blue-900/30"
-          iconClass="text-blue-600 dark:text-blue-400"
           title="Fee Configuration"
           subtitle="Read or update dynamic fee parameters for this L1"
           precompileAddress={DEFAULT_FEE_MANAGER_ADDRESS}
@@ -234,7 +231,7 @@ function FeeManager({ onSuccess }: BaseConsoleToolProps) {
                 <button
                   onClick={handleGetFeeConfig}
                   disabled={isReadingConfig}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 text-[11px] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-zinc-200 dark:border-zinc-700 text-[11px] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
                 >
                   <RefreshCw className={cn('w-3 h-3', isReadingConfig && 'animate-spin')} />
                   Refresh
@@ -281,7 +278,7 @@ function FeeManager({ onSuccess }: BaseConsoleToolProps) {
               )}
 
               {txError && (
-                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800 whitespace-pre-line">
+                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800 whitespace-pre-line">
                   {txError}
                 </div>
               )}
@@ -291,7 +288,7 @@ function FeeManager({ onSuccess }: BaseConsoleToolProps) {
           {activeTab === 'edit' && (
             <>
               {role === 0 && (
-                <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50">
+                <div className="flex items-start gap-2 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/50">
                   <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                   <div className="text-xs text-red-700 dark:text-red-300">
                     Your wallet has <span className="font-semibold">no role</span> on the Fee Manager allowlist — the
@@ -396,7 +393,7 @@ function FeeManager({ onSuccess }: BaseConsoleToolProps) {
               </StateGroup>
 
               {txError && (
-                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 rounded-lg border border-red-200 dark:border-red-800 whitespace-pre-line">
+                <div className="p-3 text-xs text-red-700 bg-red-50 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800 whitespace-pre-line">
                   {txError}
                 </div>
               )}

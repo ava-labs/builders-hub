@@ -30,7 +30,7 @@ export function ValidatorTable({
   if (validators.length === 0) return null;
 
   return (
-    <div className="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 mt-4">
+    <div className="bg-white dark:bg-zinc-900 p-4 border border-zinc-200/80 dark:border-zinc-800 mt-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
         <div className="flex items-center">
           <h3 className="text-base font-medium text-zinc-900 dark:text-zinc-100 flex items-center">
@@ -50,7 +50,7 @@ export function ValidatorTable({
             value={searchTerm}
             onChange={onSearch}
             placeholder="Search by Node ID..."
-            className="pl-9 w-full py-1.5 px-3 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-500 focus:border-transparent text-zinc-800 dark:text-zinc-200"
+            className="pl-9 w-full py-1.5 px-3 text-sm bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:focus:ring-zinc-500 focus:border-transparent text-zinc-800 dark:text-zinc-200"
           />
         </div>
       </div>
@@ -61,7 +61,7 @@ export function ValidatorTable({
           <p className="text-zinc-500 dark:text-zinc-400 text-sm">Loading validators...</p>
         </div>
       ) : filteredValidators.length > 0 ? (
-        <div className="rounded-xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800">
+        <div className="overflow-hidden border border-zinc-200/80 dark:border-zinc-800">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-zinc-200/80 dark:divide-zinc-800">
               <thead>
@@ -93,11 +93,11 @@ export function ValidatorTable({
                         </span>
                         <button
                           onClick={() => copyToClipboard(validator.nodeId)}
-                          className="ml-1.5 p-0.5 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                          className="ml-1.5 p-0.5 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
                         >
                           <Tooltip content={copiedId === validator.nodeId ? 'Copied!' : 'Copy Node ID'}>
                             {copiedId === validator.nodeId ? (
-                              <Check size={12} className="text-green-500" />
+                              <Check size={12} className="text-emerald-500" />
                             ) : (
                               <Copy size={12} className="text-zinc-500 dark:text-zinc-400" />
                             )}
@@ -106,7 +106,7 @@ export function ValidatorTable({
                       </div>
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap text-sm text-zinc-800 dark:text-zinc-200">
-                      <span className="font-medium text-blue-600 dark:text-blue-400">
+                      <span className="font-medium text-zinc-900 dark:text-zinc-100">
                         {formatAvaxBalance(parseFloat(validator.remainingBalance))}
                       </span>
                     </td>
@@ -131,13 +131,13 @@ export function ValidatorTable({
           </div>
         </div>
       ) : searchTerm ? (
-        <div className="flex flex-col items-center justify-center py-8 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl">
+        <div className="flex flex-col items-center justify-center py-8 bg-zinc-50 dark:bg-zinc-800/50">
           <Search className="h-6 w-6 text-zinc-400 mb-2" />
           <p className="text-zinc-600 dark:text-zinc-400 text-sm font-medium mb-1">No matching validators</p>
           <p className="text-zinc-500 dark:text-zinc-500 text-xs">Try a different search term</p>
         </div>
       ) : (
-        <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-800/50 rounded-xl">
+        <div className="text-center py-8 bg-zinc-50 dark:bg-zinc-800/50">
           <Users className="h-6 w-6 text-zinc-400 mx-auto mb-2" />
           <p className="text-zinc-600 dark:text-zinc-400 text-sm font-medium mb-1">No validators found</p>
           <p className="text-zinc-500 dark:text-zinc-500 text-xs">Check the Subnet ID and your network connection.</p>

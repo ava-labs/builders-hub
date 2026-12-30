@@ -5,7 +5,6 @@ import { POS_ERC20_SENDS, auditSends, expectedSends, requireOwnSigner } from './
 import {
   VALIDATOR_MANAGER_ABI,
   ValidatorStatus,
-  cHasCode,
   chainShows,
   glacierL1Validators,
   hexToCb58,
@@ -36,10 +35,14 @@ import {
 import {
   CHAIN_POLL,
   addValidatorFromJson,
+  cTxs,
   createL1Flow,
-  deployFromButton,
+  goOn,
   need,
   output,
+  rowShows,
+  sendStage,
+  stageTitle,
   type ChainFixtures,
 } from './lib/create-l1.ts';
 import { describe, test } from './lib/fixtures.ts';
@@ -63,7 +66,6 @@ import {
   tokenHasRole,
   tokenSymbol,
   tokenTotalSupply,
-  waitForGlacierL1Chain,
 } from './lib/pos-erc20-chain.ts';
 import {
   expectHistoryRows,
@@ -77,9 +79,9 @@ import { aggregateThenSend, completeOnManager, hashChip, registerOnPChain } from
 // build.avax.network. No node runs the L1: V0 and V1 are mock validators (lib/mock-validator.ts), and the Primary
 // Network signs every Warp message for a C-Chain manager.
 //
-// Members 1 to 9 are the create flow of lib/create-l1.ts with the answer 'Proof of Stake (ERC20)'. Members 10 to 15
-// are the six PoS steps of the same flow: the test token, the ERC20 staking manager (it reuses the ValidatorMessages
-// library of member 3), the reward calculator, Initialize, MINTER_ROLE, and the ownership transfer. Then the staking
+// Members 1 to 5 are the create flow of lib/create-l1.ts for ERC20 stakers. Member 6 is its last stage, Staking: one
+// click deploys the test token, the ERC20 staking manager (it reuses the ValidatorMessages library of the Validator
+// Manager) and the reward calculator, then initializes, grants MINTER_ROLE and transfers the ownership. Then the staking
 // tools: stake V1 with 1 token, delegate 1 token to V1, read the three read-only pages, remove the delegation,
 // force-remove V1 and claim its delegation fees (0), and disable V0. The last member checks /console/history and
 // audits every send of the wallet.
@@ -137,7 +139,6 @@ const REFUND_SLACK_NAVAX = 2_000_000n;
 // click, which the contract refuses with no state change.
 const STAKING_SETTLE_MS = 10_000;
 
-const createStep = (key: string) => new RegExp(`/console/create-l1/${key}$`);
 const ADD_STORE = 'v4-add-validator-store-testnet';
 const DELEGATE_STORE = 'v4-delegate-store-testnet';
 const UNDELEGATE_STORE = 'v4-remove-delegation-store-testnet';
@@ -220,21 +221,36 @@ describe(
       );
     }
 
-    test('deploys the ERC20 token', { timeout: 6 * MIN }, async ({ browser, screen, wallet }) => {
+    test('turns on staking', { timeout: 25 * MIN }, async ({ browser, screen, wallet }) => {
       const { signer } = wallet;
-      await clickNext(screen, browser, createStep('deploy-erc20-token'), 'Deploy ERC20 Token (Optional)');
-      await expect(toolHeading(screen, 'Deploy Example ERC20 (Staking)')).toBeVisible();
+      const blockchainId = need(l1.blockchainId, 'the blockchain ID');
+      const proxy = need(l1.proxy, 'the proxy address');
+      const library = need(l1.validatorMessages, 'the ValidatorMessages library');
+      await expect(stageTitle(screen, 'Turn on staking')).toBeVisible();
+      // No minimum duration, so the test can remove V1 and the delegation at once. The other settings keep their
+      // defaults: a stake of 1 to 1,000,000 tokens, 5% rewards, and a delegation fee of at least 1%.
+      await screen.getByLabel('Minimum duration (days)').fill('0');
+      await expect(screen.getByLabel('Minimum stake')).toHaveValue('1');
+      await expect(screen.getByLabel('Rewards (% a year)')).toHaveValue('5');
 
-      const { address: token, result } = await deployFromButton(
+      const sent = await sendStage(
         { browser, screen, signer, ledgerPath: POS_LEDGER },
-        'deploy-erc20-token',
-        () => screen.getByRole('button', 'Deploy ERC20 Token').click(),
+        cTxs(
+          'deploy-erc20-token',
+          'deploy-erc20-staking-manager',
+          'deploy-reward-calculator',
+          'initialize-staking-manager',
+          'enable-minting',
+          'transfer-ownership',
+        ),
+        () => screen.getByRole('button', 'Turn on staking').click(),
       );
-      pos.token = token;
-      if (result === 'sent') {
-        await waitForPage(browser, 'Deploy ERC20 success', screen.getByRole('button', 'Redeploy'));
-        await expect(screen.getByText(shortAddress(token)).first()).toBeVisible();
-      }
+      const [token, stakingManager, calculator] = sent.slice(0, 3).map((send) => output(send, 'address') as Address);
+      Object.assign(pos, { token, stakingManager, rewardCalculator: calculator });
+      await waitForPage(browser, 'Staking success', stageTitle(screen, 'Staking is on'));
+      await rowShows(screen, 'Deploy the staking token', token);
+      await rowShows(screen, 'Deploy the staking manager', stakingManager);
+      await rowShows(screen, 'Deploy the reward calculator', calculator);
 
       // The deployer holds the whole supply and administers the roles (ExampleERC20Mintable).
       const balance = await chainShows('the wallet holds the new token', async () => {
@@ -247,128 +263,10 @@ describe(
       pos.tokenStart = balance;
       pos.symbol = await tokenSymbol(token);
       note(`token ${token} (${pos.symbol}): the wallet holds ${balance / ONE_TOKEN} tokens`);
-    });
 
-    test('deploys the ERC20 staking manager', { timeout: 6 * MIN }, async ({ browser, screen, wallet }) => {
-      const { signer } = wallet;
-      const library = need(l1.validatorMessages, 'the ValidatorMessages library');
-      await clickNext(screen, browser, createStep('deploy-erc20-staking'), 'Deploy ERC20 Staking Manager');
-      await expect(toolHeading(screen, 'Deploy ERC20 Token Staking Manager')).toBeVisible();
-
-      // The library of 'Deploy Validator Manager' is still in the toolbox store: its card is done and offers no
-      // deploy, so this step sends one tx.
-      await expect(screen.getByText(shortAddress(library)).first()).toBeVisible({ timeout: 60_000 });
-      await expect(screen.getByRole('button', 'Deploy Library')).toHaveCount(0);
-      const from = signer.sends.length;
-      const { address: stakingManager, result } = await deployFromButton(
-        { browser, screen, signer, ledgerPath: POS_LEDGER },
-        'deploy-erc20-staking-manager',
-        () => screen.getByRole('button', 'Deploy Staking Manager').click(),
-      );
-      pos.stakingManager = stakingManager;
-      if (result === 'sent') {
-        expect(signer.sends.length - from, 'one deploy: the library is reused').toBe(1);
-        await expect(screen.getByRole('button', 'Redeploy')).toHaveCount(2, { timeout: 60_000 });
-        await expect(screen.getByText(shortAddress(stakingManager)).first()).toBeVisible();
-      }
-
-      // The linker writes the library address into the code of the staking manager.
+      // The staking manager uses the library of the Validator Manager: the linker writes its address into the code.
       expect((await cCode(stakingManager)).includes(library.slice(2).toLowerCase()), 'links the library').toBe(true);
-      // Not initialized yet.
-      expect((await stakingSettings(stakingManager)).minimumStakeAmount).toBe(0n);
-    });
-
-    test('deploys the reward calculator', { timeout: 6 * MIN }, async ({ browser, screen, wallet }) => {
-      const { signer } = wallet;
-      await clickNext(screen, browser, createStep('deploy-reward-calculator'), 'Deploy Reward Calculator');
-      await expect(toolHeading(screen, 'Deploy Example Reward Calculator')).toBeVisible();
-      // Keep the default rate of 500 basis points.
-      await expect(screen.getByRole('spinbutton', 'Reward Rate (basis points)')).toHaveValue(
-        REWARD_BASIS_POINTS.toString(),
-      );
-
-      const { address: calculator, result } = await deployFromButton(
-        { browser, screen, signer, ledgerPath: POS_LEDGER },
-        'deploy-reward-calculator',
-        () => screen.getByRole('button', 'Deploy Reward Calculator').click(),
-      );
-      pos.rewardCalculator = calculator;
-      if (result === 'sent') {
-        await waitForPage(browser, 'Deploy Reward Calculator success', screen.getByText('@ 5% APR'));
-        await expect(screen.getByText(shortAddress(calculator)).first()).toBeVisible();
-      }
-      expect(await cHasCode(calculator)).toBe(true);
       expect(await rewardBasisPoints(calculator)).toBe(REWARD_BASIS_POINTS);
-    });
-
-    test('initializes the staking manager', { timeout: 15 * MIN }, async ({ browser, screen, wallet }) => {
-      const { signer } = wallet;
-      const subnetId = need(l1.subnetId, 'the subnet ID');
-      const blockchainId = need(l1.blockchainId, 'the blockchain ID');
-      const proxy = need(l1.proxy, 'the proxy address');
-      const token = need(pos.token, 'the token');
-      const stakingManager = need(pos.stakingManager, 'the staking manager');
-      const calculator = need(pos.rewardCalculator, 'the reward calculator');
-
-      // The page takes the uptime chain from Glacier's record of the L1: its first chain. While Glacier lists no
-      // chain, the page falls back to the manager's chain, the C-Chain (hooks/useVMCAddress.ts). Wait for Glacier.
-      const { waitedMs: glacierLagMs } = await waitForGlacierL1Chain(subnetId, blockchainId, { timeoutMs: 10 * MIN });
-      note(`Glacier listed chain ${blockchainId} on the L1 after ${Math.round(glacierLagMs / 1000)} s`);
-
-      await clickNext(screen, browser, createStep('initialize-staking'), 'Initialize Staking Manager');
-      // This step renders the tool without its card, so there is no tool heading: check the step cards (h3).
-      await expect(screen.getByRole('heading', 'Verify Contract Addresses', { level: 3 })).toBeVisible();
-      await expect(screen.getByRole('heading', 'Configure Staking Parameters', { level: 3 })).toBeVisible();
-
-      // The subnet field starts empty: the selected chain is the C-Chain, and the page skips the Primary Network.
-      await screen.getByRole('textbox', 'Subnet ID').fill(subnetId);
-      await waitForPage(
-        browser,
-        'Initialize staking manager details',
-        screen.getByText(new RegExp(`^Validator Manager: ${proxy}$`, 'i')),
-        90_000,
-      );
-      // 'L1 Blockchain (uptime)' shows the first 12 characters of the uptime chain.
-      await expect(screen.getByText(`${blockchainId.slice(0, 12)}...`, { exact: true })).toBeVisible();
-      // The addresses come from the toolbox store.
-      await expect(screen.getByRole('textbox', 'ERC20 Token Staking Manager')).toHaveValue(
-        exactAddress(stakingManager),
-      );
-      await expect(screen.getByRole('textbox', 'Reward Calculator')).toHaveValue(exactAddress(calculator));
-      await expect(screen.getByRole('textbox', 'ERC20 Token Address')).toHaveValue(exactAddress(token));
-      await waitForPage(browser, 'Initialize staking status', screen.getByText('Ready to initialize'), 60_000);
-
-      // Minimum stake duration: the preset 'None' (0), so the test can remove V1 and the delegation at once. Minimum
-      // delegation fee: the '1%' preset (100 bips); the '0%' preset reverts with InvalidDelegationFee. The helper texts
-      // show the values.
-      await screen.getByRole('button', 'None').click();
-      await expect(screen.getByText(/^No minimum /)).toBeVisible();
-      await screen.getByRole('button', '1%').click();
-      await expect(screen.getByText(/^1\.00% /)).toBeVisible();
-
-      const initialize = screen.getByRole('button', 'Initialize Contract');
-      await expect(initialize).toBeEnabled();
-      const from = signer.sends.length;
-      const { result } = await sendOnce({
-        step: 'initialize-staking-manager',
-        chain: 'C',
-        path: POS_LEDGER,
-        inputs: { minimumStakeDuration: '0', minimumDelegationFeeBips: MIN_DELEGATION_FEE_BIPS },
-        landed: async () => (await stakingSettings(stakingManager)).minimumStakeAmount > 0n,
-        send: async () => {
-          await initialize.click();
-          const tx = await waitForSend(browser, signer, from, 'eth_sendTransaction', {
-            failed: busyThenIdle(initialize),
-          });
-          await waitForCTx(tx.hash as Hex);
-          return { txIds: [tx.hash] };
-        },
-      });
-      if (result === 'sent') {
-        // The page's success is an amber notice, as on the manager's Initialize (UX finding C29).
-        await waitForPage(browser, 'Initialize staking success', screen.getByText('Contract already initialized'));
-      }
-
       const settings = await chainShows('the staking manager is initialized', async () => {
         const read = await stakingSettings(stakingManager);
         return read.minimumStakeAmount > 0n ? read : null;
@@ -384,83 +282,10 @@ describe(
       // The uptime chain is the new L1, not the C-Chain.
       expect(settings.uptimeBlockchainID).toBe(validationIdToHex(blockchainId));
       expect(await stakingToken(stakingManager)).toBe(token);
-    });
-
-    test('enables minting for the staking manager', { timeout: 6 * MIN }, async ({ browser, screen, wallet }) => {
-      const { signer } = wallet;
-      const token = need(pos.token, 'the token');
-      const stakingManager = need(pos.stakingManager, 'the staking manager');
-      await clickNext(screen, browser, createStep('enable-minting'), 'Enable Minting');
-      // This step renders the tool without its card: check the step card (h3).
-      await expect(screen.getByRole('heading', 'Grant MINTER_ROLE to Staking Manager', { level: 3 })).toBeVisible();
-      // Both addresses come from the toolbox store.
-      await expect(screen.getByRole('textbox', 'Staking Manager Address')).toHaveValue(exactAddress(stakingManager));
-      await expect(screen.getByRole('textbox', 'ERC20 Token Address')).toHaveValue(exactAddress(token));
-
-      const grant = screen.getByRole('button', 'Grant MINTER_ROLE');
-      const from = signer.sends.length;
-      const { result } = await sendOnce({
-        step: 'enable-minting',
-        chain: 'C',
-        path: POS_LEDGER,
-        landed: () => tokenHasRole(token, MINTER_ROLE, stakingManager),
-        send: async () => {
-          await grant.click();
-          const tx = await waitForSend(browser, signer, from, 'eth_sendTransaction', { failed: busyThenIdle(grant) });
-          await waitForCTx(tx.hash as Hex);
-          return { txIds: [tx.hash] };
-        },
-      });
-      if (result === 'sent') {
-        await waitForPage(browser, 'Grant MINTER_ROLE success', screen.getByText('MINTER_ROLE granted successfully'));
-      }
       await expect.poll(() => tokenHasRole(token, MINTER_ROLE, stakingManager), CHAIN_POLL).toBe(true);
+      await expect.poll(() => managerOwner(proxy), CHAIN_POLL).toBe(stakingManager);
+      await goOn(screen, browser, 'done', 'Finish');
     });
-
-    test(
-      'transfers the validator manager ownership to the staking manager',
-      { timeout: 6 * MIN },
-      async ({ browser, screen, wallet }) => {
-        const { signer } = wallet;
-        const subnetId = need(l1.subnetId, 'the subnet ID');
-        const proxy = need(l1.proxy, 'the proxy address');
-        const stakingManager = need(pos.stakingManager, 'the staking manager');
-        await clickNext(screen, browser, createStep('transfer-to-staking'), 'Transfer Ownership → Staking Manager');
-        await expect(toolHeading(screen, 'Transfer Ownership to Staking Manager')).toBeVisible();
-
-        // 'New Owner Address' comes from the toolbox store; the page checks that it is a staking manager.
-        await expect(screen.getByRole('textbox', 'New Owner Address')).toHaveValue(exactAddress(stakingManager));
-        await expect(screen.getByText(/^Detected: StakingManager$/)).toBeVisible({ timeout: 60_000 });
-        // The subnet field starts empty, and 'Transfer Ownership' stays disabled until the page has the manager from
-        // Glacier. Do not click 'Redeploy' on an earlier step: it clears the stored addresses that this step and
-        // Initialize read.
-        await screen.getByRole('textbox', 'Subnet ID').fill(subnetId);
-        const transfer = screen.getByRole('button', 'Transfer Ownership');
-        await expect(transfer).toBeEnabled({ timeout: 90_000 });
-
-        const from = signer.sends.length;
-        const { result, send } = await sendOnce({
-          step: 'transfer-ownership',
-          chain: 'C',
-          path: POS_LEDGER,
-          inputs: { newOwner: stakingManager },
-          landed: async () => (await managerOwner(proxy)) === stakingManager,
-          send: async () => {
-            await transfer.click();
-            const tx = await waitForSend(browser, signer, from, 'eth_sendTransaction', {
-              failed: busyThenIdle(transfer),
-            });
-            await waitForCTx(tx.hash as Hex);
-            return { txIds: [tx.hash] };
-          },
-        });
-        if (result === 'sent') {
-          // The page shows the tx hash under 'Transaction Hash'.
-          await waitForPage(browser, 'Transfer Ownership success', screen.getByText(send.txIds[0], { exact: true }));
-        }
-        await expect.poll(() => managerOwner(proxy), CHAIN_POLL).toBe(stakingManager);
-      },
-    );
 
     test('stakes mock validator V1 with 1 token', { timeout: 30 * MIN }, async ({ app, browser, screen, wallet }) => {
       const { signer } = wallet;

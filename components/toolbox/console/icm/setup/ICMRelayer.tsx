@@ -274,7 +274,7 @@ function ICMRelayerInner({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                   </p>
                   <Link
                     href="/console/create-l1"
-                    className="group/link inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-50"
+                    className="group/link inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-900 underline-offset-4 underline underline-offset-4 dark:text-zinc-50"
                   >
                     Create an L1
                     <HoverArrow />

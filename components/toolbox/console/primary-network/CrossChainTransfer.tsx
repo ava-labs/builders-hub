@@ -73,13 +73,13 @@ export function exportAmountError(amount: string, maxSpendable: bigint): string 
   return null;
 }
 
-const EYEBROW = 'font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400';
-const COUNT = 'font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400 dark:text-zinc-500';
+const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
+const COUNT = 'text-[13px] tabular-nums text-zinc-400 dark:text-zinc-500';
 const LINK =
   'text-zinc-600 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-zinc-100';
 const CELL = 'border-zinc-200 bg-white/80 p-5 dark:border-zinc-800 dark:bg-zinc-950/80';
 const BUTTON =
-  'group/btn inline-flex h-10 w-full items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'group/btn inline-flex h-10 w-full items-center justify-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 const PRIMARY_BUTTON = cn(
   BUTTON,
   'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 disabled:hover:bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:disabled:hover:bg-zinc-100',
@@ -207,7 +207,7 @@ function TransferTrack({ steps }: { steps: { title: string; status: StepStatus; 
               </span>
               <span
                 className={cn(
-                  'shrink-0 font-mono text-[10px] uppercase tracking-[0.14em]',
+                  'shrink-0 text-[13px]',
                   step.status === 'error' ? 'text-red-600 dark:text-red-400' : 'text-zinc-400 dark:text-zinc-500',
                 )}
               >
@@ -251,7 +251,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       onClick={copy}
       aria-label={label}
-      className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100"
+      className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-zinc-400 transition-colors hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100"
     >
       {copied ? <Check className="h-3 w-3 text-[#E6212F]" /> : <Copy className="h-3 w-3" />}
       {copied ? 'Copied' : 'Copy'}
@@ -297,7 +297,7 @@ function CodeBoard({ sources }: { sources: SDKCodeSource[] }) {
               aria-controls="cross-chain-sdk-panel"
               onClick={() => setActive(i)}
               className={cn(
-                '-mb-px h-full border-b-2 pt-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] transition-colors',
+                '-mb-px h-full border-b-2 pt-0.5 text-[13px] font-medium transition-colors',
                 i === active
                   ? 'border-[#E6212F] text-zinc-900 dark:text-zinc-50'
                   : 'border-transparent text-zinc-400 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100',
@@ -1027,7 +1027,7 @@ console.log("Import tx:", txnResponse.txHash);`,
                           : 'border-zinc-300 focus:border-zinc-900 dark:border-zinc-700 dark:focus:border-zinc-100',
                       )}
                     />
-                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] text-zinc-400 dark:text-zinc-500">
                       AVAX
                     </span>
                   </div>
@@ -1035,7 +1035,7 @@ console.log("Import tx:", txnResponse.txHash);`,
                     type="button"
                     onClick={handleMaxAmount}
                     disabled={exportLoading || maxSpendable <= 0n}
-                    className="-ml-px h-12 shrink-0 border border-zinc-300 bg-white px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700 transition-colors hover:z-10 hover:border-zinc-900 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-zinc-300 disabled:hover:text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50"
+                    className="-ml-px h-12 shrink-0 border border-zinc-300 bg-white px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-700 transition-colors hover:z-10 hover:border-zinc-900 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-zinc-300 disabled:hover:text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50"
                   >
                     Max
                   </button>
@@ -1107,7 +1107,7 @@ console.log("Import tx:", txnResponse.txHash);`,
                   {completedExportTxId && availableUTXOs.length === 0 && !exportLoading && (
                     <p
                       role="status"
-                      className="flex items-center justify-center gap-2 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
+                      className="flex items-center justify-center gap-2 py-2 text-[13px] text-zinc-500 dark:text-zinc-400"
                     >
                       <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
                       Waiting for UTXOs on {destChainName}
@@ -1169,7 +1169,7 @@ console.log("Import tx:", txnResponse.txHash);`,
                     <>
                       <p
                         role="status"
-                        className="flex items-center justify-center gap-2 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400"
+                        className="flex items-center justify-center gap-2 py-1 text-[13px] text-emerald-700 dark:text-emerald-400"
                       >
                         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
                         Transfer complete

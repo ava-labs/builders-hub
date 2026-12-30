@@ -152,7 +152,7 @@ function ReadPoAManager({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
       {Object.keys(viewData).length > 0 && (
         <div className="mt-6">
           <h3 className="text-base font-semibold mb-3 text-zinc-800 dark:text-zinc-200">Contract Data</h3>
-          <div className="rounded-lg">
+          <div className="">
             <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
               <thead className="bg-zinc-50 dark:bg-zinc-800/50">
                 <tr>
@@ -180,7 +180,7 @@ function ReadPoAManager({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                       <div className="font-mono">{key}</div>
                     </td>
                     <td className="px-4 py-3 text-sm text-zinc-800 dark:text-zinc-200">
-                      <div className="bg-zinc-50 dark:bg-zinc-800 rounded-md p-2.5 overflow-x-auto">
+                      <div className="bg-zinc-50 dark:bg-zinc-800 p-2.5 overflow-x-auto">
                         <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed">
                           {typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
                         </pre>
@@ -199,10 +199,7 @@ function ReadPoAManager({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
           <h3 className="text-base font-semibold mb-3 text-zinc-800 dark:text-zinc-200">Events</h3>
           <div className="space-y-3">
             {Object.entries(eventLogs).map(([eventName, logs]) => (
-              <div
-                key={eventName}
-                className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm"
-              >
+              <div key={eventName} className="border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm">
                 <div
                   className="flex items-center justify-between px-4 py-3 bg-zinc-50 dark:bg-zinc-800/50 cursor-pointer"
                   onClick={() => toggleEventExpansion(eventName)}
@@ -214,7 +211,7 @@ function ReadPoAManager({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                       <ChevronRight className="w-4 h-4 mr-2" />
                     )}
                     {eventName}
-                    <span className="ml-2 text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">
+                    <span className="ml-2 text-xs bg-zinc-100 dark:bg-zinc-900/30 text-zinc-900 dark:text-zinc-100 px-2 py-0.5 rounded-full">
                       {logs.length}
                     </span>
                   </h4>
@@ -225,7 +222,7 @@ function ReadPoAManager({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                     {logs.length > 0 ? (
                       <div className="space-y-3">
                         {logs.map((log, index) => (
-                          <div key={index} className="bg-zinc-50 dark:bg-zinc-800 rounded-md p-3 overflow-x-auto">
+                          <div key={index} className="bg-zinc-50 dark:bg-zinc-800 p-3 overflow-x-auto">
                             <pre className="text-xs font-mono leading-relaxed text-zinc-800 dark:text-zinc-200">
                               {JSON.stringify(log, null, 2)}
                             </pre>

@@ -20,7 +20,7 @@ const CHART_HEIGHT = 176;
 const RANGE_OPTIONS = [30, 60, 120, 240] as const;
 
 const SEG = 'inline-flex border border-zinc-200 dark:border-zinc-800';
-const SEG_BTN = 'h-7 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] tabular-nums transition-colors';
+const SEG_BTN = 'h-7 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] tabular-nums transition-colors';
 const SEG_ON = 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900';
 const SEG_OFF = 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100';
 
@@ -125,7 +125,7 @@ export function LiveCharts({ l1 }: { l1: CombinedL1 }) {
       <SectionHeader
         label="Live activity"
         action={
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400">
+          <span className="text-[13px] tabular-nums text-zinc-400">
             {recent.blocks.length}/{windowSize} blocks
             {avgBlockTimeSec !== null && ` · ~${formatDurationShort(windowSize * avgBlockTimeSec)}`}
           </span>
@@ -145,7 +145,7 @@ export function LiveCharts({ l1 }: { l1: CombinedL1 }) {
               type="button"
               onClick={recent.refresh}
               disabled={recent.isLoading}
-              className="inline-flex h-9 w-fit items-center gap-2 border border-zinc-300 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-900 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50"
+              className="inline-flex h-9 w-fit items-center gap-2 border border-zinc-300 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-900 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50"
             >
               <RefreshCw className={cn('h-3.5 w-3.5', recent.isLoading && 'animate-spin')} />
               {recent.isLoading ? 'Retrying…' : 'Retry'}
@@ -193,7 +193,7 @@ function Headline({ value, unit, sub }: { value: string; unit?: string; sub?: st
         {value}
         {unit && <span className="ml-1 text-sm text-zinc-400 dark:text-zinc-500">{unit}</span>}
       </p>
-      {sub && <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">{sub}</p>}
+      {sub && <p className="text-[13px] text-zinc-400">{sub}</p>}
     </div>
   );
 }
@@ -288,7 +288,7 @@ function ChartsGrid({ blocks, xAxisMode }: { blocks: BlockSummary[]; xAxisMode: 
             className="flex flex-col items-start justify-center gap-2 border border-zinc-200 px-5 dark:border-zinc-800"
             style={{ height: CHART_HEIGHT }}
           >
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
+            <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
               No transactions yet
             </p>
             <p className="max-w-xs text-[12px] text-zinc-500 dark:text-zinc-400">

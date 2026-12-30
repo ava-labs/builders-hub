@@ -1,5 +1,6 @@
 'use client';
 
+import { useLoginModalTrigger } from '@/hooks/useLoginModal';
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/toolbox/components/Button';
 import { Loader2 } from 'lucide-react';
@@ -36,6 +37,8 @@ function TokenManagementInner({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
   const [jwtData, setJwtData] = useState<GlacierJwtResponse | null>(null);
   const [jwtLoading, setJwtLoading] = useState(true);
   const [jwtError, setJwtError] = useState<string | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
+  const { openLoginModal } = useLoginModalTrigger();
 
   // API client ref
   const apiClientRef = useRef<GlacierApiClient | null>(null);
@@ -60,7 +63,7 @@ function TokenManagementInner({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
         const response = await fetch('/api/glacier-jwt');
         if (!response.ok) {
           if (response.status === 401) {
-            setJwtError('Please log in to manage your API keys');
+            setSignedOut(true);
           } else {
             setJwtError('Failed to initialize. Please try again.');
           }
@@ -154,10 +157,21 @@ function TokenManagementInner({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
   }
 
   // Show error state if JWT fetch failed
+  if (signedOut) {
+    return (
+      <div className="flex flex-col items-start gap-4 py-2">
+        <p className="text-[14px] text-zinc-600 dark:text-zinc-300">
+          Your API keys belong to your Builder Hub account.
+        </p>
+        <Button onClick={() => openLoginModal(window.location.href)}>Sign in</Button>
+      </div>
+    );
+  }
+
   if (jwtError) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
-        <p className="text-red-500 dark:text-red-400 mb-4">{jwtError}</p>
+      <div className="flex flex-col items-start gap-4 py-2">
+        <p className="text-[14px] text-red-700 dark:text-red-400">{jwtError}</p>
         <Button onClick={() => window.location.reload()} variant="primary">
           Retry
         </Button>

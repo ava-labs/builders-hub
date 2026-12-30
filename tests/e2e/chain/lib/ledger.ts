@@ -218,6 +218,14 @@ export function beginSend(step: string, chain: ChainName, inputs: Record<string,
   return result!;
 }
 
+/** Writes a tx of the step as soon as the wallet sent it. */
+export function recordTx(step: string, txId: string, path = LEDGER_PATH): LedgerSend {
+  return withSend(step, path, (send) => {
+    if (!send.txIds.includes(txId)) send.txIds.push(txId);
+    send.status = 'sent';
+  });
+}
+
 /** Writes the result of the step after the chain check. */
 export function finishSend(
   step: string,

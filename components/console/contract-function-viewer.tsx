@@ -291,7 +291,7 @@ export function ContractFunctionViewer({
   const currentGithubUrl = isMultiSource ? currentTab?.githubUrl : githubUrl;
 
   return (
-    <div className={cn("lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden", className)}>
+    <div data-code-panel className={cn("lg:sticky lg:top-4 flex flex-col border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 overflow-hidden", className)}>
       {/* Tab Bar */}
       <div className="shrink-0 flex items-center gap-1 px-4 border-b border-zinc-200 bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900/40">
         {/* File Tabs (multi-source mode) */}
@@ -302,7 +302,7 @@ export function ContractFunctionViewer({
                 key={idx}
                 onClick={() => setActiveTab(idx)}
                 className={cn(
-                  "-mb-px border-b-2 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] transition-colors",
+                  "-mb-px border-b-2 py-2.5 text-[13px] font-medium transition-colors",
                   activeTab === idx
                     ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
                     : "border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
@@ -313,7 +313,7 @@ export function ContractFunctionViewer({
             ))}
           </div>
         ) : (
-          <div className="-mb-px border-b-2 border-zinc-900 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-zinc-900 dark:border-zinc-100 dark:text-zinc-100">
+          <div className="-mb-px border-b-2 border-zinc-900 py-2.5 text-[13px] font-medium text-zinc-900 dark:border-zinc-100 dark:text-zinc-100">
             {filename}
           </div>
         )}
@@ -362,7 +362,7 @@ export function ContractFunctionViewer({
           <div className="flex items-center justify-center py-8">
             <div className="flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
               <div className="h-3.5 w-3.5 border-2 border-zinc-300 border-t-zinc-700 rounded-full animate-spin dark:border-zinc-700 dark:border-t-zinc-300" />
-              <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em]">Loading source…</span>
+              <span className="text-[13px] font-medium">Loading source…</span>
             </div>
           </div>
         ) : isMultiSource ? (
@@ -388,7 +388,7 @@ export function ContractFunctionViewer({
                 {codeBlocks.length > 1 && (
                   <div className="px-3 py-1.5 bg-zinc-50 dark:bg-zinc-800/50 border-b border-zinc-100 dark:border-zinc-800">
                     <span className={cn(
-                      "border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em]",
+                      "border px-1.5 py-0.5 text-[13px] font-medium",
                       idx === 0
                         ? "border-zinc-300 text-zinc-700 dark:border-zinc-700 dark:text-zinc-300"
                         : "border-amber-200 text-amber-700 dark:border-amber-900/60 dark:text-amber-400"

@@ -348,7 +348,7 @@ export function LiveInspector({ bridge }: LiveInspectorProps) {
                     aria-invalid={amountExceedsBalance}
                     className={`${MONO_FIELD} h-12 pr-20 text-lg ${amountExceedsBalance ? 'border-red-400 focus:border-red-600 dark:border-red-800' : ''}`}
                   />
-                  <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                  <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[13px] text-zinc-400 dark:text-zinc-500">
                     {bridge?.symbol ?? ''}
                   </span>
                 </div>

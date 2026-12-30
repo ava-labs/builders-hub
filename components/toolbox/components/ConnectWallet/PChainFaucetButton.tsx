@@ -61,7 +61,7 @@ export const PChainFaucetButton = ({
 
   const defaultClassName = `px-2 py-1 text-xs font-medium text-white rounded transition-colors ${
     pChainBalance < LOW_BALANCE_THRESHOLD && allowed
-      ? 'bg-blue-500 hover:bg-blue-600 shimmer'
+      ? 'bg-zinc-900 hover:bg-zinc-700 shimmer dark:bg-zinc-600 dark:hover:bg-zinc-500'
       : allowed
         ? 'bg-zinc-600 hover:bg-zinc-700'
         : 'bg-zinc-500 cursor-not-allowed'

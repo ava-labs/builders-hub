@@ -42,7 +42,7 @@ export function BuilderHubAccountButton() {
         return (
             <Button variant="outline" size="sm" disabled>
                 <div className="flex items-center gap-3">
-                    <div className="flex-shrink-0 w-5 h-5 rounded-md overflow-hidden flex items-center justify-start">    
+                    <div className="flex-shrink-0 w-5 h-5 overflow-hidden flex items-center justify-start">    
                         <CircleUserRound className="w-5 h-5 text-zinc-400 dark:text-zinc-500" />
                     </div>
                     <span className="text-sm font-medium leading-none">Loading...</span>
@@ -65,7 +65,7 @@ export function BuilderHubAccountButton() {
                                     alt="User Avatar"
                                     width={20}
                                     height={20}
-                                    className="rounded-md"
+                                    className=""
                                 />
                             ) : (
                                 <CircleUserRound className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />

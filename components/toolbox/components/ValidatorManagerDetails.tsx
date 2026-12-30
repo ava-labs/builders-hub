@@ -116,7 +116,7 @@ export function ValidatorManagerDetails({
         onClick={handleToggleExpanded}
         className="group/hdr flex w-full items-center justify-between bg-zinc-50/60 px-4 py-3 text-left transition-colors dark:bg-zinc-900/40"
       >
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 transition-colors group-hover/hdr:text-zinc-900 dark:text-zinc-400 dark:group-hover/hdr:text-zinc-100">
+        <span className="text-[13px] font-medium text-zinc-500 transition-colors group-hover/hdr:text-zinc-900 dark:text-zinc-400 dark:group-hover/hdr:text-zinc-100">
           Validator Manager Details
         </span>
         <span className="select-none font-mono text-[13px] text-zinc-400 transition-colors group-hover/hdr:text-[#E6212F] dark:text-zinc-500">
@@ -163,7 +163,7 @@ export function ValidatorManagerDetails({
           {staking && !staking.isLoading && staking.stakingType && staking.settings && (
             <>
               <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3 mt-3">
-                <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
+                <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
                   Staking — {staking.stakingType === 'native' ? 'Native Token' : 'ERC20 Token'}
                 </span>
               </div>
@@ -228,9 +228,7 @@ function formatDuration(seconds: number): string {
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-zinc-200 bg-zinc-50/60 px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-900/40">
-      <p className="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-zinc-400 dark:text-zinc-500">
-        {label}
-      </p>
+      <p className="text-[13px] font-medium text-zinc-400 dark:text-zinc-500">{label}</p>
       <p className="truncate font-mono text-[12px] text-zinc-900 dark:text-zinc-100">{value}</p>
     </div>
   );
@@ -265,11 +263,9 @@ function Row({
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-2">
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          {label}
-        </span>
+        <span className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{label}</span>
         {badge && (
-          <span className="border border-zinc-200 px-1.5 py-0.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+          <span className="border border-zinc-200 px-1.5 py-0.5 text-[13px] font-medium text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
             {badge}
           </span>
         )}

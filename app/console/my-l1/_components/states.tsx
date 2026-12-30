@@ -54,7 +54,7 @@ export function EmptyState() {
             </button>
             <Link
               href="/console"
-              className="inline-flex h-9 items-center px-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              className="inline-flex h-9 items-center px-3 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
             >
               Back to Console
             </Link>
@@ -76,7 +76,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div>
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-900 dark:text-amber-200">
+              <p className="text-[13px] font-medium text-amber-900 dark:text-amber-200">
                 We couldn&apos;t load your L1s
               </p>
               <p className="mt-1.5 break-words text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">

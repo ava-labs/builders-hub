@@ -32,7 +32,7 @@ export function PalettePicker() {
             <button
               type="button"
               aria-label={`Chart palette: ${palette.name}. Click to change.`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+              className="inline-flex h-8 w-8 items-center justify-center border bg-muted/30 text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             >
               <span className="relative flex items-center justify-center">
                 <PaletteIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -69,7 +69,7 @@ export function PalettePicker() {
                 aria-label={preset.name}
                 aria-pressed={isActive}
                 title={preset.name}
-                className="group relative h-7 w-7 rounded-md transition-transform hover:scale-110 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
+                className="group relative h-7 w-7 transition-transform hover:scale-110 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
                 style={{ backgroundColor: preset.shades[500] }}
               >
                 {isActive && (

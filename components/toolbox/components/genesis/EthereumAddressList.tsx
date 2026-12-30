@@ -90,9 +90,7 @@ export default function EthereumAddressList({
       <div className="overflow-hidden border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <div className="border-b border-zinc-200 bg-zinc-50/60 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900/40">
           <div className="flex items-center gap-1.5">
-            <div className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-              {role} Addresses
-            </div>
+            <div className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{role} Addresses</div>
             <Tooltip>
               <TooltipTrigger className="inline-flex">
                 <Info className="h-3.5 w-3.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300" />
@@ -152,7 +150,7 @@ export default function EthereumAddressList({
               type="button"
               onClick={handleAddAddress}
               disabled={!canAddAddress}
-              className="h-7 px-2.5 text-[10.5px] border border-zinc-900 bg-zinc-900 font-mono font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+              className="h-7 px-2.5 text-[10.5px] border border-zinc-900 bg-zinc-900 font-mono font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
             >
               Add
             </button>

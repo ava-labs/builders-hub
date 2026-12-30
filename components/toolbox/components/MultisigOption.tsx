@@ -440,9 +440,7 @@ export const MultisigOption: React.FC<MultisigOptionProps> = ({
                   </div>
 
                   <div className="space-y-2">
-                    <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-                      Next steps
-                    </p>
+                    <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">Next steps</p>
                     <ul className="ml-4 list-disc space-y-1 text-[13px] text-zinc-700 dark:text-zinc-300">
                       <li>Review and approve the transaction</li>
                       <li>Wait for additional approvals if required</li>

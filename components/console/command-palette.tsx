@@ -270,25 +270,25 @@ export function CommandPalette() {
           <div className="border-t p-2">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
-                <kbd className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium">
+                <kbd className="bg-muted px-1.5 py-0.5 text-[10px] font-medium">
                   <span className="text-xs">
                     {typeof navigator !== 'undefined' && navigator.platform?.toLowerCase().includes('mac')
                       ? '⌘'
                       : 'Ctrl'}
                   </span>
                 </kbd>
-                <kbd className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium">K</kbd>
+                <kbd className="bg-muted px-1.5 py-0.5 text-[10px] font-medium">K</kbd>
                 <span>to open</span>
               </div>
               <div className="flex items-center gap-2">
-                <kbd className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium">
+                <kbd className="bg-muted px-1.5 py-0.5 text-[10px] font-medium">
                   <span className="text-xs">{'↑'}</span>
                 </kbd>
-                <kbd className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium">
+                <kbd className="bg-muted px-1.5 py-0.5 text-[10px] font-medium">
                   <span className="text-xs">{'↓'}</span>
                 </kbd>
                 <span>to navigate</span>
-                <kbd className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium">Enter</kbd>
+                <kbd className="bg-muted px-1.5 py-0.5 text-[10px] font-medium">Enter</kbd>
                 <span>to select</span>
               </div>
             </div>
@@ -311,11 +311,11 @@ export function CommandPaletteTrigger() {
   return (
     <button
       onClick={() => setIsOpen(true)}
-      className="flex items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+      className="flex items-center gap-2 border bg-background px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
     >
       <Search className="h-4 w-4" />
       <span className="hidden sm:inline">Search...</span>
-      <kbd className="hidden sm:inline-flex h-5 items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium">
+      <kbd className="hidden sm:inline-flex h-5 items-center gap-1 border bg-muted px-1.5 font-mono text-[10px] font-medium">
         {isMac ? '⌘' : 'Ctrl'}K
       </kbd>
     </button>

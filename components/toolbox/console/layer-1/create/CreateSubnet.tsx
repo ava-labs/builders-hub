@@ -27,15 +27,18 @@ const metadata: ConsoleToolMetadata = {
   description: (
     <>
       Every{' '}
-      <Link href="/docs/avalanche-l1s" className="text-primary hover:underline">
+      <Link href="/docs/avalanche-l1s" className="text-primary underline underline-offset-4">
         Layer 1
       </Link>{' '}
       blockchain is validated by exactly one{' '}
-      <Link href="/docs/avalanche-l1s" className="text-primary hover:underline">
+      <Link href="/docs/avalanche-l1s" className="text-primary underline underline-offset-4">
         Subnet
       </Link>
       . Issues a{' '}
-      <Link href="/docs/rpcs/p-chain/txn-format#unsigned-create-subnet-tx" className="text-primary hover:underline">
+      <Link
+        href="/docs/rpcs/p-chain/txn-format#unsigned-create-subnet-tx"
+        className="text-primary underline underline-offset-4"
+      >
         CreateSubnetTx
       </Link>{' '}
       on the P-Chain.
@@ -143,9 +146,7 @@ function CreateSubnet(_props: BaseConsoleToolProps) {
       {/* "or" divider */}
       <div className="flex items-center gap-4">
         <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
-          or
-        </span>
+        <span className="text-[13px] font-medium text-zinc-400 dark:text-zinc-500">or</span>
         <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
       </div>
 

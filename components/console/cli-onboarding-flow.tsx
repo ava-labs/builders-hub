@@ -28,13 +28,13 @@ function CopyableCommand({ command, label }: { command: string; label?: string }
   }, [command]);
 
   return (
-    <div className="group relative rounded-lg bg-muted/50 border border-border px-4 py-3">
+    <div className="group relative bg-muted/50 border border-border px-4 py-3">
       {label && (
         <div className="text-xs text-muted-foreground mb-1.5">{label}</div>
       )}
       <button
         onClick={handleCopy}
-        className="absolute top-2.5 right-2.5 p-1.5 rounded-md text-muted-foreground/0 group-hover:text-muted-foreground hover:!text-foreground transition-colors"
+        className="absolute top-2.5 right-2.5 p-1.5 text-muted-foreground/0 group-hover:text-muted-foreground hover:!text-foreground transition-colors"
         aria-label="Copy command"
       >
         {copied ? (
@@ -59,7 +59,7 @@ export function CliOnboardingFlow({
   const requiredAvax = (validatorCount * 0.1 + 0.05).toFixed(2);
 
   return (
-    <div className={`rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-4 ${className ?? ""}`}>
+    <div className={`border border-primary/20 bg-primary/5 p-4 space-y-4 ${className ?? ""}`}>
       <div className="flex items-center gap-2">
         <Terminal className="h-4 w-4 text-primary" />
         <span className="text-sm font-medium text-primary">Platform CLI Setup</span>
@@ -80,7 +80,7 @@ export function CliOnboardingFlow({
         </div>
         <CopyableCommand command={GENERATE_KEY_CMD} />
         <p className="text-xs text-muted-foreground ml-7">
-          Or import an existing key: <code className="text-xs bg-muted px-1 py-0.5 rounded">platform-cli keys import --name mykey --private-key &quot;PrivateKey-...&quot;</code>
+          Or import an existing key: <code className="text-xs bg-muted px-1 py-0.5">platform-cli keys import --name mykey --private-key &quot;PrivateKey-...&quot;</code>
         </p>
       </div>
 
@@ -91,7 +91,7 @@ export function CliOnboardingFlow({
         </div>
         <CopyableCommand command={GET_ADDRESS_CMD} />
         <p className="text-xs text-muted-foreground ml-7">
-          Copy the P-Chain address from the output (starts with <code className="text-xs bg-muted px-1 py-0.5 rounded">P-fuji1...</code>)
+          Copy the P-Chain address from the output (starts with <code className="text-xs bg-muted px-1 py-0.5">P-fuji1...</code>)
         </p>
       </div>
 
@@ -108,7 +108,7 @@ export function CliOnboardingFlow({
           <div className="ml-7">
             <Link
               href="/console/primary-network/faucet"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary border border-primary/30 rounded-lg hover:bg-primary/10 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary border border-primary/30 hover:bg-primary/10 transition-colors"
             >
               Open Faucet
               <ChevronRight className="w-3 h-3" />

@@ -38,9 +38,7 @@ export function OwnerAddressesInput({ label, owner, onChange }: OwnerAddressesIn
 
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-        {label}
-      </legend>
+      <legend className="mb-2 block text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{label}</legend>
       <div className="space-y-2">
         {owner.addresses.map((address, addrIndex) => (
           <div key={addrIndex} className="flex gap-2">
@@ -83,7 +81,7 @@ export function OwnerAddressesInput({ label, owner, onChange }: OwnerAddressesIn
             <div className="flex items-center gap-2">
               <label
                 htmlFor={thresholdId}
-                className="whitespace-nowrap font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400"
+                className="whitespace-nowrap text-[13px] font-medium text-zinc-500 dark:text-zinc-400"
               >
                 Threshold:
               </label>

@@ -43,7 +43,7 @@ export function StartOverButton({
             setCleared(true);
             document.getElementById(focusId)?.focus();
           }}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          className="inline-flex shrink-0 items-center gap-1.5 px-2 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Start over

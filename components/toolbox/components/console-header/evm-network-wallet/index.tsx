@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@/components/ui/dropdown-menu';
 import { useL1ListStore } from '@/components/toolbox/stores/l1ListStore';
 import { HEADER_CHIP, HEADER_FIGURE, HEADER_PRIMARY } from '../chip';
-import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { useConnectWallet } from '@/components/toolbox/hooks/useConnectWallet';
 import { Wallet } from 'lucide-react';
 import { useAccount, useDisconnect } from 'wagmi';
 import { CONSOLE_WALLET_CONNECTOR_ID, setActiveConsoleWallet } from '@/lib/console-wallets/core-provider';
@@ -28,13 +28,9 @@ export function EvmNetworkWallet() {
 
   const { handleNetworkChange, updateAllBalances } = useNetworkActions();
 
-  const { openConnectModal } = useConnectModal();
+  const connectWallet = useConnectWallet();
   const { connector } = useAccount();
   const { disconnect } = useDisconnect();
-
-  const handlePrimaryButtonClick = (): void => {
-    openConnectModal?.();
-  };
 
   // A Console wallet turns off the way its switch does: ConsoleWalletSwitch then disconnects it, and a plain
   // disconnect would race the switch, which reconnects the active Console wallet. WalletSync clears the store.
@@ -61,7 +57,7 @@ export function EvmNetworkWallet() {
     return (
       <button
         type="button"
-        onClick={handlePrimaryButtonClick}
+        onClick={connectWallet}
         aria-label="Connect wallet"
         className={`${HEADER_PRIMARY} max-sm:w-8 max-sm:justify-center max-sm:px-0`}
       >

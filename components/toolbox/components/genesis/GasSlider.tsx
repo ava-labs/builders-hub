@@ -105,9 +105,7 @@ export function GasSlider({
     <div className="space-y-3">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
-          <label className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-            {label}
-          </label>
+          <label className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{label}</label>
           {description && (
             <div className="group relative">
               <Info className="h-3 w-3 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-300 cursor-help" />
@@ -191,7 +189,7 @@ export function GasSlider({
               key={preset.value}
               onClick={() => onChange(preset.value)}
               className={cn(
-                'border px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] transition-colors',
+                'border px-2.5 py-1 text-[13px] font-medium transition-colors',
                 value === preset.value
                   ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900'
                   : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100',

@@ -14,9 +14,7 @@ export function ResultField({ label, value, showCheck = false }: ResultFieldProp
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <label className="block font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-          {label}
-        </label>
+        <label className="block text-[13.5px] font-medium text-zinc-900 dark:text-zinc-100">{label}</label>
         {showCheck && <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />}
       </div>
       <div

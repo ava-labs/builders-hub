@@ -147,7 +147,7 @@ function ReadContract({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
       {/* Left: Contract Data */}
-      <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+      <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
         {/* Header */}
         <div className="shrink-0 px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50">
           <div className="flex items-center gap-3">
@@ -160,13 +160,13 @@ function ReadContract({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                   type="text"
                   value={proxyAddress}
                   onChange={(e) => setProxyAddress(e.target.value)}
-                  className="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-mono"
+                  className="flex-1 px-2.5 py-1.5 text-xs border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-mono"
                   placeholder="0x..."
                 />
                 <button
                   onClick={readContractData}
                   disabled={isReading || !proxyAddress}
-                  className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50"
+                  className="p-1.5 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50"
                   title="Refresh"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 text-zinc-500 ${isReading ? 'animate-spin' : ''}`} />
@@ -192,7 +192,7 @@ function ReadContract({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                   <button
                     key={key}
                     onClick={() => setSelectedFunction(key)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors ${
+                    className={`w-full flex items-center justify-between px-3 py-2 text-left transition-colors ${
                       selectedFunction === key
                         ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800'
                         : 'bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent'
@@ -215,7 +215,7 @@ function ReadContract({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
 
           {/* Selected Value Display */}
           {selectedFunction && viewData[selectedFunction] !== undefined && (
-            <div className="p-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+            <div className="p-3 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-mono font-medium text-zinc-700 dark:text-zinc-300">
                   {selectedFunction}()
@@ -240,10 +240,7 @@ function ReadContract({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
               </div>
               <div className="space-y-1">
                 {Object.entries(eventLogs).map(([eventName, logs]) => (
-                  <div
-                    key={eventName}
-                    className="rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden"
-                  >
+                  <div key={eventName} className="border border-zinc-200 dark:border-zinc-700 overflow-hidden">
                     <button
                       className="w-full flex items-center justify-between px-3 py-2 bg-zinc-50 dark:bg-zinc-800/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                       onClick={() => toggleEventExpansion(eventName)}
@@ -256,7 +253,7 @@ function ReadContract({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
                         )}
                         {eventName}
                       </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900/30 text-zinc-900 dark:text-zinc-100">
                         {logs.length}
                       </span>
                     </button>

@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, ArrowRight, Wallet } from 'lucide-react';
+import { Button } from '@/components/toolbox/components/Button';
 import { useWalletStore } from '@/components/toolbox/stores/walletStore';
 import { useCreateChainStore } from '@/components/toolbox/stores/createChainStore';
 import { getL1ListStore, type L1ListItem } from '@/components/toolbox/stores/l1ListStore';
@@ -177,18 +178,13 @@ export function ChainGate({ requiredChain, children }: ChainGateProps) {
 
   const primaryLabel = isInWallet ? 'Switch Network' : 'Connect to ' + chainLabel;
 
-  const BTN =
-    'inline-flex h-9 items-center gap-2 border px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors disabled:opacity-60';
-
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-4 border border-amber-300 bg-amber-50 p-5 dark:border-amber-800/70 dark:bg-amber-950/20">
+      <div className="flex items-start gap-4 border-l-2 border-amber-500 bg-white p-5 dark:bg-zinc-950">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-amber-900 dark:text-amber-200">
-              Switch to {chainLabel}
-            </p>
+            <p className="text-[15px] font-medium text-zinc-900 dark:text-zinc-50">Switch to {chainLabel}</p>
             <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
               This step runs on <span className="font-medium text-zinc-900 dark:text-zinc-50">{chainLabel}</span>
               {requiredChain === 'l1' && ' (chain ID ' + expectedChainId + ')'}.
@@ -205,26 +201,16 @@ export function ChainGate({ requiredChain, children }: ChainGateProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrimary}
-              disabled={isSwitching}
-              aria-busy={isSwitching}
-              className={`${BTN} border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300`}
-            >
-              {isSwitching ? 'Switching…' : primaryLabel}
+            <Button onClick={handlePrimary} loading={isSwitching} loadingText="Switching…">
+              {primaryLabel}
               <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            </Button>
             {/* Always offer the explicit add-to-wallet path as a secondary option: it matters when the user needs
                 to paste a custom RPC URL (a managed-nodes endpoint we don't have in scope, say). */}
             {!isInWallet && (
-              <button
-                type="button"
-                onClick={handleAddToWallet}
-                className={`${BTN} border-zinc-300 text-zinc-700 hover:border-zinc-900 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-100 dark:hover:text-zinc-50`}
-              >
-                <Wallet className="h-3.5 w-3.5" /> Add manually
-              </button>
+              <Button variant="secondary" onClick={handleAddToWallet} icon={<Wallet className="h-3.5 w-3.5" />}>
+                Add manually
+              </Button>
             )}
           </div>
         </div>

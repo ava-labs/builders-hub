@@ -17,6 +17,7 @@ import {
 } from '@/lib/console-wallets/core-provider';
 import { useConsoleWallets } from '@/lib/console-wallets/react';
 import { lock } from '@/lib/console-wallets/vault';
+import { isPhone } from '@/lib/console/phone';
 import { cn } from '@/lib/utils';
 import { ConsoleWalletsDialog, WalletDialogs, type WalletDialog } from './ConsoleWalletsManager';
 import { BROWSER_ONLY_SHORT } from './flows';
@@ -120,6 +121,7 @@ export function ConsoleWalletSwitch() {
   const label = !on ? null : (active?.label ?? 'Console wallet');
   const locked = on && !!active && !active.unlocked;
 
+  if (isPhone()) return null; // no wallet connects there (wagmi-config.ts)
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>

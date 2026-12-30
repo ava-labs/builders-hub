@@ -435,7 +435,7 @@ const InitiateDelegation: React.FC<InitiateDelegationProps> = ({
       {settingsError && <Alert variant="warning">{settingsError}</Alert>}
 
       {validationID && (
-        <div className="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 text-xs">
+        <div className="p-2 bg-zinc-50 dark:bg-zinc-800/50 text-xs">
           <span className="text-zinc-500">Validator: </span>
           <code className="text-zinc-700 dark:text-zinc-300 font-mono">
             {validationID.slice(0, 18)}...{validationID.slice(-6)}

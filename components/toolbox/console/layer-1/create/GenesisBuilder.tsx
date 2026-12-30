@@ -19,7 +19,7 @@ import { FeeConfigurationSection } from '@/components/toolbox/components/genesis
 import { PredeploysSection } from '@/components/toolbox/components/genesis/sections/PredeploysSection';
 
 // Genesis Utilities & Types
-import { generateGenesis } from '@/components/toolbox/components/genesis/genGenesis';
+import { buildGenesis } from '@/components/toolbox/components/genesis/buildGenesis';
 import {
   AllocationEntry,
   AllowlistPrecompileConfig,
@@ -146,13 +146,6 @@ function GenesisBuilderInner({
   const [rewardManagerConfig, setRewardManagerConfig] = useState<AllowlistPrecompileConfig>(
     generateEmptyAllowlistPrecompileConfig(),
   );
-
-  // Fixed Warp config for now (can be made configurable later)
-  const warpConfig = {
-    enabled: true,
-    quorumNumerator: 67,
-    requirePrimaryNetworkSigners: true,
-  };
 
   const [validationMessages, setValidationMessages] = useState<ValidationMessages>({ errors: {}, warnings: {} });
   const [expandedSections, setExpandedSections] = useState<Set<SectionId>>(new Set(initiallyExpandedSections || []));
@@ -312,72 +305,23 @@ function GenesisBuilderInner({
         setGenesisData('Error: Valid first allocation address needed for ownership.');
         return;
       }
-      const ownerAddressForProxy = tokenAllocations[0].address;
-
-      // Clone the data to avoid potential mutation issues
-      const tokenAllocationsCopy = [...tokenAllocations];
-      const txAllowListCopy = { ...txAllowListConfig };
-      const contractDeployerAllowListCopy = { ...contractDeployerAllowListConfig };
-      const contractNativeMinterCopy = { ...contractNativeMinterConfig };
-      const feeConfigCopy = { ...feeConfig };
-
-      const baseGenesis = generateGenesis({
-        evmChainId: evmChainId,
-        tokenAllocations: tokenAllocationsCopy,
-        txAllowlistConfig: txAllowListCopy,
-        contractDeployerAllowlistConfig: contractDeployerAllowListCopy,
-        nativeMinterAllowlistConfig: contractNativeMinterCopy,
-        poaOwnerAddress: ownerAddressForProxy as Address,
-        preinstallConfig: preinstallConfig,
-        tokenName: tokenName,
-        tokenSymbol: tokenSymbol,
+      const finalGenesisConfig = buildGenesis({
+        evmChainId,
+        gasLimit,
+        targetBlockRate,
+        feeConfig,
+        tokenAllocations,
+        txAllowList: txAllowListConfig,
+        contractDeployerAllowList: contractDeployerAllowListConfig,
+        nativeMinter: contractNativeMinterConfig,
+        feeManager: feeManagerConfig,
+        rewardManager: rewardManagerConfig,
+        preinstall: preinstallConfig,
+        tokenName,
+        tokenSymbol,
         warpEnabled: interopEnabled,
+        blockTimestamp,
       });
-
-      // Override feeConfig, gasLimit, targetBlockRate, warpConfig in the base genesis
-      const finalGenesisConfig = {
-        ...baseGenesis,
-        gasLimit: `0x${gasLimit.toString(16)}`,
-        config: {
-          ...baseGenesis.config,
-          feeConfig: {
-            ...feeConfigCopy,
-            gasLimit: gasLimit, // Keep gasLimit here as well for clarity
-            targetBlockRate: targetBlockRate,
-          },
-          // Only include warpConfig when interoperability is enabled. The
-          // override spread above would otherwise re-introduce it even when
-          // generateGenesis stripped it from baseGenesis.
-          ...(interopEnabled && {
-            warpConfig: {
-              ...baseGenesis.config.warpConfig,
-              ...warpConfig,
-            },
-          }),
-          // Add fee and reward manager configurations
-          ...(feeManagerConfig.activated && {
-            feeManagerConfig: {
-              blockTimestamp: blockTimestamp || 0,
-              adminAddresses: [
-                ...(feeManagerConfig.addresses?.Admin || []).map((a) => a.address),
-                ...(feeManagerConfig.addresses?.Manager || []).map((a) => a.address),
-                ...(feeManagerConfig.addresses?.Enabled || []).map((a) => a.address),
-              ].filter(Boolean),
-            },
-          }),
-          ...(rewardManagerConfig.activated && {
-            rewardManagerConfig: {
-              blockTimestamp: blockTimestamp || 0,
-              adminAddresses: [
-                ...(rewardManagerConfig.addresses?.Admin || []).map((a) => a.address),
-                ...(rewardManagerConfig.addresses?.Manager || []).map((a) => a.address),
-                ...(rewardManagerConfig.addresses?.Enabled || []).map((a) => a.address),
-              ].filter(Boolean),
-            },
-          }),
-        },
-        timestamp: `0x${blockTimestamp.toString(16)}`,
-      };
       const genesisString = JSON.stringify(finalGenesisConfig, null, 2);
       setGenesisData(genesisString);
     } catch (error) {
@@ -396,7 +340,6 @@ function GenesisBuilderInner({
     feeManagerConfig,
     rewardManagerConfig,
     feeConfig,
-    warpConfig,
     preinstallConfig,
     interopEnabled,
     setGenesisData,
@@ -430,7 +373,6 @@ function GenesisBuilderInner({
     feeManagerConfig,
     rewardManagerConfig,
     feeConfig,
-    warpConfig,
     preinstallConfig,
     interopEnabled,
     tokenName,
@@ -515,9 +457,7 @@ function GenesisBuilderInner({
         {/* EVM Chain ID - Outside of sections */}
         <div>
           <div className="flex items-baseline gap-1.5 mb-1.5">
-            <label className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-              EVM Chain ID
-            </label>
+            <label className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">EVM Chain ID</label>
             <Tooltip>
               <TooltipTrigger className="inline-flex">
                 <Info className="h-3.5 w-3.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100" />

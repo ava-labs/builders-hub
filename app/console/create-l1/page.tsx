@@ -1,10 +1,8 @@
-import { consoleToolMetadata } from "@/components/console/tool-metadata";
-import CreateL1Page from "./page.client";
+import { consoleToolMetadata } from '@/components/console/tool-metadata';
 
-// The interactive page is a client component (page.client.tsx), which cannot
-// export metadata; this server wrapper carries the tool's social card.
-export const metadata = consoleToolMetadata("/console/create-l1", "Create L1");
+export const metadata = consoleToolMetadata('/console/create-l1', 'Create L1');
 
+/** The layout draws the screen of each path. */
 export default function Page() {
-  return <CreateL1Page />;
+  return null;
 }

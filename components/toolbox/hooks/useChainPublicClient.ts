@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { createPublicClient, http, type PublicClient, type Hex, type TransactionReceipt } from 'viem';
+import { createPublicClient, http, type Chain, type PublicClient, type Hex, type TransactionReceipt } from 'viem';
 import { useViemChainStore } from '../stores/toolboxStore';
 
 /**
@@ -20,42 +20,44 @@ import { useViemChainStore } from '../stores/toolboxStore';
 export function useChainPublicClient(): PublicClient | null {
   const viemChain = useViemChainStore();
 
-  return useMemo(() => {
-    if (!viemChain) return null;
-    // We deliberately do NOT enable `batch.multicall` here. viem aggregates
-    // batched reads via Multicall3; when Multicall3 isn't deployed on-chain
-    // (the norm for freshly-created L1s) it falls back to a *deployless*
-    // contract-creation `eth_call`. L1s that enable the Subnet-EVM Contract
-    // Deployer Allowlist precompile reject that call for ANY sender
-    // ("tx.origin … is not authorized to deploy a contract"), which silently
-    // broke every read on permissioned L1s — e.g. ProxySetup's
-    // `getProxyImplementation`. Plain individual `eth_call`s have no such
-    // restriction, so single reads go through unbatched. Call sites that
-    // genuinely need batching opt into `multicall({ deployless: true })`
-    // explicitly, with a sequential fallback (see useBatchRead).
-    const base = createPublicClient({
-      chain: viemChain,
-      transport: http(viemChain.rpcUrls.default.http[0]),
-    });
+  return useMemo(() => (viemChain ? chainPublicClient(viemChain) : null), [viemChain]);
+}
 
-    const originalWait = base.waitForTransactionReceipt.bind(base);
-    base.waitForTransactionReceipt = (async (args: Parameters<typeof originalWait>[0]) => {
-      try {
-        return await originalWait(args);
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        if (!/cannot query unfinalized data|Missing or invalid parameters/i.test(msg)) {
-          throw err;
-        }
-        return await pollReceiptDirect(base, args.hash, {
-          timeoutMs: args.timeout ?? 180_000,
-          intervalMs: args.pollingInterval ?? 2_000,
-        });
+/** The same client without the hook, for code that runs outside a render. */
+export function chainPublicClient(viemChain: Chain): PublicClient {
+  // We deliberately do NOT enable `batch.multicall` here. viem aggregates
+  // batched reads via Multicall3; when Multicall3 isn't deployed on-chain
+  // (the norm for freshly-created L1s) it falls back to a *deployless*
+  // contract-creation `eth_call`. L1s that enable the Subnet-EVM Contract
+  // Deployer Allowlist precompile reject that call for ANY sender
+  // ("tx.origin … is not authorized to deploy a contract"), which silently
+  // broke every read on permissioned L1s — e.g. ProxySetup's
+  // `getProxyImplementation`. Plain individual `eth_call`s have no such
+  // restriction, so single reads go through unbatched. Call sites that
+  // genuinely need batching opt into `multicall({ deployless: true })`
+  // explicitly, with a sequential fallback (see useBatchRead).
+  const base = createPublicClient({
+    chain: viemChain,
+    transport: http(viemChain.rpcUrls.default.http[0]),
+  });
+
+  const originalWait = base.waitForTransactionReceipt.bind(base);
+  base.waitForTransactionReceipt = (async (args: Parameters<typeof originalWait>[0]) => {
+    try {
+      return await originalWait(args);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/cannot query unfinalized data|Missing or invalid parameters/i.test(msg)) {
+        throw err;
       }
-    }) as typeof base.waitForTransactionReceipt;
+      return await pollReceiptDirect(base, args.hash, {
+        timeoutMs: args.timeout ?? 180_000,
+        intervalMs: args.pollingInterval ?? 2_000,
+      });
+    }
+  }) as typeof base.waitForTransactionReceipt;
 
-    return base;
-  }, [viemChain]);
+  return base;
 }
 
 /**

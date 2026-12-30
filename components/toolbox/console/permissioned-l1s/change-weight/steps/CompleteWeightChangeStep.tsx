@@ -27,7 +27,7 @@ export default function CompleteWeightChangeStep() {
             <strong>P-Chain Weight Update</strong>.
           </Alert>
         )}
-        <div className="flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+        <div className="flex flex-col border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
           <div className="p-4 space-y-3">
             <CompletePChainWeightUpdate
               subnetIdL1={store.subnetIdL1}

@@ -34,11 +34,11 @@ const metadata: ConsoleToolMetadata = {
   description: (
     <>
       Converting a Subnet to an{' '}
-      <Link href="/docs/avalanche-l1s" className="text-primary hover:underline">
+      <Link href="/docs/avalanche-l1s" className="text-primary underline underline-offset-4">
         L1
       </Link>{' '}
       enables sovereign{' '}
-      <Link href="/docs/avalanche-l1s/validator-manager/contract" className="text-primary hover:underline">
+      <Link href="/docs/avalanche-l1s/validator-manager/contract" className="text-primary underline underline-offset-4">
         validator management
       </Link>{' '}
       through a smart contract. This conversion is <strong>irreversible</strong>.
@@ -285,7 +285,7 @@ function ConvertToL1({ onSuccess }: BaseConsoleToolProps) {
               Issues a{' '}
               <Link
                 href="/docs/rpcs/p-chain/txn-format#unsigned-convert-subnet-to-l1-tx"
-                className="text-primary hover:underline"
+                className="text-primary underline underline-offset-4"
               >
                 ConvertSubnetToL1Tx
               </Link>{' '}

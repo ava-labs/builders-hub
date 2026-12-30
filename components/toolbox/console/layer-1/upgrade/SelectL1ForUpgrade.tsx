@@ -26,11 +26,14 @@ const metadata: ConsoleToolMetadata = {
   description: (
     <>
       Choose the{' '}
-      <Link href="/docs/avalanche-l1s" className="text-primary hover:underline">
+      <Link href="/docs/avalanche-l1s" className="text-primary underline underline-offset-4">
         Avalanche L1
       </Link>{' '}
       you want to upgrade. Post-launch{' '}
-      <Link href="/docs/avalanche-l1s/upgrade/precompile-upgrades" className="text-primary hover:underline">
+      <Link
+        href="/docs/avalanche-l1s/upgrade/precompile-upgrades"
+        className="text-primary underline underline-offset-4"
+      >
         precompile and state upgrades
       </Link>{' '}
       are configured per chain via an <code className="text-xs">upgrade.json</code> file loaded by every validator node.
@@ -362,7 +365,7 @@ function SelectL1ForUpgradeInner() {
         />
       </div>
 
-      <aside className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 h-fit">
+      <aside className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 h-fit">
         <div className="flex items-center gap-2 mb-4">
           <ShieldCheck className="h-4 w-4 text-muted-foreground" />
           <h3 className="text-sm font-semibold">Current Selection</h3>
@@ -384,12 +387,12 @@ function SelectL1ForUpgradeInner() {
             />
             {isCheckingManaged && <p className="text-xs text-muted-foreground">Checking managed node status...</p>}
             {managedCheck.status === 'error' && (
-              <p className="text-xs text-yellow-700 dark:text-yellow-400">
+              <p className="text-xs text-amber-700 dark:text-amber-400">
                 Couldn&apos;t verify managed node status. Sign in to Builder Hub if this L1 uses managed nodes.
               </p>
             )}
             {!hasValidSelection && (
-              <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/30 p-3 text-xs text-red-700 dark:text-red-300 space-y-1">
+              <div className="border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/30 p-3 text-xs text-red-700 dark:text-red-300 space-y-1">
                 {selectionErrors.map((error) => (
                   <p key={error}>{error}</p>
                 ))}

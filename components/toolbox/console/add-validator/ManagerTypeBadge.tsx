@@ -23,10 +23,10 @@ function describe(ownerType: OwnerType, stakingType: StakingType): BadgeDescript
     return { label: 'PoS · Native', tone: 'bg-emerald-500 dark:bg-emerald-400' };
   }
   if (ownerType === 'StakingManager' && stakingType === 'erc20') {
-    return { label: 'PoS · ERC20', tone: 'bg-sky-500 dark:bg-sky-400' };
+    return { label: 'PoS · ERC20', tone: 'bg-zinc-900 dark:bg-zinc-100' };
   }
   if (ownerType === 'PoAManager') {
-    return { label: 'PoA · Multisig', tone: 'bg-violet-500 dark:bg-violet-400' };
+    return { label: 'PoA · Multisig', tone: 'bg-zinc-900 dark:bg-zinc-100' };
   }
   if (ownerType === 'EOA') {
     return { label: 'PoA · EOA', tone: 'bg-zinc-500 dark:bg-zinc-400' };
@@ -34,8 +34,7 @@ function describe(ownerType: OwnerType, stakingType: StakingType): BadgeDescript
   return null;
 }
 
-const LABEL =
-  'inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-700 dark:text-zinc-300';
+const LABEL = 'inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-zinc-700 dark:text-zinc-300';
 
 /**
  * Subtle inline tag in step headers that confirms which validator-manager type

@@ -33,8 +33,8 @@ export default function ApiKeysList({
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-800 rounded-2xl p-8 text-center">
-        <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+      <div className="bg-white dark:bg-zinc-900 border border-red-200/80 dark:border-red-800 p-8 text-center">
+        <div className="w-16 h-16 mx-auto mb-6 bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
           <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
         </div>
         <h3 className="text-xl font-medium text-zinc-900 dark:text-white mb-2">Failed to Load API Keys</h3>
@@ -48,8 +48,8 @@ export default function ApiKeysList({
 
   if (apiKeys.length === 0) {
     return (
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-8 text-center">
-        <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-8 text-center">
+        <div className="w-16 h-16 mx-auto mb-6 bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
           <KeyRound className="w-8 h-8 text-zinc-500 dark:text-zinc-400" />
         </div>
         <h3 className="text-xl font-medium text-zinc-900 dark:text-white mb-2">No API Keys</h3>
@@ -73,7 +73,7 @@ export default function ApiKeysList({
         </button>
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl overflow-hidden">
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -99,7 +99,7 @@ export default function ApiKeysList({
                     <div className="font-medium text-sm text-zinc-900 dark:text-zinc-100">{apiKey.alias}</div>
                   </td>
                   <td className="py-4 px-6">
-                    <code className="text-xs bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded-lg font-mono text-zinc-700 dark:text-zinc-300">
+                    <code className="text-xs bg-zinc-100 dark:bg-zinc-800 px-2 py-1 font-mono text-zinc-700 dark:text-zinc-300">
                       {truncateKeyId(apiKey.keyId)}
                     </code>
                   </td>

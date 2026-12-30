@@ -39,9 +39,7 @@ const networkNames: Record<number, GlobalParamNetwork> = {
 function EmptyBoard({ label, action, children }: { label: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2 border border-zinc-200 bg-white px-5 py-6 md:px-6 dark:border-zinc-800 dark:bg-zinc-950">
-      <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">
-        {label}
-      </p>
+      <p className="text-[13px] font-medium text-zinc-500 dark:text-zinc-400">{label}</p>
       <p className="text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400">{children}</p>
       {action && <div className="mt-2">{action}</div>}
     </section>
@@ -51,9 +49,7 @@ function EmptyBoard({ label, action, children }: { label: string; action?: React
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:gap-4">
-      <dt className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-zinc-400 sm:w-28 dark:text-zinc-500">
-        {label}
-      </dt>
+      <dt className="shrink-0 text-[13px] font-medium text-zinc-400 sm:w-28 dark:text-zinc-500">{label}</dt>
       <dd className="min-w-0 text-[13px] text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50">{children}</dd>
     </div>
   );
@@ -173,7 +169,7 @@ export function QueryL1ValidatorSetInner({}: BaseConsoleToolProps) {
             <BoardHeader
               label="Validators"
               action={
-                <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+                <span className="flex items-center gap-2 text-[13px] text-zinc-400">
                   <Loader2 className="h-3 w-3 animate-spin" />
                   Loading
                 </span>
@@ -198,7 +194,7 @@ export function QueryL1ValidatorSetInner({}: BaseConsoleToolProps) {
             action={
               <Link
                 href="/console/add-validator"
-                className="group/add inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
+                className="group/add inline-flex items-center gap-1.5 text-[13px] font-medium text-zinc-900 underline-offset-4 underline underline-offset-4 dark:text-zinc-100"
               >
                 Add a validator
                 <ArrowRight className="h-3 w-3 text-[#E6212F] transition-transform group-hover/add:translate-x-0.5" />
@@ -217,7 +213,7 @@ export function QueryL1ValidatorSetInner({}: BaseConsoleToolProps) {
                 </span>
               }
             />
-            <div className="hidden grid-cols-[0.875rem_minmax(0,1fr)_3.5rem_4rem] gap-3 border-b border-zinc-200 px-5 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 md:grid md:px-6 dark:border-zinc-800 dark:text-zinc-500">
+            <div className="hidden grid-cols-[0.875rem_minmax(0,1fr)_3.5rem_4rem] gap-3 border-b border-zinc-200 px-5 py-2 text-[13px] text-zinc-400 md:grid md:px-6 dark:border-zinc-800 dark:text-zinc-500">
               <span />
               <span>Node ID</span>
               <span className="text-right">Share</span>
@@ -268,7 +264,7 @@ export function QueryL1ValidatorSetInner({}: BaseConsoleToolProps) {
                         </DetailRow>
                         <DetailRow label="Created">{formatTimestamp(v.creationTimestamp)}</DetailRow>
                         <DetailRow label="Status">
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
                             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
                             Active
                           </span>

@@ -20,14 +20,14 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Board, BoardHeader, Rise, SectionHeader } from '@/components/explorer-v2/ui';
 
-const EYEBROW = 'font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400';
-const COUNT = 'font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums text-zinc-400 dark:text-zinc-500';
+const EYEBROW = 'text-[13px] font-medium text-zinc-500 dark:text-zinc-400';
+const COUNT = 'text-[13px] tabular-nums text-zinc-400 dark:text-zinc-500';
 /** Cells draw their right and bottom edges; the grid draws the top and left, so neighbours share one hairline. */
 const GRID = 'grid border-l border-t border-zinc-200 dark:border-zinc-800';
 const CELL =
   'flex flex-col gap-5 border-b border-r border-zinc-200 bg-white/80 p-5 dark:border-zinc-800 dark:bg-zinc-950/80';
 const PRIMARY_BUTTON =
-  'group/btn inline-flex h-9 shrink-0 items-center justify-center gap-2 border border-zinc-900 bg-zinc-900 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:disabled:hover:bg-zinc-100';
+  'group/btn inline-flex h-9 shrink-0 items-center justify-center gap-2 border border-zinc-900 bg-zinc-900 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 dark:disabled:hover:bg-zinc-100';
 const CODE =
   'border border-zinc-200 bg-zinc-50 px-1 py-0.5 font-mono text-[11px] dark:border-zinc-800 dark:bg-zinc-900';
 
@@ -72,12 +72,7 @@ function RateLimitStatus({
           label: timeUntilReset ? `Cooldown ${timeUntilReset}` : 'Cooldown',
         };
   return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] tabular-nums',
-        tone.text,
-      )}
-    >
+    <span className={cn('inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium tabular-nums', tone.text)}>
       <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', tone.dot)} />
       {tone.label}
     </span>
@@ -216,7 +211,7 @@ function RecipientAddressField({
           <button
             type="button"
             onClick={onUseConnectedWallet}
-            className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="text-[13px] text-zinc-500 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             Use connected wallet
           </button>
@@ -558,7 +553,7 @@ function Faucet({ onSuccess: _onSuccess }: BaseConsoleToolProps) {
               type="button"
               onClick={() => refetch()}
               disabled={balancesLoading}
-              className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 transition-colors hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-500 dark:hover:text-zinc-100"
+              className="inline-flex shrink-0 items-center gap-1.5 text-[13px] text-zinc-400 transition-colors hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-500 dark:hover:text-zinc-100"
             >
               <RefreshCw className={cn('h-3 w-3', balancesLoading && 'animate-spin')} />
               Refresh balances

@@ -134,19 +134,19 @@ export function SwitchNetworkModal() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={cn(
-                'w-full pl-10 pr-4 py-2.5 rounded-lg border',
+                'w-full pl-10 pr-4 py-2.5 border',
                 'bg-white dark:bg-zinc-900',
                 'border-zinc-200 dark:border-zinc-700',
                 'text-zinc-900 dark:text-zinc-100',
                 'placeholder:text-zinc-400 dark:placeholder:text-zinc-500',
-                'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
+                'focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-transparent',
               )}
             />
           </div>
 
           {/* Error message */}
           {error && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
               <div className="flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
                 <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
@@ -167,9 +167,9 @@ export function SwitchNetworkModal() {
                     onClick={() => !isActive && handleSwitchNetwork(network)}
                     disabled={isActive || isLoading}
                     className={cn(
-                      'w-full flex items-center gap-3 p-3 rounded-lg border transition-colors text-left',
+                      'w-full flex items-center gap-3 p-3 border transition-colors text-left',
                       isActive
-                        ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
+                        ? 'bg-zinc-50 dark:bg-zinc-900/20 border-zinc-200 dark:border-zinc-800'
                         : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800',
                       isLoading && 'opacity-70',
                     )}
@@ -188,7 +188,7 @@ export function SwitchNetworkModal() {
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">{network.name}</span>
                         {network.isTestnet && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-medium rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                          <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
                             Testnet
                           </span>
                         )}
@@ -201,14 +201,14 @@ export function SwitchNetworkModal() {
                     {/* Status */}
                     {isActive && (
                       <div className="shrink-0">
-                        <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
-                          <Check className="w-4 h-4 text-white" />
+                        <div className="w-6 h-6 rounded-full bg-zinc-900 flex items-center justify-center dark:bg-zinc-100">
+                          <Check className="w-4 h-4 text-white dark:text-zinc-900" />
                         </div>
                       </div>
                     )}
                     {isLoading && (
                       <div className="shrink-0">
-                        <div className="w-5 h-5 border-2 border-zinc-300 dark:border-zinc-600 border-t-blue-500 rounded-full animate-spin" />
+                        <div className="w-5 h-5 border-2 border-zinc-300 dark:border-zinc-600 border-t-zinc-900 dark:border-t-zinc-100 rounded-full animate-spin" />
                       </div>
                     )}
                   </button>
@@ -230,7 +230,7 @@ export function SwitchNetworkModal() {
             <button
               onClick={handleAddNetwork}
               className={cn(
-                'w-full flex items-center justify-center gap-2 p-3 rounded-lg border border-dashed',
+                'w-full flex items-center justify-center gap-2 p-3 border border-dashed',
                 'border-zinc-300 dark:border-zinc-600',
                 'text-zinc-600 dark:text-zinc-400',
                 'hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-500',

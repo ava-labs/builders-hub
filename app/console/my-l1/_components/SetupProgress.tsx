@@ -87,7 +87,7 @@ export function NextActionBar({ l1 }: { l1: CombinedL1 }) {
     >
       <Icon className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] tabular-nums text-amber-800 dark:text-amber-300">
+        <p className="text-[13px] font-medium tabular-nums text-amber-800 dark:text-amber-300">
           Needs attention · {done}/{steps.length} complete
         </p>
         <p className="mt-1 truncate text-[15px] font-semibold text-zinc-900 underline-offset-4 group-hover/next:underline dark:text-zinc-50">
@@ -95,7 +95,7 @@ export function NextActionBar({ l1 }: { l1: CombinedL1 }) {
         </p>
       </div>
       <span
-        className="inline-flex h-9 shrink-0 items-center gap-2 border border-zinc-900 bg-zinc-900 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors group-hover/next:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:group-hover/next:bg-zinc-300"
+        className="inline-flex h-9 shrink-0 items-center gap-2 border border-zinc-900 bg-zinc-900 px-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors group-hover/next:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:group-hover/next:bg-zinc-300"
         aria-hidden="true"
       >
         {ctaLabel}

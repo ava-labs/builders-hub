@@ -67,7 +67,7 @@ export function RemoteTabs({
         <button
           type="button"
           onClick={onAddRemote}
-          className="-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-500 dark:hover:text-zinc-100"
+          className="-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-2.5 text-[13px] font-medium text-zinc-400 underline-offset-4 transition-colors hover:text-zinc-900 hover:underline dark:text-zinc-500 dark:hover:text-zinc-100"
         >
           <Plus className="h-3 w-3" aria-hidden />
           Add remote
@@ -109,7 +109,7 @@ function RemoteTab({ remote, isActive, onSelect, onRemoveFromView }: RemoteTabPr
         aria-selected={isActive}
         onClick={() => onSelect(remote.id)}
         className={cn(
-          'inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] transition-colors',
+          'inline-flex items-center gap-2 text-[13px] font-medium transition-colors',
           isActive
             ? 'text-zinc-900 dark:text-zinc-50'
             : 'text-zinc-400 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-100',
