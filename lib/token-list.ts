@@ -206,6 +206,11 @@ export function balanceCandidates(listed: TokenMap, moved: string[]): string[] {
   return [...set];
 }
 
+/** the tokens among `moved` that are not on the list, each once, in the order given */
+export function unlistedTokens(listed: TokenMap, moved: string[]): string[] {
+  return [...new Set(moved.map((a) => a.toLowerCase()))].filter((a) => !listed.has(a));
+}
+
 /* ------------------------------------------------------------------ */
 /* Prices: DefiLlama by way of /api/token-price, batched per address set */
 

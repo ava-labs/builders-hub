@@ -300,6 +300,24 @@ function CopyMini({ value }: { value: string }) {
   );
 }
 
+/** the checkbox that hides the tokens that are not on the Token List */
+export function ListedOnly({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={on}
+      title="hide tokens that are not on the token list; most airdropped spam is unlisted"
+      className="ml-auto flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+    >
+      <span className={cn("flex h-3 w-3 items-center justify-center border", on ? "border-zinc-900 bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100" : "border-zinc-300 dark:border-zinc-700")}>
+        {on && <span className="h-1.5 w-1.5 bg-white dark:bg-zinc-900" />}
+      </span>
+      Listed tokens only
+    </button>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 
 type Direction = "all" | "in" | "out";
@@ -412,18 +430,7 @@ export function TransferTable({
             </label>
           )}
           {!hideToken && (
-            <button
-              type="button"
-              onClick={() => setListedOnly((v) => !v)}
-              aria-pressed={listedOnly}
-              title="hide tokens that are not on the token list; most airdropped spam is unlisted"
-              className="ml-auto flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-            >
-              <span className={cn("flex h-3 w-3 items-center justify-center border", listedOnly ? "border-zinc-900 bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100" : "border-zinc-300 dark:border-zinc-700")}>
-                {listedOnly && <span className="h-1.5 w-1.5 bg-white dark:bg-zinc-900" />}
-              </span>
-              Listed tokens only
-            </button>
+            <ListedOnly on={listedOnly} onToggle={() => setListedOnly((v) => !v)} />
           )}
         </div>
       )}
