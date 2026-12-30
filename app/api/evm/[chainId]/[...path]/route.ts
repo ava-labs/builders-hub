@@ -30,10 +30,14 @@ const FAST_CHAINS = new Set(["43114"]);
 // block, the logs and internal txns may not be in yet.
 const IMMUTABLE_CACHE_CONTROL =
   "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
+// The tokens an address has moved: ClickHouse reads its whole history for them, up to 10 million rows. The list only
+// grows, and the page adds the tokens of the newest transfers itself, so a copy some minutes old serves it as well.
+const ADDRESS_TOKENS_CACHE_CONTROL = "public, max-age=60, s-maxage=600, stale-while-revalidate=600";
 
 function cacheControlFor(resource: string, chainId: string, query: URLSearchParams, upstreamCC: string): string {
   if (resource.startsWith("block/")) return IMMUTABLE_CACHE_CONTROL;
   if (resource.startsWith("tx/") && upstreamCC.includes("immutable")) return IMMUTABLE_CACHE_CONTROL;
+  if (/^address\/[^/]+\/tokens$/.test(resource)) return ADDRESS_TOKENS_CACHE_CONTROL;
   // The newest transactions are polled every 5 s (a chain's home and its
   // live list). With stale-while-revalidate each poll got the copy the poll
   // before had asked for, 3 to 5 s old: one poll behind. A page of older
