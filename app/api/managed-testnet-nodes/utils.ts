@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthSession } from '@/lib/auth/authSession';
 import { rateLimit } from '@/lib/rateLimit';
 import { isValidAvalancheId } from '@/lib/console/l1-upgrade-selection';
-import { ServiceErrorSchema } from './types';
 
 export async function getUserId(): Promise<{ userId: string | null; error?: NextResponse }> {
   const session = await getAuthSession();
@@ -87,38 +86,4 @@ export function jsonError(status: number, message: string, error?: unknown) {
     } catch {}
   }
   return NextResponse.json({ error: 'Error', message }, { status });
-}
-
-// The message for a reply that is not JSON from the node service. A proxy in front of
-// the service can answer with an HTML page: never show that page to the user.
-export function serviceStatusMessage(status: number): string {
-  return `The managed node service did not accept the request (HTTP ${status}). Try again later.`;
-}
-
-function looksLikeHtml(text: string): boolean {
-  return /^\s*</.test(text);
-}
-
-// Extracts a useful error message from a non-OK Response from the external service
-export async function extractServiceErrorMessage(response: Response): Promise<string | null> {
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    try {
-      const body = await response.json();
-      const parsed = ServiceErrorSchema.safeParse(body);
-      if (parsed.success) {
-        return parsed.data.error || parsed.data.message || null;
-      }
-    } catch {}
-  } else {
-    try {
-      const text = await response.text();
-      if (text && looksLikeHtml(text)) {
-        console.error(`Managed node service returned HTML (HTTP ${response.status}):`, text.slice(0, 300));
-        return serviceStatusMessage(response.status);
-      }
-      if (text) return text.slice(0, 200);
-    } catch {}
-  }
-  return null;
 }

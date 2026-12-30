@@ -1,56 +1,28 @@
 import { prisma } from '@/prisma/prisma';
+import { managedNodesAdmin, managedNodesFetch, managedServiceError } from '@/lib/managed-nodes/admin';
 import { ManagedTestnetNodesServiceURLs } from './constants';
-import { SubnetStatusResponse, NodeInfo, SubnetStatusResponseSchema, ServiceErrorSchema } from './types';
-import { toDateFromEpoch, NODE_TTL_MS, extractServiceErrorMessage, serviceStatusMessage } from './utils';
+import { SubnetStatusResponse, NodeInfo, SubnetStatusResponseSchema } from './types';
+import { toDateFromEpoch, NODE_TTL_MS } from './utils';
 
-export class ManagedTestnetNodeServiceRequestError extends Error {
-  status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.name = 'ManagedTestnetNodeServiceRequestError';
-    this.status = status;
-  }
-}
+// The service checks that a new subnet exists before it assigns a node, and that check can take about 30 s. Wait
+// as long as quick-l1 does for the same call.
+const ADD_NODE_TIMEOUT_MS = 45_000;
 
 export async function builderHubAddNode(
   subnetId: string,
   blockchainId: string,
   chainName: string | null,
 ): Promise<SubnetStatusResponse> {
-  const password = process.env.MANAGED_TESTNET_NODE_SERVICE_PASSWORD;
-  if (!password) throw new Error('MANAGED_TESTNET_NODE_SERVICE_PASSWORD not configured');
-
-  const url = ManagedTestnetNodesServiceURLs.addNode(subnetId, blockchainId, chainName);
-  let response: Response;
-  try {
-    response = await fetch(url, {
+  const json = await managedNodesAdmin(
+    ManagedTestnetNodesServiceURLs.addNode(subnetId, blockchainId, chainName),
+    {
       method: 'POST',
-      headers: { 'x-admin-password': password, 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({}) // we need an empty body to satisfy the POST request
-    });
-  } catch {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'The managed node service is unreachable. Try again later.');
-  }
-
-  // Read the body as text first: a proxy in front of the service can answer with
-  // an HTML page, and the user must see the status, not a JSON parse error.
-  const text = await response.text().catch(() => '');
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    console.error(`Managed node service returned a reply that is not JSON (HTTP ${response.status}):`, text.slice(0, 300));
-    throw new ManagedTestnetNodeServiceRequestError(502, serviceStatusMessage(response.status));
-  }
-
-  if (!response.ok) {
-    const parsedErr = ServiceErrorSchema.safeParse(json);
-    const message = parsedErr.success
-      ? (parsedErr.data.error || parsedErr.data.message || `Managed Testnet Node Service error ${response.status}`)
-      : `Managed Testnet Node Service error ${response.status}`;
-    throw new ManagedTestnetNodeServiceRequestError(502, message);
-  }
+      body: {}, // the service needs a body on a POST
+      timeoutMs: ADD_NODE_TIMEOUT_MS,
+    },
+    // The service answers an L1 that has its maximum of nodes with HTTP 500 and a text that says so.
+    { showServerErrorText: true },
+  );
 
   const parsed = SubnetStatusResponseSchema.safeParse(json);
   if (!parsed.success) {
@@ -71,27 +43,14 @@ export async function builderHubDeleteNode(
   subnetId: string,
   nodeIndex: number,
 ): Promise<{ deletedExternally: boolean }> {
-  const password = process.env.MANAGED_TESTNET_NODE_SERVICE_PASSWORD;
-  if (!password) {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'Builder Hub service is not configured');
+  const reply = await managedNodesFetch(ManagedTestnetNodesServiceURLs.deleteNode(subnetId, nodeIndex), {
+    method: 'DELETE',
+  });
+  // 404: the service already freed the slot (deleted or expired)
+  if (reply.ok || reply.status === 404) {
+    return { deletedExternally: reply.status !== 404 };
   }
-
-  let response: Response;
-  try {
-    response = await fetch(ManagedTestnetNodesServiceURLs.deleteNode(subnetId, nodeIndex), {
-      method: 'DELETE',
-      headers: { 'x-admin-password': password, 'Accept': 'application/json' },
-    });
-  } catch {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'Builder Hub was unreachable.');
-  }
-
-  if (response.ok || response.status === 404) {
-    return { deletedExternally: response.status !== 404 };
-  }
-
-  const message = await extractServiceErrorMessage(response) || 'Failed to delete node from Builder Hub.';
-  throw new ManagedTestnetNodeServiceRequestError(502, message);
+  throw managedServiceError(reply);
 }
 
 export async function builderHubGetUpgradeJson(params: {
@@ -99,27 +58,11 @@ export async function builderHubGetUpgradeJson(params: {
   nodeIndex: number;
   blockchainId: string;
 }): Promise<{ exists: boolean; upgradeJson: unknown | null }> {
-  const password = process.env.MANAGED_TESTNET_NODE_SERVICE_PASSWORD;
-  if (!password) {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'Builder Hub service is not configured');
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(
-      ManagedTestnetNodesServiceURLs.upgradeJson(params.subnetId, params.nodeIndex, params.blockchainId),
-      { method: 'GET', headers: { 'x-admin-password': password, Accept: 'application/json' } },
-    );
-  } catch {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'Builder Hub was unreachable.');
-  }
-
-  if (!response.ok) {
-    const message = await extractServiceErrorMessage(response) || 'Failed to fetch upgrade.json from Builder Hub.';
-    throw new ManagedTestnetNodeServiceRequestError(response.status === 404 ? 404 : 502, message);
-  }
-
-  return (await response.json()) as { exists: boolean; upgradeJson: unknown | null };
+  return managedNodesAdmin<{ exists: boolean; upgradeJson: unknown | null }>(
+    ManagedTestnetNodesServiceURLs.upgradeJson(params.subnetId, params.nodeIndex, params.blockchainId),
+    { method: 'GET' },
+    { passThrough: [404] },
+  );
 }
 
 export async function builderHubWriteUpgradeJson(params: {
@@ -128,59 +71,22 @@ export async function builderHubWriteUpgradeJson(params: {
   blockchainId: string;
   upgradeJson: unknown;
 }): Promise<{ success: boolean; path?: string }> {
-  const password = process.env.MANAGED_TESTNET_NODE_SERVICE_PASSWORD;
-  if (!password) {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'Builder Hub service is not configured');
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(
-      ManagedTestnetNodesServiceURLs.upgradeJson(params.subnetId, params.nodeIndex, params.blockchainId),
-      {
-        method: 'PUT',
-        headers: { 'x-admin-password': password, Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ upgradeJson: params.upgradeJson }),
-      },
-    );
-  } catch {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'Builder Hub was unreachable.');
-  }
-
-  if (!response.ok) {
-    const message = await extractServiceErrorMessage(response) || 'Failed to write upgrade.json in Builder Hub.';
-    throw new ManagedTestnetNodeServiceRequestError(response.status === 404 ? 404 : 502, message);
-  }
-
-  return (await response.json()) as { success: boolean; path?: string };
+  return managedNodesAdmin<{ success: boolean; path?: string }>(
+    ManagedTestnetNodesServiceURLs.upgradeJson(params.subnetId, params.nodeIndex, params.blockchainId),
+    { method: 'PUT', body: { upgradeJson: params.upgradeJson } },
+    { passThrough: [404] },
+  );
 }
 
 export async function builderHubRestartManagedNode(params: {
   subnetId: string;
   nodeIndex: number;
 }): Promise<{ success: boolean; message?: string }> {
-  const password = process.env.MANAGED_TESTNET_NODE_SERVICE_PASSWORD;
-  if (!password) {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'Builder Hub service is not configured');
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(ManagedTestnetNodesServiceURLs.restartNode(params.subnetId, params.nodeIndex), {
-      method: 'POST',
-      headers: { 'x-admin-password': password, Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({}),
-    });
-  } catch {
-    throw new ManagedTestnetNodeServiceRequestError(503, 'Builder Hub was unreachable.');
-  }
-
-  if (!response.ok) {
-    const message = await extractServiceErrorMessage(response) || 'Failed to restart managed node.';
-    throw new ManagedTestnetNodeServiceRequestError(response.status === 404 ? 404 : 502, message);
-  }
-
-  return (await response.json()) as { success: boolean; message?: string };
+  return managedNodesAdmin<{ success: boolean; message?: string }>(
+    ManagedTestnetNodesServiceURLs.restartNode(params.subnetId, params.nodeIndex),
+    { method: 'POST', body: {} },
+    { passThrough: [404] },
+  );
 }
 
 export async function createDbNode(params: {

@@ -5,7 +5,8 @@ import { getUserId, jsonError, jsonOk } from '@/app/api/managed-testnet-nodes/ut
 import { builderHubGetUpgradeJson, builderHubWriteUpgradeJson } from '@/app/api/managed-testnet-nodes/service';
 import { isValidAvalancheId } from '@/lib/console/l1-upgrade-selection';
 import { parseUpgradeJson } from '@/lib/console/upgrade-json';
-import { getActiveManagedUpgradeNodes } from './utils';
+import { getActiveManagedUpgradeNodes, managedNodesFailure } from './utils';
+import { ManagedServiceError } from '@/lib/managed-nodes/admin';
 
 // The client also sends chainName and rpcUrl. This handler does not read them.
 const writeManagedSchema = z.object({
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
   } catch (error) {
     // The L1 is still managed even when reading the current upgrade.json
-    // fails — report the service error instead of collapsing detection
+    // fails. Report the service error instead of collapsing detection
     // into a 5xx that the UI would misread as "not managed".
     const message = error instanceof Error ? error.message : 'Failed to fetch managed upgrade.json';
     return jsonOk({
@@ -110,13 +111,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         nodeIndex: node.node_index,
         ok: false,
         error: error instanceof Error ? error.message : 'Failed to write upgrade.json',
+        code: error instanceof ManagedServiceError ? error.code : undefined,
       });
     }
   }
 
   const failed = results.filter((result) => !result.ok);
   if (failed.length > 0) {
-    return jsonError(502, `Failed to write upgrade.json to ${failed.length} managed node(s).`, failed);
+    return managedNodesFailure(`Failed to write upgrade.json to ${failed.length} managed node(s)`, failed);
   }
 
   return jsonOk({ success: true, results });

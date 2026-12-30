@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getAuthSession } from '@/lib/auth/authSession';
-import { ServiceErrorSchema } from './types';
 import { validatePublicRpcUrl } from '@/lib/net/public-host';
+import { managedNodesAdmin } from '@/lib/managed-nodes/admin';
+import { RelayerServiceURLs } from './constants';
 
 export async function getUserId(): Promise<{ userId: string | null; error?: NextResponse }> {
   const session = await getAuthSession();
@@ -48,24 +49,18 @@ export function jsonError(status: number, message: string, error?: unknown) {
   return NextResponse.json({ error: 'Error', message }, { status });
 }
 
-// Extracts a useful error message from a non-OK Response from the external service
-export async function extractServiceErrorMessage(response: Response): Promise<string | null> {
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    try {
-      const body = await response.json();
-      const parsed = ServiceErrorSchema.safeParse(body);
-      if (parsed.success) {
-        return parsed.data.error || parsed.data.message || null;
-      }
-    } catch {}
-  } else {
-    try {
-      const text = await response.text();
-      if (text) return text.slice(0, 200);
-    } catch {}
+/**
+ * Every relayer that the service runs, for all accounts. The service answers with an array, `{ relayers }`, or an
+ * object keyed by relayer ID. A failed call throws a ManagedServiceError.
+ */
+export async function listServiceRelayers(): Promise<any[]> {
+  const data = await managedNodesAdmin(RelayerServiceURLs.list(), { method: 'GET' });
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === 'object') {
+    const { relayers } = data as { relayers?: unknown };
+    return Array.isArray(relayers) ? relayers : Object.values(data);
   }
-  return null;
+  return [];
 }
 
 /** Null for a URL the relayer service may connect to, else the reason. */

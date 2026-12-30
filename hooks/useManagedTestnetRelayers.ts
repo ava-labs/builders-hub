@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { Relayer, RelayerConfig } from "@/components/toolbox/console/testnet-infra/managed-testnet-relayers/types";
 import posthog from 'posthog-js';
+import { ApiError, readJsonResponse } from "@/lib/api/read-json-response";
 
 export function useManagedTestnetRelayers() {
     const [relayers, setRelayers] = useState<Relayer[]>([]);
@@ -23,9 +24,10 @@ export function useManagedTestnetRelayers() {
                 },
             });
 
-            const data = await response.json();
+            // An HTML page or a non-2xx reply throws, with a message that names the status
+            const data = await readJsonResponse<{ relayers?: Relayer[]; error?: string; message?: string }>(response);
 
-            if (!response.ok || data.error) {
+            if (data.error) {
                 throw new Error(data.message || data.error || 'Failed to fetch relayers');
             }
 
@@ -50,14 +52,7 @@ export function useManagedTestnetRelayers() {
                 body: JSON.stringify({ configs })
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                if (response.status === 429) {
-                    throw new Error(data.message || data.error || "Rate limit exceeded. Please try again later.");
-                }
-                throw new Error(data.message || data.error || `Error ${response.status}: Failed to create relayer`);
-            }
+            const data = await readJsonResponse<{ relayer?: Relayer; error?: string; message?: string }>(response);
 
             if (data.error) {
                 throw new Error(data.message || data.error || 'Relayer creation failed');
@@ -80,17 +75,19 @@ export function useManagedTestnetRelayers() {
                 }
             });
 
-            const data = await response.json();
-
-            if (!response.ok || data.error) {
+            let data: { message?: string; error?: string };
+            try {
+                data = await readJsonResponse<{ message?: string; error?: string }>(response);
+                if (data.error) throw new Error(data.message || data.error || 'Failed to delete relayer');
+            } catch (error) {
                 // Track error
                 posthog.capture('managed_testnet_relayer_delete_error', {
                     relayer_id: relayer.relayerId,
                     config_count: relayer.configs.length,
-                    error_message: data.message || data.error || 'Failed to delete relayer',
+                    error_message: error instanceof Error ? error.message : 'Failed to delete relayer',
                     context: 'console'
                 });
-                throw new Error(data.message || data.error || 'Failed to delete relayer');
+                throw error;
             }
 
             // Track successful deletion
@@ -125,21 +122,23 @@ export function useManagedTestnetRelayers() {
                 }
             });
 
-            const data = await response.json();
-
-            if (!response.ok || data.error) {
+            let data: { message?: string; error?: string };
+            try {
+                data = await readJsonResponse<{ message?: string; error?: string }>(response);
+                if (data.error) throw new Error(data.message || data.error || 'Failed to restart relayer');
+            } catch (error) {
                 // Track error
                 posthog.capture('managed_testnet_relayer_restart_error', {
                     relayer_id: relayer.relayerId,
                     config_count: relayer.configs.length,
-                    error_message: data.message || data.error || 'Failed to restart relayer',
+                    error_message: error instanceof Error ? error.message : 'Failed to restart relayer',
                     is_rate_limited: response.status === 429,
                     context: 'console'
                 });
-                if (response.status === 429) {
+                if (error instanceof ApiError && error.status === 429) {
                     throw new Error('Rate limit exceeded. Please wait before restarting again.');
                 }
-                throw new Error(data.message || data.error || 'Failed to restart relayer');
+                throw error;
             }
 
             // Track successful restart

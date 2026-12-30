@@ -157,11 +157,13 @@ export async function startQuickL1(userId: string, request: ClientDeployRequest)
     issues?: unknown;
   };
   if (!res.ok || typeof payload.jobId !== 'string') {
-    const reason = payload.error ?? payload.message ?? `Quick L1 answered ${res.status}`;
+    const reason = payload.error ?? payload.message;
     const details = issuesOf(payload.issues ?? payload.details);
+    // 503, not 502: Cloudflare replaces a 502 from the site with its own page.
     throw new StudioError(
-      res.status >= 500 ? 502 : 400,
-      `Quick L1 rejected the launch: ${reason}${details ? ` (${details})` : ''}`,
+      res.status >= 500 ? 503 : 400,
+      `Quick L1 rejected the launch (HTTP ${res.status})${reason ? `: ${reason}` : ''}${details ? ` (${details})` : ''}`,
+      res.status >= 500 ? 'quick_l1_error' : undefined,
     );
   }
   return payload.jobId;
@@ -175,7 +177,8 @@ export async function quickL1Job(userId: string, jobId: string): Promise<Deploym
     headers: { 'x-quick-l1-secret': service.secret, 'x-user-id': userId },
   });
   if (res.status === 404) return null;
-  if (!res.ok) throw new StudioError(502, `Quick L1 status answered ${res.status}`);
+  // 503, not 502: Cloudflare replaces a 502 from the site with its own page, and this error reaches the browser.
+  if (!res.ok) throw new StudioError(503, `Quick L1 status answered HTTP ${res.status}`, 'quick_l1_error');
   return (await res.json()) as DeploymentJob;
 }
 

@@ -1,5 +1,3 @@
-import { z } from 'zod';
-
 export interface RelayerConfig {
   subnetId: string;
   blockchainId: string;
@@ -28,9 +26,3 @@ export interface HealthStatus {
     'relayers-all'?: boolean;
   };
 }
-
-export const ServiceErrorSchema = z.object({
-  error: z.string().optional(),
-  message: z.string().optional(),
-});
-

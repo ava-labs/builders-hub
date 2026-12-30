@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { NodeRegistration, RegisterSubnetResponse } from "@/components/toolbox/console/testnet-infra/managed-testnet-nodes/types";
 import posthog from 'posthog-js';
+import { readJsonResponse } from "@/lib/api/read-json-response";
 
 export function useManagedTestnetNodes() {
     const [nodes, setNodes] = useState<NodeRegistration[]>([]);
@@ -22,9 +23,10 @@ export function useManagedTestnetNodes() {
                 },
             });
 
-            const data = await response.json();
+            // An HTML page or a non-2xx reply throws, with a message that names the status
+            const data = await readJsonResponse<{ nodes?: NodeRegistration[]; error?: string; message?: string }>(response);
 
-            if (!response.ok || data.error) {
+            if (data.error) {
                 throw new Error(data.message || data.error || 'Failed to fetch nodes');
             }
 
@@ -52,14 +54,12 @@ export function useManagedTestnetNodes() {
                 })
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                if (response.status === 429) {
-                    throw new Error(data.message || data.error || "Rate limit exceeded. Please try again later.");
-                }
-                throw new Error(data.message || data.error || `Error ${response.status}: Failed to register subnet`);
-            }
+            const data = await readJsonResponse<{
+                node?: NodeRegistration;
+                builder_hub_response?: RegisterSubnetResponse;
+                error?: string;
+                message?: string;
+            }>(response);
 
             if (data.error) {
                 throw new Error(data.message || data.error || 'Registration failed');
@@ -67,19 +67,20 @@ export function useManagedTestnetNodes() {
 
             if (data.builder_hub_response) {
                 // Optimistically merge the newly-created node into local state so
-                // consumers can render its details immediately — without this,
+                // consumers can render its details immediately. Without this,
                 // callers have to re-fetch and find-match, which races with DB
                 // read-consistency and leaves the UI stuck on "no node yet."
-                if (data.node) {
+                const createdNode = data.node;
+                if (createdNode) {
                     setNodes((prev) => {
-                        const exists = prev.some((n) => n.id === data.node.id);
-                        return exists ? prev : [...prev, data.node as NodeRegistration];
+                        const exists = prev.some((n) => n.id === createdNode.id);
+                        return exists ? prev : [...prev, createdNode];
                     });
                 }
 
                 return {
-                    ...(data.builder_hub_response as RegisterSubnetResponse),
-                    node: data.node as NodeRegistration | undefined,
+                    ...data.builder_hub_response,
+                    node: createdNode,
                 };
             } else {
                 throw new Error('Unexpected response format');
@@ -108,17 +109,19 @@ export function useManagedTestnetNodes() {
                 });
             }
 
-            const data = await response.json();
-
-            if (!response.ok || data.error) {
+            let data: { message?: string; error?: string };
+            try {
+                data = await readJsonResponse<{ message?: string; error?: string }>(response);
+                if (data.error) throw new Error(data.message || data.error || 'Failed to delete node');
+            } catch (error) {
                 // Track error
                 posthog.capture('managed_testnet_node_delete_error', {
                     subnet_id: node.subnet_id,
                     blockchain_id: node.blockchain_id,
-                    error_message: data.message || data.error || 'Failed to delete node',
+                    error_message: error instanceof Error ? error.message : 'Failed to delete node',
                     context: 'console'
                 });
-                throw new Error(data.message || data.error || 'Failed to delete node');
+                throw error;
             }
 
             // Track successful deletion

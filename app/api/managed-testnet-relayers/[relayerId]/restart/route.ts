@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUserId, jsonOk, jsonError } from '../../utils';
+import { getUserId, jsonOk, jsonError, listServiceRelayers } from '../../utils';
 import { RelayerServiceURLs } from '../../constants';
+import {
+  ManagedServiceError,
+  managedNodesFetch,
+  managedServiceError,
+  managedServiceErrorResponse,
+} from '@/lib/managed-nodes/admin';
 
 /**
  * POST /api/managed-testnet-relayers/[relayerId]/restart
@@ -11,35 +17,9 @@ async function handleRestartRelayer(relayerId: string, request: NextRequest): Pr
   if (auth.error) return auth.error;
   if (!auth.userId) return jsonError(401, 'Authentication required');
 
-  const password = process.env.MANAGED_TESTNET_NODE_SERVICE_PASSWORD;
-  if (!password) {
-    return jsonError(503, 'Relayer service is not configured');
-  }
-
   try {
     // First verify the relayer belongs to the user by fetching the list
-    const listResponse = await fetch(RelayerServiceURLs.list(), {
-      method: 'GET',
-      headers: {
-        'x-admin-password': password,
-        'Accept': 'application/json'
-      }
-    });
-
-    if (!listResponse.ok) {
-      console.error(`[Relayers] Failed to verify relayer ownership (status: ${listResponse.status})`);
-      return jsonError(502, 'Failed to verify relayer ownership');
-    }
-
-    const listData = await listResponse.json();
-    let allRelayers: any[] = [];
-    if (Array.isArray(listData)) {
-      allRelayers = listData;
-    } else if (listData && Array.isArray(listData.relayers)) {
-      allRelayers = listData.relayers;
-    } else if (listData && typeof listData === 'object') {
-      allRelayers = Object.values(listData);
-    }
+    const allRelayers = await listServiceRelayers();
 
     // Find the relayer and verify it belongs to the user
     const relayer = allRelayers.find((r: any) => {
@@ -63,51 +43,26 @@ async function handleRestartRelayer(relayerId: string, request: NextRequest): Pr
     
     console.log(`[Relayers] Restarting relayer ${encodedRelayerId}`);
     
-    const response = await fetch(restartUrl, {
-      method: 'POST',
-      headers: {
-        'x-admin-password': password,
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({})
-    });
+    const reply = await managedNodesFetch(restartUrl, { method: 'POST', body: {} });
 
-    console.log(`[Relayers] Restart response status: ${response.status}`);
+    console.log(`[Relayers] Restart response status: ${reply.status}`);
 
-    if (response.ok) {
-      let responseData = {};
-      try {
-        const responseText = await response.text();
-        responseData = responseText ? JSON.parse(responseText) : {};
-      } catch {
-        // Ignore parsing errors, return success anyway
-      }
+    if (reply.ok) {
+      // A 2xx body that is not JSON still means the relayer restarted
       return jsonOk({
         success: true,
         message: 'Relayer restarted successfully.',
-        data: responseData
+        data: reply.json ? reply.data : {}
       });
     }
 
-    // Handle rate limiting from the external service
-    if (response.status === 429) {
-      return jsonError(429, 'Rate limit exceeded. Please wait before restarting again.');
-    }
-
-    // Handle Bad Request with generic message
-    if (response.status === 400) {
-      console.error(`[Relayers] Bad Request (status: ${response.status})`);
-      return jsonError(400, 'Bad Request');
-    }
-
-    // Generic error message for any other failure
-    console.error(`[Relayers] Restart failed (status: ${response.status})`);
-    return jsonError(502, 'Failed to restart relayer.');
+    // The service's rate limit (429) and its Bad Request (400) pass through
+    throw managedServiceError(reply, { passThrough: [400, 429] });
 
   } catch (hubError) {
+    if (hubError instanceof ManagedServiceError) return managedServiceErrorResponse(hubError);
     console.error('[Relayers] Restart request failed');
-    return jsonError(503, 'Builder Hub was unreachable.');
+    return jsonError(500, 'Failed to restart relayer.');
   }
 }
 
