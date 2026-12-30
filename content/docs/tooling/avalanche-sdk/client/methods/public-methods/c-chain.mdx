@@ -15,6 +15,8 @@ The C-Chain (Contract Chain) is Avalanche's instance of the Ethereum Virtual Mac
 
 Get an atomic transaction by its ID. Atomic transactions enable cross-chain transfers between the C-Chain and other Avalanche chains (P-Chain, X-Chain).
 
+This method only returns transactions whose containing block has been accepted and executed. For pending, unknown, or dropped transactions, it returns an error (there is no dropped status).
+
 **Function Signature:**
 
 ```typescript
@@ -77,14 +79,14 @@ console.log("Block height:", atomicTx.blockHeight);
 **Related:**
 
 - [API Reference](https://build.avax.network/docs/rpcs/c-chain#avaxgetatomictx)
-- [getAtomicTxStatus](#getatomictxstatus) - Get transaction status (deprecated)
+- [getAtomicTxStatus](#getatomictxstatus) - Get transaction status (removed in AvalancheGo v1.15.2)
 
 ---
 
 ### getAtomicTxStatus
 
-<Callout type="warn" title="Deprecated">
-`getAtomicTxStatus` calls `avax.getAtomicTxStatus`, which is deprecated. After the Helicon upgrade, the public API endpoints do not serve it. Use [getAtomicTx](#getatomictx) instead. When the transaction is accepted, the response includes `blockHeight`.
+<Callout type="warn" title="Removed in AvalancheGo v1.15.2">
+`getAtomicTxStatus` calls `avax.getAtomicTxStatus`, which was deprecated in AvalancheGo v1.15.0 and removed in v1.15.2. Use [getAtomicTx](#getatomictx) instead. `avax.getAtomicTx` only returns accepted and executed transactions (including `blockHeight`) and returns an error otherwise, with no dropped status.
 </Callout>
 
 Get the status of an atomic transaction. Returns the current processing state and block information.
@@ -149,7 +151,6 @@ if (status.status === "Accepted") {
 
 **Related:**
 
-- [API Reference](https://build.avax.network/docs/rpcs/c-chain#avaxgetatomictxstatus)
 - [getAtomicTx](#getatomictx) - Get transaction details
 
 ---

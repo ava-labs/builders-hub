@@ -2087,66 +2087,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/JSONRPCError'
 
-  /ext/bc/C/avax#avax.getAtomicTxStatus:
-    post:
-      summary: avax.getAtomicTxStatus
-      description: >-
-        Deprecated. Returns the status of the specified atomic transaction.
-        After the Helicon upgrade, the public API endpoints do not serve this method.
-        Use avax.getAtomicTx instead. When the transaction is accepted, avax.getAtomicTx returns blockHeight.
-      operationId: avax_getAtomicTxStatus
-      deprecated: true
-      tags:
-        - Avalanche
-      requestBody:
-        required: true
-        description: JSON-RPC request
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                jsonrpc:
-                  type: string
-                  example: '2.0'
-                method:
-                  type: string
-                  example: avax.getAtomicTxStatus
-                params:
-                  type: object
-                  properties:
-                    txID:
-                      type: string
-                      description: "Transaction ID in CB58 format"
-                  required:
-                    - txID
-                  description: "{txID}"
-                id:
-                  type: integer
-                  example: 1
-              required:
-                - jsonrpc
-                - method
-                - params
-                - id
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/JSONRPCResponse'
-        default:
-          description: Error response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/JSONRPCError'
-
   /ext/bc/C/avax#avax.getAtomicTx:
     post:
       summary: avax.getAtomicTx
-      description: Returns the specified atomic transaction.
+      description: >-
+        Returns the specified atomic transaction along with its blockHeight.
+        Only returns transactions whose containing block has been accepted and executed;
+        returns an error for pending, unknown, or dropped transactions (there is no dropped status).
       operationId: avax_getAtomicTx
       tags:
         - Avalanche
