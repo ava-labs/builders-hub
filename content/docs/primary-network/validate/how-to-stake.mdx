@@ -60,6 +60,10 @@ Note that once you issue the transaction to add a node as a validator, there is 
 Please make sure you're using the correct values in the API calls below. If you're not sure, ask for help on [Discord](https://discord.gg/avax/). If you want to add more tokens to your own validator, you can delegate the tokens to this node - but you cannot increase the base validation amount (so delegating to yourself goes against your delegation cap).
 </Callout>
 
+<Callout type="warn" title="Use a new address each staking period">
+To reduce public-key exposure as part of post-quantum best practices, use a fresh, previously unused P-Chain address for each staking period and direct your staking outputs to unused addresses. You do not need a new seed phrase, as your existing seed phrase can derive additional addresses. See the [Avalanche post-quantum security update](https://www.avalanche.com/about/blog/avalanche-publishes-working-proof-of-concept-post-quantum-signature-verification) for details.
+</Callout>
+
 ### Running a Validator
 
 If you're running a validator, it's important that your node is well connected to ensure that you receive a reward.
