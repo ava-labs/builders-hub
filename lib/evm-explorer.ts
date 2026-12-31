@@ -215,6 +215,13 @@ export interface TransferListResponse {
   nextBefore?: number;
 }
 
+export interface AddressTokens {
+  /** ERC-20 contracts the address has received or sent */
+  tokens: string[];
+  /** false when the address is so busy that its oldest transfers were left out */
+  complete: boolean;
+}
+
 export interface AddressSummary {
   address: string;
   txCount: number;

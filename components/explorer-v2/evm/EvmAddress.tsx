@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { EvmShell } from "@/components/explorer-v2/EvmShell";
 import { Board, DetailSkeleton, SectionHeader, SubjectHeadline, HEAD } from "@/components/explorer-v2/ui";
@@ -9,16 +8,18 @@ import { ageWords, formatTime } from "@/components/explorer-v2/format";
 import { formatEther } from "./format";
 import { FeedDown } from "./bits";
 import { useEvmData, useMorePages, usePrice } from "./hooks";
+import { useRememberedJson } from "../page-data";
 import { EvmContract, useIsContract, useVerifiedContract } from "./EvmContract";
 import { EvmToken } from "./EvmToken";
 import { TokenMark, NativeMark } from "./TokenMark";
-import { TxTable, TransferTable, EmptyRow } from "./AddressTables";
+import { TxTable, TransferTable, EmptyRow, ListedOnly } from "./AddressTables";
+import { HoldingRow, UNLISTED_MAX, UnlistedHoldings } from "./AddressHoldings";
 import { AddressAtomicTable } from "./AddressAtomicTable";
 import { AddressChips, OverviewCards, PillTabs, type Who } from "./AddressOverview";
 import { useAddressBalances } from "./useErc20";
-import { formatPriceUsd, formatTokenAmount, formatUsd, usdOfToken, usdValue, useTokenList, useTokenPrices } from "@/lib/token-list";
+import { balanceCandidates, formatPriceUsd, formatTokenAmount, formatUsd, listLoaded, unlistedTokens, usdOfToken, usdValue, useTokenList, useTokenPrices } from "@/lib/token-list";
 import { useChainContext } from "@/app/(home)/explorer/[network]/[chain]/layout.client";
-import { ADDRESS_TX_PAGE, knownAddress, type AddressSummary, type Transfer, type TxListResponse, type TxSummary, type TransferListResponse } from "@/lib/evm-explorer";
+import { ADDRESS_TX_PAGE, evmApiPath, knownAddress, type AddressSummary, type AddressTokens, type Transfer, type TxListResponse, type TxSummary, type TransferListResponse } from "@/lib/evm-explorer";
 import { isPchainNetwork } from "@/lib/pchain-explorer";
 import { readRpc } from "@/lib/explorer-rpc";
 
@@ -36,11 +37,6 @@ const TABS = Object.keys(LABELS) as Tab[];
 function tabOf(param: string | undefined): Tab {
   return TABS.includes(param as Tab) ? (param as Tab) : "txs";
 }
-
-/* Tokens every C-Chain wallet is asked about even when its recent
-   transfers do not mention them: the majors, by symbol, resolved against
-   the chain's token list at runtime. */
-const MAJORS = new Set(["USDT", "USDC", "USDC.E", "USDT.E", "WAVAX", "BTC.B", "WETH.E", "SAVAX", "JOE", "GMX", "QI", "PNG", "COQ", "GGP", "AUSD", "EURC", "DAI.E", "LINK.E", "AAVE.E", "WBTC.E"]);
 
 export function EvmAddress({
   network,
@@ -92,21 +88,29 @@ export function EvmAddress({
   const tokens = useTokenList(c.chainId);
   const listed = tokens.get(me) ?? null;
 
-  // what it holds: native balance from the RPC; tokens = the ones its
-  // recent transfers touched plus the majors, asked with one balanceOf batch
+  // what it holds: the balances of the tokens it has moved, asked of the chain.
+  // ClickHouse lists them, on every chain it indexes. It is asked only when the
+  // newest transfers, which the page has read, are not all of them: until it
+  // answers, or when it cannot, those stand in. The majors are asked about too:
+  // wrapping AVAX emits no Transfer. The overview counts listed tokens alone, so
+  // on a chain with no list only the Holdings tab asks. A listed token shows its own page
+  const recent = transfers.data?.transfers;
+  const older = transfers.data ? !!transfers.data.nextBefore : !!transfers.error;
+  const wantsIndex = older && listLoaded(tokens) && !listed && (tokens.size > 0 || tab === "holdings");
+  const index = useRememberedJson<AddressTokens>(wantsIndex ? evmApiPath(c.chainId, `address/${me}/tokens`) : null);
+  const moved = useMemo(() => [...(recent ?? []).filter((x) => !/721|1155/.test(x.standard)).map((x) => x.token), ...(index?.tokens ?? [])], [recent, index]);
+  const movedAll = listLoaded(tokens) && (older ? !!index?.complete : !!transfers.data);
+  const noneHeld = `no ${tokens.size > 0 ? "listed " : ""}tokens held${movedAll ? "" : " among those moved recently"}`;
+  const [listedOnly, setListedOnly] = useState(false);
   const liveRpc = readRpc(c.chainId, c.rpcUrl);
   const { price } = usePrice(c.chainId);
   const usd = price?.price ?? null;
 
-  const candidates = useMemo(() => {
-    const set = new Set<string>();
-    for (const x of transfers.data?.transfers ?? []) if (tokens.has(x.token.toLowerCase())) set.add(x.token.toLowerCase());
-    for (const [a, t] of tokens) if (MAJORS.has(t.symbol.toUpperCase())) set.add(a);
-    return [...set];
-  }, [transfers.data, tokens]);
+  const candidates = useMemo(() => balanceCandidates(tokens, moved), [moved, tokens]);
+  const unlisted = useMemo(() => (listLoaded(tokens) ? unlistedTokens(tokens, moved) : []), [moved, tokens]);
   const { nativeWei, balances, ready: tokensRead } = useAddressBalances(liveRpc, addr, candidates);
   // a chain with no token list (most L1s) has no candidates: nothing to wait for once the transfers are in
-  const balancesReady = tokensRead || (candidates.length === 0 && !!transfers.data && nativeWei !== null);
+  const balancesReady = listLoaded(tokens) && (tokensRead || (candidates.length === 0 && !!(transfers.data || transfers.error) && nativeWei !== null));
   const held = useMemo(
     () => [...balances.entries()].map(([a, amount]) => ({ address: a, amount, token: tokens.get(a)! })).filter((h) => h.token),
     [balances, tokens],
@@ -197,6 +201,11 @@ export function EvmAddress({
 
               <section className="flex flex-col gap-4">
                 <PillTabs tabs={tabs} active={activeTab} onChange={setTab} labels={LABELS} />
+                {activeTab === "holdings" && tokens.size > 0 && unlisted.length > 0 && (
+                  <div className="flex">
+                    <ListedOnly on={listedOnly} onToggle={() => setListedOnly((v) => !v)} />
+                  </div>
+                )}
                 {activeTab === "contract" ? (
                   <EvmContract network={network} addr={addr} justVerified={justVerified} />
                 ) : activeTab === "txs" ? (
@@ -237,10 +246,14 @@ export function EvmAddress({
                         value={usdOfToken(h.amount, h.token.decimals, prices.get(h.address)) ?? "—"}
                       />
                     ))}
-                    {balancesReady && holdings.length === 0 && <EmptyRow>no listed tokens held</EmptyRow>}
+                    {balancesReady && holdings.length === 0 && (tokens.size > 0 || !unlisted.length) && <EmptyRow>{noneHeld}</EmptyRow>}
                     {!balancesReady && <EmptyRow>Loading…</EmptyRow>}
+                    <UnlistedHoldings rpcUrl={liveRpc} addr={addr} base={base} native={sym} listed={tokens} tokens={unlisted} empty={noneHeld} show={!listedOnly} />
                     <div className="px-5 py-2.5 font-mono text-[10px] text-zinc-400 md:px-6 dark:text-zinc-500">
-                      balances read from the chain for tokens on the Token List: the majors plus any this address moved recently
+                      balances read from the chain for {tokens.size > 0 ? "the majors and " : ""}
+                      {movedAll && unlisted.length <= UNLISTED_MAX ? "every token" : "the tokens"} this address moved{movedAll ? "" : " recently"}
+                      {unlisted.length > UNLISTED_MAX && `; ${tokens.size > 0 ? "of those not on the list, " : ""}only the ${UNLISTED_MAX} moved last`}
+                      {tokens.size > 0 && "; only tokens on the Token List have a value and count in the totals"}
                     </div>
                   </Board>
                 )}
@@ -250,26 +263,5 @@ export function EvmAddress({
         </>
       )}
     </EvmShell>
-  );
-}
-
-function HoldingRow({ mark, balance, symbol, price, value, href }: { mark: React.ReactNode; balance: string; symbol: string; price: string; value: string; href?: string }) {
-  const cls = "grid grid-cols-2 items-center gap-x-4 gap-y-1 px-5 py-2.5 md:h-11 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_8rem_10rem] md:py-0 md:px-6";
-  const inner = (
-    <>
-      <span className="min-w-0 font-mono text-[12.5px]">{mark}</span>
-      <span className="font-mono text-[12.5px] tabular-nums text-zinc-900 md:text-right dark:text-zinc-50">
-        {balance} <span className="text-[11px] text-zinc-400 dark:text-zinc-500">{symbol}</span>
-      </span>
-      <span className="font-mono text-[12px] tabular-nums text-zinc-500 md:text-right dark:text-zinc-400">{price}</span>
-      <span className={cn("font-mono text-[12.5px] tabular-nums md:text-right", value === "—" ? "text-zinc-400 dark:text-zinc-600" : "text-zinc-900 dark:text-zinc-50")}>{value}</span>
-    </>
-  );
-  return href ? (
-    <Link href={href} className={cn(cls, "transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900")}>
-      {inner}
-    </Link>
-  ) : (
-    <div className={cls}>{inner}</div>
   );
 }

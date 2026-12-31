@@ -162,10 +162,12 @@ export async function rpcBatch<T>(
   rpcUrl: string,
   calls: { method: string; params: unknown[] }[],
   signal: AbortSignal,
+  /** the errors that answer a call, read as null; any other then throws. Without it every error reads as null */
+  answers?: RegExp,
 ): Promise<(T | null)[]> {
   if (calls.length > BATCH_MAX) {
     const parts: Promise<(T | null)[]>[] = [];
-    for (let i = 0; i < calls.length; i += BATCH_MAX) parts.push(rpcBatch<T>(rpcUrl, calls.slice(i, i + BATCH_MAX), signal));
+    for (let i = 0; i < calls.length; i += BATCH_MAX) parts.push(rpcBatch<T>(rpcUrl, calls.slice(i, i + BATCH_MAX), signal, answers));
     return (await Promise.all(parts)).flat();
   }
   const body = JSON.stringify(calls.map((c, id) => ({ jsonrpc: "2.0", id, ...c })));
@@ -184,7 +186,9 @@ export async function rpcBatch<T>(
     }
   }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const out = (await res.json()) as { id: number; result?: T | null }[];
+  const out = (await res.json()) as { id: number; result?: T | null; error?: { message?: string } }[];
+  const failed = answers && out.find((r) => r.error && !answers.test(r.error.message ?? ""));
+  if (failed) throw new Error(failed.error?.message ?? "RPC error");
   const byId = new Map(out.map((r) => [r.id, r.result ?? null]));
   return calls.map((_, id) => byId.get(id) ?? null);
 }

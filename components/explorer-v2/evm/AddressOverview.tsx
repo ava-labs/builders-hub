@@ -255,7 +255,7 @@ function HoldingsMenu({ chainId, holdings, ready, total, onAll }: { chainId: str
               <span className={QUIET}>…</span>
             ) : (
               <>
-                {total > 0 ? formatUsd(total) : "$0.00"} <span className={cn("text-[12px]", QUIET)}>({n} {n === 1 ? "token" : "tokens"})</span>
+                {total > 0 ? formatUsd(total) : "$0.00"} <span className={cn("text-[12px]", QUIET)}>({n} listed {n === 1 ? "token" : "tokens"})</span>
               </>
             )}
           </span>

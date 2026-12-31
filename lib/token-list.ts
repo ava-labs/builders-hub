@@ -19,31 +19,37 @@ export interface TokenInfo {
 export type TokenMap = Map<string, TokenInfo>;
 
 const cache = new Map<string, TokenMap>();
-const pending = new Map<string, Promise<TokenMap>>();
+/* what the hook gives until the list answers: an empty list is the answer of a chain that has none */
+const NOT_LOADED: TokenMap = new Map();
+const pending = new Map<string, Promise<TokenMap | null>>();
+const LIST_RETRY_MS = 5_000;
+const LIST_RETRY_MAX_MS = 2 * 60_000;
 
-async function loadTokenList(chainId: string): Promise<TokenMap> {
+/** the chain's list, or null when it did not load */
+async function loadTokenList(chainId: string): Promise<TokenMap | null> {
   const hit = cache.get(chainId);
   if (hit) return hit;
   let p = pending.get(chainId);
   if (!p) {
     p = fetch(`/api/token-list/${chainId}`)
-      .then((r) => (r.ok ? r.json() : { tokens: {} }))
-      .then((body: { tokens?: Record<string, TokenInfo> }) => {
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { tokens?: Record<string, TokenInfo> } | null) => {
+        if (!body) return null;
         const map: TokenMap = new Map(Object.entries(body.tokens ?? {}));
         cache.set(chainId, map);
         return map;
       })
-      .catch(() => new Map<string, TokenInfo>())
+      .catch(() => null)
       .finally(() => pending.delete(chainId));
     pending.set(chainId, p);
   }
   return p;
 }
 
-/** the chain's token map; empty until loaded, then stable for the session */
+/** the chain's token map; empty until loaded, then stable for the session. A list that fails to load is asked again */
 export function useTokenList(chainId: string | number | undefined): TokenMap {
   const key = chainId == null ? "" : String(chainId);
-  const [map, setMap] = useState<TokenMap>(() => (key && cache.get(key)) || new Map());
+  const [map, setMap] = useState<TokenMap>(() => (key && cache.get(key)) || NOT_LOADED);
   useEffect(() => {
     if (!key) return;
     const hit = cache.get(key);
@@ -52,12 +58,26 @@ export function useTokenList(chainId: string | number | undefined): TokenMap {
       return;
     }
     let live = true;
-    void loadTokenList(key).then((m) => live && setMap(m));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
+    const load = () =>
+      void loadTokenList(key).then((m) => {
+        if (!live) return;
+        if (m) setMap(m);
+        else timer = setTimeout(load, Math.min(LIST_RETRY_MS * 2 ** failures++, LIST_RETRY_MAX_MS));
+      });
+    load();
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [key]);
   return map;
+}
+
+/** whether the hook's map is the chain's answer, not the empty map it holds until then */
+export function listLoaded(map: TokenMap): boolean {
+  return map !== NOT_LOADED;
 }
 
 /** Trust Wallet's per-address logo, for tokens the list does not carry */
@@ -150,13 +170,45 @@ export function formatTokenAmount(amount: bigint, decimals: number): string {
   return neg ? `-${text}` : text;
 }
 
-/** the symbol an unlisted token declares, when it can stand as the unit of its amounts: short plain ASCII, and
- *  neither the chain's coin nor a listed token's symbol (a token that calls itself USDC is not USDC); else null */
+/** how a symbol reads at a glance: no case, no marks, and characters that look alike made one */
+const look = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/vv/g, "w").replace(/0/g, "o").replace(/[1i]/g, "l").replace(/5/g, "s");
+/* with its bridge suffix and without: the list has USDT.e as USDTE, and WETH.e as WETH */
+const looks = (s: string) => [look(s), look(s.replace(/\.[a-z]$/i, ""))];
+
+const taken = new WeakMap<TokenMap, Set<string>>();
+function looksTaken(listed: TokenMap): Set<string> {
+  let set = taken.get(listed);
+  if (!set) taken.set(listed, (set = new Set(["USD", ...[...listed.values()].map((t) => t.symbol)].flatMap(looks))));
+  return set;
+}
+
+/** the symbol an unlisted token declares, when it can stand as the unit of its amounts: short plain ASCII that is not a
+ *  site's name or a figure, and does not read as a dollar, the chain's coin or a listed token (a token that calls
+ *  itself USDC is not USDC); else null */
 export function declaredSymbol(symbol: string | undefined, listed: TokenMap, native: string): string | null {
-  if (!symbol || !/^[A-Za-z0-9.$_+-]{1,16}$/.test(symbol)) return null;
-  const s = symbol.toLowerCase();
-  if (s === native.toLowerCase() || [...listed.values()].some((t) => t.symbol.toLowerCase() === s)) return null;
-  return symbol;
+  // letters and digits, a $ only in front, single marks only between them
+  if (!symbol || symbol.length > 16 || !/^\$?[a-z0-9]+([._+-][a-z0-9]+)*\+?$/i.test(symbol)) return null;
+  // a site ("claim.com"; a bridge suffix is one letter), a figure ("5000USD"), or no letter at all
+  if (/\.[a-z]{2}|\d{3}/i.test(symbol) || !/[a-z]/i.test(symbol)) return null;
+  const coin = looks(native);
+  return looks(symbol).some((l) => looksTaken(listed).has(l) || coin.includes(l)) ? null : symbol;
+}
+
+/* Every C-Chain wallet is asked about these, whatever its transfers say. The
+   index of moved tokens can be down, and wrapping AVAX emits no Transfer. */
+const MAJORS = new Set(["USDT", "USDC", "USDC.E", "USDT.E", "WAVAX", "BTC.B", "WETH.E", "SAVAX", "JOE", "GMX", "QI", "PNG", "COQ", "GGP", "AUSD", "EURC", "DAI.E", "LINK.E", "AAVE.E", "WBTC.E"]);
+
+/** the listed tokens an address is asked its balance of: the majors, and the ones among `moved` */
+export function balanceCandidates(listed: TokenMap, moved: string[]): string[] {
+  const set = new Set<string>();
+  for (const a of moved) if (listed.has(a.toLowerCase())) set.add(a.toLowerCase());
+  for (const [a, t] of listed) if (MAJORS.has(t.symbol.toUpperCase())) set.add(a);
+  return [...set];
+}
+
+/** the tokens among `moved` that are not on the list, each once, in the order given */
+export function unlistedTokens(listed: TokenMap, moved: string[]): string[] {
+  return [...new Set(moved.map((a) => a.toLowerCase()))].filter((a) => !listed.has(a));
 }
 
 /* ------------------------------------------------------------------ */
@@ -164,6 +216,7 @@ export function declaredSymbol(symbol: string | undefined, listed: TokenMap, nat
 
 const priceCache = new Map<string, { at: number; usd: number | null }>();
 const PRICE_TTL_MS = 60_000;
+const PRICE_BATCH = 60;
 
 /** USD per token for the given contracts; entries appear as they resolve */
 export function useTokenPrices(chainId: string | number | undefined, addresses: string[]): Map<string, number> {
@@ -181,14 +234,18 @@ export function useTokenPrices(chainId: string | number | undefined, addresses: 
     });
     if (!missing.length) return;
     let live = true;
-    fetch(`/api/token-price/${key}?addresses=${missing.join(",")}`)
-      .then((r) => (r.ok ? r.json() : { prices: {} }))
-      .then((body: { prices?: Record<string, number> }) => {
-        const at = Date.now();
-        for (const a of missing) priceCache.set(`${key}:${a}`, { at, usd: body.prices?.[a] ?? null });
-        if (live) setTick((t) => t + 1);
-      })
-      .catch(() => {});
+    // the route prices this many addresses a request and drops the rest
+    for (let i = 0; i < missing.length; i += PRICE_BATCH) {
+      const chunk = missing.slice(i, i + PRICE_BATCH);
+      fetch(`/api/token-price/${key}?addresses=${chunk.join(",")}`)
+        .then((r) => (r.ok ? r.json() : { prices: {} }))
+        .then((body: { prices?: Record<string, number> }) => {
+          const at = Date.now();
+          for (const a of chunk) priceCache.set(`${key}:${a}`, { at, usd: body.prices?.[a] ?? null });
+          if (live) setTick((t) => t + 1);
+        })
+        .catch(() => {});
+    }
     return () => {
       live = false;
     };

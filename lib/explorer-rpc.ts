@@ -23,6 +23,11 @@ export const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
 /* The proxy caps a request body at 64 KB. One balanceOf entry is 224 bytes
    (448 hex characters) of calldata, so 100 entries keep one aggregate3 near 45 KB. */
 const MULTICALL_MAX = 100;
+/* the public RPC of an L1 refuses big batches */
+const PLAIN_BATCH = 20;
+/* The gas for each token read: a balanceOf takes about 12,000. Any contract can be read here, and the gas it has
+   limits the data it can answer with. The calls of one aggregate3 share their sum. */
+export const CALL_GAS = 300_000;
 
 /** whether this read URL is the dedicated C-Chain or Fuji proxy, where Multicall3 is deployed */
 export function hasMulticall3(rpcUrl: string | undefined): boolean {
@@ -31,50 +36,72 @@ export function hasMulticall3(rpcUrl: string | undefined): boolean {
   return false;
 }
 
+/** how many calls a read sends in one request */
+export function callsPerRequest(rpcUrl: string): number {
+  return hasMulticall3(rpcUrl) ? MULTICALL_MAX : PLAIN_BATCH;
+}
+
 /** calldata for Multicall3.getEthBalance(addr): the native balance as an eth_call return */
 export function ethBalanceCall(addr: string): { to: string; data: string } {
   return { to: MULTICALL3, data: encodeFunctionData({ abi: multicall3Abi, functionName: "getEthBalance", args: [addr as Hex] }) };
 }
 
+/** The errors a contract can cause (libevm core/vm/errors.go). Any other, a time limit included, is the node's, and the
+ *  same call can answer later. */
+export const CALL_FAILED =
+  /out of gas|execution reverted|invalid (jump destination|opcode)|write protection|return data out of bounds|gas uint64 overflow|stack (underflow|limit reached)|max call depth/i;
+/* allowFailure does not cover gas: a contract that burns it all fails the calls beside it. Halves find that contract,
+   about 14 requests for one among a hundred. With several, the splits run out and some calls stay unread. */
+const MAX_SPLITS = 10;
+
 /** Run eth_calls through Multicall3.aggregate3 with allowFailure, in chunks of
- *  MULTICALL_MAX sent as one JSON-RPC batch. Results come back in request
+ *  MULTICALL_MAX, one request per chunk: two chunks in one body are over the
+ *  proxy's cap. Results come back in request
  *  order: the return data of each call, or null where that call reverted,
- *  the same shape a batch of plain eth_calls gives. Throws when the request
- *  or a whole chunk fails. */
+ *  the same shape a batch of plain eth_calls gives, and undefined for a call
+ *  that no split could part from a bad one. Throws when a request fails. */
 export async function multicall3(
   rpcUrl: string,
   calls: { to: string; data: string }[],
   signal: AbortSignal,
-): Promise<(string | null)[]> {
+): Promise<(string | null | undefined)[]> {
   if (!calls.length) return [];
   const chunks: (typeof calls)[] = [];
   for (let i = 0; i < calls.length; i += MULTICALL_MAX) chunks.push(calls.slice(i, i + MULTICALL_MAX));
-  const body = chunks.map((chunk, id) => ({
-    jsonrpc: "2.0",
-    id,
-    method: "eth_call",
-    params: [
-      {
-        to: MULTICALL3,
-        data: encodeFunctionData({
-          abi: multicall3Abi,
-          functionName: "aggregate3",
-          args: [chunk.map((c) => ({ target: c.to as Hex, allowFailure: true, callData: c.data as Hex }))],
-        }),
-      },
-      "latest",
-    ],
-  }));
-  const res = await fetch(rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const out = (await res.json()) as { id: number; result?: Hex | null }[];
-  const byId = new Map(out.map((r) => [r.id, r.result ?? null]));
-  return chunks.flatMap((chunk, id) => {
-    const raw = byId.get(id);
-    if (!raw) throw new Error("multicall failed");
-    const results = decodeFunctionResult({ abi: multicall3Abi, functionName: "aggregate3", data: raw });
+  let splits = 0;
+  const read = async (chunk: typeof calls): Promise<(string | null | undefined)[]> => {
+    const body = {
+      jsonrpc: "2.0",
+      id: 0,
+      method: "eth_call",
+      params: [
+        {
+          to: MULTICALL3,
+          gas: `0x${(500_000 + CALL_GAS * chunk.length).toString(16)}`,
+          data: encodeFunctionData({
+            abi: multicall3Abi,
+            functionName: "aggregate3",
+            args: [chunk.map((c) => ({ target: c.to as Hex, allowFailure: true, callData: c.data as Hex }))],
+          }),
+        },
+        "latest",
+      ],
+    };
+    const res = await fetch(rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { result, error } = (await res.json()) as { result?: Hex | null; error?: { message?: string } };
+    if (!result) {
+      if (!CALL_FAILED.test(error?.message ?? "")) throw new Error("multicall failed");
+      if (chunk.length === 1) return [null];
+      if (splits >= MAX_SPLITS) return chunk.map(() => undefined);
+      splits++;
+      const half = chunk.length >> 1;
+      return (await Promise.all([read(chunk.slice(0, half)), read(chunk.slice(half))])).flat();
+    }
+    const results = decodeFunctionResult({ abi: multicall3Abi, functionName: "aggregate3", data: result });
     return chunk.map((_, i) => (results[i]?.success ? results[i].returnData : null));
-  });
+  };
+  return (await Promise.all(chunks.map(read))).flat();
 }
 
 /* A catalog RPC that a public page can call without the reader asking:

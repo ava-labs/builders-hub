@@ -20,6 +20,22 @@ describe('declaredSymbol', () => {
     expect(declaredSymbol('avax', listed, 'AVAX')).toBeNull();
   });
 
+  it("refuses a site's name, a figure and a dollar sign, and keeps a bridge suffix", () => {
+    for (const trick of ['vtxtoken.com', '24DROP.NET', 'Opendao.is', 'x.com_claim', 'claim.com-', '1.1.1.1', '$', 'USD', 'US$', '$5000', '5000USD'])
+      expect(declaredSymbol(trick, listed, 'AVAX'), trick).toBeNull();
+    expect(declaredSymbol('WETH.e', listed, 'AVAX')).toBe('WETH.e');
+    expect(declaredSymbol('$BLS', listed, 'AVAX')).toBe('$BLS');
+  });
+
+  it('refuses a symbol that only looks like a listed one or the coin', () => {
+    for (const trick of ['USDC.', 'USDC_', '$USDC', 'USD.C', 'U5DC', 'USDC.e', 'VVAVAX', '$AVAX', 'AVAX.e']) expect(declaredSymbol(trick, listed, 'AVAX'), trick).toBeNull();
+  });
+
+  it('refuses the on-chain name of a bridged token that the list has under another symbol', () => {
+    const bridged: TokenMap = new Map([['USDTE', 'Avalanche Bridged USDT'], ['WETH', 'Avalanche Bridged WETH']].map(([symbol, name], i) => [`0x${i}`, { symbol, name, decimals: 18, logoURI: null }]));
+    for (const name of ['USDT.e', 'WETH.e']) expect(declaredSymbol(name, bridged, 'AVAX'), name).toBeNull();
+  });
+
   it('refuses spam: a link, spaces, lookalike letters, a long text, nothing', () => {
     expect(declaredSymbol('claim at x.com/free', listed, 'AVAX')).toBeNull();
     expect(declaredSymbol('USD C', listed, 'AVAX')).toBeNull();

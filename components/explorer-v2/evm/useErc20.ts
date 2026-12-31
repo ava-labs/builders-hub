@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { rpcBatch } from "./useHeadStream";
-import { ethBalanceCall, hasMulticall3, multicall3 } from "@/lib/explorer-rpc";
+import { CALL_FAILED, CALL_GAS, callsPerRequest, ethBalanceCall, hasMulticall3, multicall3 } from "@/lib/explorer-rpc";
+import { failedReadDelay } from "../page-data";
 import { ERC20_TRANSFER_TOPIC, type Erc20TransferLog } from "@/lib/token-list";
 
 /* ERC-20 and balance reads straight from the RPC: what a token IS
    (name, symbol, decimals, supply), what it has DONE lately (Transfer
    logs over the last few thousand blocks), and what an address HOLDS
-   (native balance plus balanceOf across a candidate set). C-Chain only
-   by the caller's gate; all reads are batched, one round trip each. */
+   (native balance plus balanceOf across a candidate set). All reads are
+   batched. */
 
 const SEL = {
   name: "0x06fdde03",
@@ -23,16 +24,36 @@ const pad = (addr: string) => addr.slice(2).toLowerCase().padStart(64, "0");
 
 /** eth_calls in request order, null where a call failed: one aggregate3
  *  per chunk where Multicall3 is deployed, a plain eth_call batch elsewhere */
-function ethCalls(rpcUrl: string, calls: { to: string; data: string }[], signal: AbortSignal): Promise<(string | null)[]> {
+function ethCalls(rpcUrl: string, calls: { to: string; data: string }[], signal: AbortSignal): Promise<(string | null | undefined)[]> {
   if (hasMulticall3(rpcUrl)) return multicall3(rpcUrl, calls, signal);
-  return rpcBatch<string>(rpcUrl, calls.map((c) => ({ method: "eth_call", params: [c, "latest"] })), signal);
+  const gas = `0x${CALL_GAS.toString(16)}`;
+  return rpcBatch<string>(rpcUrl, calls.map((c) => ({ method: "eth_call", params: [{ ...c, gas }, "latest"] })), signal, CALL_FAILED);
 }
 
+/* a read that failed is asked again after this long, then twice as long each time */
+const RETRY_MS = 2_000;
+
+/** `read`, asked again when it fails, until it answers or the signal ends it */
+export async function untilAnswered<T>(read: () => Promise<T>, signal: AbortSignal): Promise<T> {
+  for (let failures = 0; ; failures++) {
+    try {
+      return await read();
+    } catch (e) {
+      if (!signal.aborted) await new Promise((resolve) => setTimeout(resolve, failedReadDelay(RETRY_MS, failures)));
+      if (signal.aborted) throw e;
+    }
+  }
+}
+
+/* no token's name is longer. Any contract can answer with more, and trimming a long run of zero bytes hangs Safari */
+const STRING_MAX_BYTES = 256;
+
 /** ABI-decode a single string return (dynamic offset + length + bytes) */
-function decodeString(hex: string | null): string | null {
+export function decodeString(hex: string | null | undefined): string | null {
   if (!hex || hex.length < 130) return null;
   try {
     const len = parseInt(hex.slice(2 + 64, 2 + 128), 16);
+    if (len > STRING_MAX_BYTES) return null;
     const bytes = hex.slice(2 + 128, 2 + 128 + len * 2);
     return decodeURIComponent(bytes.replace(/(..)/g, "%$1")).replace(/\0+$/, "");
   } catch {
@@ -46,10 +67,11 @@ function decodeString(hex: string | null): string | null {
   }
 }
 
-const decodeUint = (hex: string | null): bigint | null => {
+/** a uint256 return, or a short quantity. Only the first word counts: any contract can answer with more */
+export const decodeUint = (hex: string | null | undefined): bigint | null => {
   if (!hex || hex === "0x") return null;
   try {
-    return BigInt(hex);
+    return BigInt(hex.slice(0, 66));
   } catch {
     return null;
   }
@@ -182,9 +204,11 @@ interface BalanceScan {
   controller: AbortController;
   native: bigint | null;
   nativeAsked: boolean;
-  /** tokens in flight or answered; a failed read leaves the set */
+  /** tokens in flight or answered */
   asked: Set<string>;
   answered: Set<string>;
+  /** answered, but the balance could not be read beside a bad contract */
+  unread: Set<string>;
   balances: Map<string, bigint>;
   timer?: ReturnType<typeof setTimeout>;
 }
@@ -196,6 +220,7 @@ const newScan = (scope: string): BalanceScan => ({
   nativeAsked: false,
   asked: new Set(),
   answered: new Set(),
+  unread: new Set(),
   balances: new Map(),
 });
 
@@ -207,7 +232,7 @@ export function useAddressBalances(
   rpcUrl: string | undefined,
   address: string | undefined,
   tokens: string[],
-): { nativeWei: bigint | null; balances: Map<string, bigint>; ready: boolean } {
+): { nativeWei: bigint | null; balances: Map<string, bigint>; ready: boolean; unread: number } {
   const key = [...new Set(tokens.map((t) => t.toLowerCase()))].sort().join(",");
   const scope = rpcUrl && address ? `${rpcUrl}|${address.toLowerCase()}` : "";
   const scan = useRef<BalanceScan>(newScan(""));
@@ -220,7 +245,7 @@ export function useAddressBalances(
     setVersion((v) => v + 1);
     if (scope && !hasMulticall3(rpcUrl)) {
       s.nativeAsked = true;
-      rpcBatch<string>(rpcUrl!, [{ method: "eth_getBalance", params: [address, "latest"] }], s.controller.signal)
+      untilAnswered(() => rpcBatch<string>(rpcUrl!, [{ method: "eth_getBalance", params: [address, "latest"] }], s.controller.signal, CALL_FAILED), s.controller.signal)
         .then(([hex]) => {
           if (s.controller.signal.aborted) return;
           s.native = decodeUint(hex);
@@ -250,25 +275,29 @@ export function useAddressBalances(
       if (native) s.nativeAsked = true;
       const list = [...todo.filter((t) => !s.asked.has(t))];
       list.forEach((t) => s.asked.add(t));
-      const calls = list.map((t) => ({ to: t, data: `${SEL.balanceOf}${pad(address)}` }));
-      if (native) calls.unshift(ethBalanceCall(address));
-      if (!calls.length) return;
-      ethCalls(rpcUrl, calls, s.controller.signal)
-        .then((out) => {
-          if (s.controller.signal.aborted) return;
-          const tokenOut = native ? out.slice(1) : out;
-          if (native) s.native = decodeUint(out[0]);
-          tokenOut.forEach((hex, i) => {
-            const v = decodeUint(hex);
-            if (v && v > 0n) s.balances.set(list[i], v);
-            s.answered.add(list[i]);
-          });
-          setVersion((v) => v + 1);
-        })
-        .catch(() => {
-          if (native) s.nativeAsked = false;
-          list.forEach((t) => s.asked.delete(t));
-        });
+      // null asks for the native balance. Each request stands alone: one that fails holds no other back
+      const wanted = native ? [null, ...list] : list;
+      const size = callsPerRequest(rpcUrl);
+      for (let i = 0; i < wanted.length; i += size) {
+        const part = wanted.slice(i, i + size);
+        const calls = part.map((t) => (t === null ? ethBalanceCall(address) : { to: t, data: `${SEL.balanceOf}${pad(address)}` }));
+        untilAnswered(() => ethCalls(rpcUrl, calls, s.controller.signal), s.controller.signal)
+          .then((out) => {
+            if (s.controller.signal.aborted) return;
+            part.forEach((t, j) => {
+              const v = decodeUint(out[j]);
+              if (t === null) {
+                s.native = v;
+                return;
+              }
+              if (v && v > 0n) s.balances.set(t, v);
+              if (out[j] === undefined) s.unread.add(t);
+              s.answered.add(t);
+            });
+            setVersion((v) => v + 1);
+          })
+          .catch(() => {}); // the scan was dropped
+      }
     };
 
     // no tokens yet: give the candidate set a moment so the native balance rides with it
@@ -292,43 +321,42 @@ export function useAddressBalances(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, key, version]);
   const ready = !!current && key !== "" && key.split(",").every((t) => current.answered.has(t));
-  return { nativeWei: current?.native ?? null, balances, ready };
+  const unread = current && key ? key.split(",").filter((t) => current.unread.has(t)).length : 0;
+  return { nativeWei: current?.native ?? null, balances, ready, unread };
 }
 
-/** symbol and decimals for tokens the list does not carry, one batch per
- *  new set; a token that does not answer both stays out of the map */
-export function useUnlistedTokenMeta(rpcUrl: string | undefined, addrs: string[]): Map<string, { symbol: string; decimals: number }> {
-  const [meta, setMeta] = useState<Map<string, { symbol: string; decimals: number }>>(new Map());
+/** symbol and decimals for tokens the list does not carry, read for each
+ *  new set; null for a token that does not answer both */
+export function useUnlistedTokenMeta(rpcUrl: string | undefined, addrs: string[]): Map<string, { symbol: string; decimals: number } | null> {
+  const [meta, setMeta] = useState<Map<string, { symbol: string; decimals: number } | null>>(new Map());
   const key = [...new Set(addrs.map((a) => a.toLowerCase()))].sort().join(",");
   useEffect(() => {
     if (!rpcUrl || !key) return;
     const todo = key.split(",").filter((a) => !meta.has(a));
     if (!todo.length) return;
     const controller = new AbortController();
-    const calls = todo.flatMap((to) => [
-      { to, data: SEL.symbol },
-      { to, data: SEL.decimals },
-    ]);
-    // the public RPC refuses big batches, so ask twenty calls at a time;
-    // where Multicall3 is deployed the whole set is one aggregate3 per hundred calls
-    const chunks: (typeof calls)[] = [];
-    if (hasMulticall3(rpcUrl)) chunks.push(calls);
-    else for (let i = 0; i < calls.length; i += 20) chunks.push(calls.slice(i, i + 20));
-    Promise.all(chunks.map((ch) => ethCalls(rpcUrl, ch, controller.signal)))
-      .then((parts) => parts.flat())
-      .then((out) => {
-        if (controller.signal.aborted) return;
-        setMeta((m) => {
-          const next = new Map(m);
-          todo.forEach((a, i) => {
-            const symbol = decodeString(out[2 * i]);
-            const dec = decodeUint(out[2 * i + 1]);
-            if (symbol && dec !== null && dec <= 36n) next.set(a, { symbol, decimals: Number(dec) });
+    const size = callsPerRequest(rpcUrl) / 2; // two calls a token
+    for (let i = 0; i < todo.length; i += size) {
+      const part = todo.slice(i, i + size);
+      const calls = part.flatMap((to) => [
+        { to, data: SEL.symbol },
+        { to, data: SEL.decimals },
+      ]);
+      untilAnswered(() => ethCalls(rpcUrl, calls, controller.signal), controller.signal)
+        .then((out) => {
+          if (controller.signal.aborted) return;
+          setMeta((m) => {
+            const next = new Map(m);
+            part.forEach((a, j) => {
+              const symbol = decodeString(out[2 * j]);
+              const dec = decodeUint(out[2 * j + 1]);
+              next.set(a, symbol && dec !== null && dec <= 36n ? { symbol, decimals: Number(dec) } : null);
+            });
+            return next;
           });
-          return next;
-        });
-      })
-      .catch(() => {});
+        })
+        .catch(() => {}); // a new set replaced this one
+    }
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rpcUrl, key]);
